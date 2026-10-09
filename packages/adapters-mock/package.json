@@ -1,0 +1,11 @@
+{
+  "name": "@algo/adapters-mock",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@algo/mock-data": "workspace:*",
+    "@algo/ports": "workspace:*"
+  }
+}

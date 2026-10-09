@@ -1,0 +1,15 @@
+{
+  "name": "algo-plataforma",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.29.1",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm -r build",
+    "install:all": "pnpm install"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
