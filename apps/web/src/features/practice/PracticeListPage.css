@@ -1,0 +1,17 @@
+.practice h1 { letter-spacing: -0.025em; margin: 0.25rem 0 0.5rem; }
+.practice__kicker { color: var(--slate); font-size: 0.8rem; margin: 0; }
+.practice__sub { color: var(--steel); line-height: 1.65; max-width: 65ch; }
+.practice__grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  animation: rise 400ms ease both;
+}
+.practice__card { display: grid; gap: 0.4rem; align-content: start; }
+.practice__card h2 { margin: 0; font-size: 1.05rem; }
+.practice__card p { margin: 0; color: var(--steel); line-height: 1.6; }
+.practice__tag { color: var(--accent-strong); font-size: 0.75rem; }
+.practice__card--libre { border-color: rgba(59, 130, 246, 0.4); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 900px) { .practice__grid { grid-template-columns: 1fr; } }

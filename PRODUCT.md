@@ -8,13 +8,25 @@ Plataforma web del curso Principios de Algoritmos. Organiza el material autoriza
 
 | Capacidad | Alumno | Docente |
 |---|---|---|
-| Ver contenido de su sección | Sí (solo su sección) | Sí (sus secciones) |
-| Tutor RAG en estudio/práctica | Sí | Sí |
-| Tutor en evaluación | NO (bloqueado a nivel UI + puerto) | NO en sala examen |
+| Ver contenido de su sección | Sí (solo su sección) | Sí (sus secciones, con edición) |
+| Tutor RAG en estudio/práctica | Sí | No (el docente no se evalúa) |
+| Tutor en evaluación | NO (bloqueado a nivel UI + puerto) | NO |
+| Vistas de práctica/evaluación/entregas alumno | Sí | NO (espacio docente separado) |
 | Prácticas libres | Sí | Ver |
 | Entregar tarea/examen | Sí | No aplica |
-| Crear tareas/exámenes, administrar secciones | No | Sí |
+| Crear/programar/eliminar prácticas, tareas y exámenes con ventana y tiempo máximo | No | Sí |
+| Editar actividades y cambiar estado borrador/publicada/cerrada | No | Sí |
+| Definir rúbricas por criterios (máx 20 pts) y calificar con desglose | No | Sí |
+| Duplicar actividades entre secciones (llega como borrador) | No | Sí |
+| Registro de notas por sección con promedio y exporte CSV | No | Sí |
+| Modificar secciones (código/horario) y sesiones de material | No | Sí |
 | Revisar entregas, poner nota manual, ver incidencias | No | Sí |
+
+Navegación separada por rol con guards en router: el alumno nunca
+monta vistas docentes y viceversa (`RequiereAlumno` / `RequiereDocente`).
+Rutas docente: `/docente` (resumen), `/docente/secciones`,
+`/docente/actividades`, `/docente/revisiones`,
+`/docente/revision/:assignmentId`.
 
 Regla dura: el alumno solo accede a información y actividades de su sección. El docente administra solo sus secciones.
 
@@ -22,7 +34,11 @@ Regla dura: el alumno solo accede a información y actividades de su sección. E
 
 - **Estudio:** índice 18 semanas → clase → sección. Lector + tutor con referencias a fuentes (semana/clase/sección). Toda respuesta del tutor trae citas.
 - **Práctica:** ejercicios libres, editor pseudocódigo ejecutable perfil PSeInt, entradas/salidas/errores visibles, retroalimentación formativa (no nota).
-- **Evaluación:** lista de tareas/exámenes con ventana y reglas. Sala de examen: editor SIN tutor, entrega registrada con timestamp, nota manual posterior del docente. Cambios de visibilidad (tab switch / blur) se registran como **incidencias para revisión**, jamás descalificación automática.
+- **Evaluación:** lista de tareas/exámenes con ventana y tiempo máximo visible.
+  Sala de examen: editor SIN tutor, countdown con auto-entrega al agotarse,
+  entrega registrada con timestamp, nota manual posterior del docente.
+  Cambios de visibilidad (tab switch / blur) se registran como
+  **incidencias para revisión**, jamás descalificación automática.
 
 ## 4. Entidades de dominio
 

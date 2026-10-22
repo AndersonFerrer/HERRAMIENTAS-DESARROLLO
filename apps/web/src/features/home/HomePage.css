@@ -12,5 +12,15 @@
 .home__card h2 { margin: 0; }
 .home__card p { margin: 0; color: var(--steel); line-height: 1.6; }
 .home__idx { color: var(--slate); font-size: 0.78rem; }
+.home__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @media (max-width: 768px) { .home__grid { grid-template-columns: 1fr; } }

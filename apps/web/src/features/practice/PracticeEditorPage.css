@@ -1,0 +1,12 @@
+.pex h1 { letter-spacing: -0.025em; margin: 0.25rem 0 0.5rem; }
+.pex__back { font-size: 0.9rem; }
+.pex__kicker { color: var(--slate); font-size: 0.8rem; margin: 0.75rem 0 0; }
+.pex__consigna {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.9rem;
+  color: var(--steel);
+  line-height: 1.65;
+  max-width: 65ch;
+}
+.pex__layout { display: grid; gap: 1rem; margin-top: 1rem; }
+.pex__skel { display: grid; gap: 0.6rem; max-width: 720px; }

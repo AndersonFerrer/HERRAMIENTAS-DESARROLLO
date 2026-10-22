@@ -1,4 +1,16 @@
-import { Navigate, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Navigate, Outlet, useNavigate } from "react-router-dom";
+import {
+  BookOpen,
+  CalendarPlus,
+  ClipboardCheck,
+  ClipboardList,
+  Home,
+  Inbox,
+  LayoutDashboard,
+  PenLine,
+  Users,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Button } from "@algo/ui";
 import { useAuth } from "./auth";
 import "./shell.css";
@@ -10,6 +22,37 @@ export function RequiereSesion() {
   return <Outlet />;
 }
 
+export function RequiereDocente() {
+  const { user, listo } = useAuth();
+  if (!listo) return <p className="shell__cargando">Cargando sesión…</p>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.rol !== "docente") return <Navigate to="/inicio" replace />;
+  return <Outlet />;
+}
+
+export function RequiereAlumno() {
+  const { user, listo } = useAuth();
+  if (!listo) return <p className="shell__cargando">Cargando sesión…</p>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.rol !== "alumno") return <Navigate to="/docente" replace />;
+  return <Outlet />;
+}
+
+const NAV_ALUMNO: Array<{ to: string; label: string; icon: LucideIcon }> = [
+  { to: "/inicio", label: "Inicio", icon: Home },
+  { to: "/estudio", label: "Estudio", icon: BookOpen },
+  { to: "/practica", label: "Práctica", icon: PenLine },
+  { to: "/evaluacion", label: "Evaluación", icon: ClipboardCheck },
+  { to: "/entregas", label: "Entregas", icon: Inbox },
+];
+
+const NAV_DOCENTE: Array<{ to: string; label: string; icon: LucideIcon }> = [
+  { to: "/docente", label: "Panel", icon: LayoutDashboard },
+  { to: "/docente/secciones", label: "Secciones", icon: Users },
+  { to: "/docente/actividades", label: "Actividades", icon: CalendarPlus },
+  { to: "/docente/revisiones", label: "Revisión", icon: ClipboardList },
+];
+
 export function Shell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -19,17 +62,27 @@ export function Shell() {
     navigate("/login", { replace: true });
   }
 
+  const esDocente = user?.rol === "docente";
+  const nav = esDocente ? NAV_DOCENTE : NAV_ALUMNO;
+
   return (
     <div className="shell">
       <aside className="shell__side">
-        <p className="algo-mono shell__brand">ALGO · UTP</p>
-        <nav className="shell__nav">
-          <a href="/inicio">Inicio</a>
-          <a href="/estudio">Estudio</a>
-          <a href="/practica">Práctica</a>
-          <a href="/evaluacion">Evaluación</a>
-          <a href="/entregas">Entregas</a>
-          {user?.rol === "docente" && <a href="/docente">Docente</a>}
+        <p className="algo-mono shell__brand">
+          ALGO · UTP · {esDocente ? "DOCENTE" : "ALUMNO"}
+        </p>
+        <nav className="shell__nav" aria-label="Principal">
+          {nav.map((n) => (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              end={n.to === "/inicio" || n.to === "/docente"}
+              className={({ isActive }) => (isActive ? "active" : "")}
+            >
+              <n.icon size={18} aria-hidden="true" />
+              {n.label}
+            </NavLink>
+          ))}
         </nav>
         <div className="shell__user">
           <strong>{user?.nombre}</strong>

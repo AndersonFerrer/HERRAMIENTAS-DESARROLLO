@@ -61,14 +61,36 @@ export interface RunResult {
 
 export type AssignmentType = "practica" | "tarea" | "examen";
 
+/** borrador: invisible al alumno · publicada: visible y entregable · cerrada: visible sin nuevas entregas */
+export type EstadoActividad = "borrador" | "publicada" | "cerrada";
+
+export interface RubricaCriterio {
+  id: string;
+  nombre: string;
+  maxPuntos: number;
+  descripcion?: string;
+}
+
 export interface Assignment {
   id: string;
   tipo: AssignmentType;
+  estado: EstadoActividad;
   titulo: string;
   seccionId: string;
   instrucciones: string;
   ventanaInicio: string;
   ventanaFin: string;
+  /** Tiempo máximo en minutos para resolver en sala. Sin valor = sin límite. */
+  duracionMin?: number;
+  /** Rúbrica con la que el docente califica. Vacía = nota directa 0–20. */
+  rubrica: RubricaCriterio[];
+}
+
+export interface DetalleRubrica {
+  criterioId: string;
+  nombre: string;
+  puntaje: number;
+  max: number;
 }
 
 export interface Submission {
@@ -79,6 +101,7 @@ export interface Submission {
   entregadoEn: string;
   notaManual?: number;
   feedback?: string;
+  detalleRubrica?: DetalleRubrica[];
 }
 
 export interface VisibilityIncident {
@@ -97,6 +120,12 @@ export interface AuthPort {
 export interface ContentPort {
   listWeeks(seccionId: string): Promise<Week[]>;
   getClass(classId: string): Promise<CourseClass | null>;
+  /** Solo docente: modifica una sección de material de su sección. */
+  updateClassSection(
+    classId: string,
+    sectionId: string,
+    patch: { titulo?: string; resumen?: string; cuerpo?: string },
+  ): Promise<ClassSection>;
 }
 
 export interface TutorRagPort {
@@ -115,5 +144,11 @@ export interface AssignmentPort {
   listForAlumno(alumnoId: string): Promise<Assignment[]>;
   listForDocente(docenteId: string): Promise<Assignment[]>;
   create(input: Omit<Assignment, "id">): Promise<Assignment>;
+  /** Solo docente: edita cualquier campo programable de su actividad. */
+  actualizar(id: string, patch: Partial<Omit<Assignment, "id">>): Promise<Assignment>;
+  /** Solo docente: copia una actividad a otra sección suya, como borrador. */
+  duplicar(id: string, seccionDestinoId: string): Promise<Assignment>;
   get(id: string): Promise<Assignment | null>;
+  /** Solo docente: elimina una actividad de su sección. */
+  eliminar(id: string): Promise<void>;
 }

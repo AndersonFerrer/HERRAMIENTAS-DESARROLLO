@@ -1,0 +1,34 @@
+.study h1 { letter-spacing: -0.025em; margin: 0.25rem 0 0.5rem; }
+.study__kicker { color: var(--slate); font-size: 0.8rem; margin: 0; }
+.study__sub { color: var(--steel); line-height: 1.65; max-width: 65ch; }
+.study__search { max-width: 480px; margin: 1.25rem 0 1.5rem; }
+.study__error { border-left: 3px solid var(--rose); padding-left: 0.8rem; }
+.study__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+  animation: rise 400ms ease both;
+}
+.study__card { display: grid; gap: 0.4rem; align-content: start; }
+.study__card h2 { margin: 0; font-size: 1.05rem; }
+.study__num { color: var(--accent); font-size: 0.78rem; font-weight: 500; }
+.study__clases { margin: 0.25rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.15rem; }
+.study__clases a { display: inline-block; padding: 0.3rem 0; line-height: 1.5; }
+.study__skel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.skel__line {
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 50%, #eef2f7 75%);
+  background-size: 200% 100%;
+  animation: skel 1.4s infinite;
+}
+.skel__line--short { width: 60%; }
+@keyframes skel { to { background-position: -200% 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }

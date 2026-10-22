@@ -53,18 +53,39 @@ export class MockAuthAdapter implements AuthPort {
 }
 
 export class MockContentAdapter implements ContentPort {
+  private weeks: Week[] = structuredClone(WEEKS);
+
   async listWeeks(_seccionId: string): Promise<Week[]> {
     await delay(200);
-    return WEEKS;
+    return this.weeks;
   }
 
   async getClass(classId: string): Promise<CourseClass | null> {
     await delay(200);
-    for (const w of WEEKS) {
+    for (const w of this.weeks) {
       const c = w.clases.find((k) => k.id === classId);
       if (c) return c;
     }
     return null;
+  }
+
+  async updateClassSection(
+    classId: string,
+    sectionId: string,
+    patch: { titulo?: string; resumen?: string; cuerpo?: string },
+  ) {
+    await delay(200);
+    for (const w of this.weeks) {
+      const clase = w.clases.find((k) => k.id === classId);
+      const sec = clase?.secciones.find((s) => s.id === sectionId);
+      if (sec) {
+        if (patch.titulo !== undefined) sec.titulo = patch.titulo;
+        if (patch.resumen !== undefined) sec.resumen = patch.resumen;
+        if (patch.cuerpo !== undefined) sec.cuerpo = patch.cuerpo;
+        return sec;
+      }
+    }
+    throw new Error("Sección de clase no encontrada.");
   }
 }
 
@@ -185,26 +206,74 @@ export class MockRunnerAdapter implements PseudocodeRunnerPort {
 }
 
 export class MockAssignmentAdapter implements AssignmentPort {
+  private creadas: Assignment[] = [];
+
+  private todas(): Assignment[] {
+    return [...ASSIGNMENTS, ...this.creadas];
+  }
+
   async listForAlumno(alumnoId: string): Promise<Assignment[]> {
     await delay(200);
     const user = USERS.find((u) => u.id === alumnoId);
     if (!user) return [];
-    return ASSIGNMENTS.filter((a) => user.seccionIds.includes(a.seccionId));
+    return this.todas().filter(
+      (a) => user.seccionIds.includes(a.seccionId) && a.estado !== "borrador",
+    );
   }
 
   async listForDocente(docenteId: string): Promise<Assignment[]> {
     await delay(200);
     const secciones = USERS.find((u) => u.id === docenteId)?.seccionIds ?? [];
-    return ASSIGNMENTS.filter((a) => secciones.includes(a.seccionId));
+    return this.todas().filter((a) => secciones.includes(a.seccionId));
   }
 
   async create(input: Omit<Assignment, "id">): Promise<Assignment> {
     await delay(200);
-    return { ...input, id: `asg-${Date.now()}` };
+    const nueva = { ...input, id: `asg-${Date.now()}` };
+    this.creadas.push(nueva);
+    return nueva;
+  }
+
+  async actualizar(
+    id: string,
+    patch: Partial<Omit<Assignment, "id">>,
+  ): Promise<Assignment> {
+    await delay(200);
+    const creada = this.creadas.find((a) => a.id === id);
+    if (creada) {
+      Object.assign(creada, patch);
+      return creada;
+    }
+    const base = ASSIGNMENTS.find((a) => a.id === id);
+    if (!base) throw new Error("Actividad no encontrada.");
+    Object.assign(base, patch);
+    return base;
+  }
+
+  async duplicar(id: string, seccionDestinoId: string): Promise<Assignment> {
+    await delay(200);
+    const origen = this.todas().find((a) => a.id === id);
+    if (!origen) throw new Error("Actividad no encontrada.");
+    const copia: Assignment = {
+      ...structuredClone(origen),
+      id: `asg-${Date.now()}`,
+      seccionId: seccionDestinoId,
+      estado: "borrador",
+      titulo: `${origen.titulo} (copia)`,
+    };
+    this.creadas.push(copia);
+    return copia;
+  }
+
+  async eliminar(id: string): Promise<void> {
+    await delay(200);
+    this.creadas = this.creadas.filter((a) => a.id !== id);
+    const base = ASSIGNMENTS.findIndex((a) => a.id === id);
+    if (base >= 0) ASSIGNMENTS.splice(base, 1);
   }
 
   async get(id: string): Promise<Assignment | null> {
-    return ASSIGNMENTS.find((a) => a.id === id) ?? null;
+    return this.todas().find((a) => a.id === id) ?? null;
   }
 }
 

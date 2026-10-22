@@ -15,14 +15,21 @@
 .shell__nav a {
   padding: 0.65rem 0.8rem;
   border-radius: 0.7rem;
-  color: var(--ink);
+  color: var(--steel);
   text-decoration: none;
   font-weight: 500;
   min-height: 44px;
   display: flex;
   align-items: center;
+  gap: 0.65rem;
+  transition: background 150ms ease, color 150ms ease;
 }
-.shell__nav a:hover { background: var(--canvas); }
+.shell__nav a:hover { background: var(--canvas); color: var(--ink); }
+.shell__nav a.active {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
 .shell__user { margin-top: auto; display: grid; gap: 0.35rem; }
 .shell__user span { font-size: 0.75rem; color: var(--slate); }
 .shell__main { padding: 2rem; max-width: 1400px; width: 100%; }

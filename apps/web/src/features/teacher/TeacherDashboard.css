@@ -1,0 +1,14 @@
+.tdoc h1 { letter-spacing: -0.025em; margin: 0.25rem 0 0.5rem; }
+.tdoc__kicker { color: var(--slate); font-size: 0.8rem; margin: 0; }
+.tdoc__sub { color: var(--steel); line-height: 1.65; max-width: 65ch; }
+.tdoc__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  animation: rise 400ms ease both;
+}
+.tdoc__stats p { margin: 0.2rem 0 0.6rem; color: var(--steel); }
+.tdoc__num { font-size: 1.9rem; font-weight: 500; color: var(--accent-strong); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 900px) { .tdoc__stats { grid-template-columns: 1fr; } }

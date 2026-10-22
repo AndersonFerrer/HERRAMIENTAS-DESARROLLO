@@ -1,0 +1,17 @@
+.eval h1 { letter-spacing: -0.025em; margin: 0.25rem 0 0.5rem; }
+.eval__kicker { color: var(--slate); font-size: 0.8rem; margin: 0; }
+.eval__sub { color: var(--steel); line-height: 1.65; max-width: 65ch; }
+.eval__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+  animation: rise 400ms ease both;
+}
+.eval__card { display: grid; gap: 0.4rem; align-content: start; }
+.eval__card h2 { margin: 0; font-size: 1.05rem; }
+.eval__card p { margin: 0; color: var(--steel); line-height: 1.6; }
+.eval__tipo { font-size: 0.75rem; color: var(--amber); }
+.eval__tipo--tarea { color: var(--accent-strong); }
+.eval__ventana { font-size: 0.75rem; color: var(--slate); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }

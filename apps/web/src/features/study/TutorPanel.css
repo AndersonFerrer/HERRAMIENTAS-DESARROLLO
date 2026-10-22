@@ -1,0 +1,26 @@
+.tutor { display: grid; gap: 0.6rem; align-content: start; }
+.tutor h2 { margin: 0; font-size: 1.1rem; }
+.tutor__kicker { color: var(--slate); font-size: 0.75rem; margin: 0; }
+.tutor__form { display: grid; gap: 0.6rem; }
+.tutor__error {
+  border-left: 3px solid var(--rose);
+  background: rgba(225, 29, 72, 0.06);
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  margin: 0;
+}
+.tutor__resp p { line-height: 1.65; }
+.tutor__fuentes { color: var(--slate); font-size: 0.75rem; margin-bottom: 0.4rem; }
+.tutor__citas { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.tutor__citas li { display: flex; align-items: center; gap: 0.6rem; font-size: 0.88rem; }
+.tutor__chip {
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--accent-strong);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.tutor__vacio { color: var(--steel); font-size: 0.9rem; line-height: 1.6; margin: 0; }
+.tutor__skel { display: grid; gap: 0.6rem; }

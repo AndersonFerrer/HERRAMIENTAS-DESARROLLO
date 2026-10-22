@@ -20,10 +20,10 @@ Interfaz clínica pero cálida, como un laboratorio bien iluminado. Superficies 
 - **Canvas White** (`#F9FAFB`) — Fondo principal de app.
 - **Pure Surface** (`#FFFFFF`) — Cards, paneles, editor.
 - **Charcoal Ink** (`#18181B`) — Texto primario. Nunca `#000000`.
-- **Steel Secondary** (`#71717A`) — Texto cuerpo, descripciones, metadata.
-- **Muted Slate** (`#94A3B8`) — Timestamps, deshabilitados, placeholders.
-- **Whisper Border** (`rgba(226,232,240,0.65)`) — Bordes 1px estructurales.
-- **Diffused Shadow** (`0 20px 40px -15px rgba(0,0,0,0.06)`) — Elevación de cards.
+- **Steel Secondary** (`#4B5563`) — Texto cuerpo, descripciones. Contraste ≥ 4.5:1 sobre canvas.
+- **Muted Slate** (`#6B7280`) — Metadata y mono secundario. Contraste ≥ 4.5:1; el `#94A3B8` anterior no pasaba AA.
+- **Whisper Border** (`rgba(15,23,42,0.10)`) — Bordes 1px estructurales.
+- **Diffused Shadow** (`0 12px 28px -18px rgba(15,23,42,0.25)`) — Elevación única: borde O sombra suave, nunca halo coloreado sin offset.
 - **Electric Blue** (`#3B82F6`) — ÚNICO acento. CTAs, foco, estado activo, enlaces. Saturación < 80%.
 - **Emerald Signal** (`#059669`) — Solo semántico: éxito / aprobado.
 - **Deep Rose** (`#E11D48`) — Solo semántico: error / entrega tardía.
@@ -41,8 +41,11 @@ Baneados: gradientes neón morados, negro puro, más de un acento por pantalla, 
 ## 4. Component Stylings
 
 - **Buttons:** Planos, sin glow. Primario: Electric Blue fill + texto blanco. Secundario: ghost/outline. Active: `translateY(-1px)` o `scale(0.98)`. Hover: cambio de fondo sutil. Altura mínima `44px`. En móvil, primario full-width.
-- **Cards:** Radio `1.25rem` en app densa (no 2.5rem de landing). Fill blanco, borde whisper 1px, sombra difusa. Padding `1.25–1.5rem`. Usar SOLO cuando la elevación comunica jerarquía; en listas densas preferir divisores `border-top`.
-- **Inputs/Forms:** Label arriba, helper opcional, error abajo en Deep Rose. Focus ring Electric Blue `2px` offset. Sin floating labels. Gap `0.5rem` en stack label-input-error. Altura `44px`.
+- **Cards:** Radio `1rem` (12–16px). Fill blanco, borde whisper 1px, sombra difusa única. Padding `1.25–1.5rem`. Sin cards anidadas. En listas densas preferir divisores `border-top`.
+- **Inputs/Forms:** Label arriba, helper opcional, error abajo en Deep Rose. Focus ring Electric Blue `2px` offset. Sin floating labels. Gap `0.5rem` en stack label-input-error. Altura `44px`, cuerpo `1rem` (evita auto-zoom iOS). Números con `tabular-nums`.
+- **Navegación:** Sidebar con `NavLink` y estado activo (fondo accent-soft + texto accent-strong). Sin recargas completas entre vistas.
+- **Iconos:** Set único `lucide-react`, stroke 2. Tamaños 18 (nav), 20 (tarjetas home sobre fondo accent-soft), 15–16 (links y botones), 14 (acciones en fila). Siempre con `aria-hidden` y etiqueta de texto visible — nunca icono solo. Sin emojis ni glifos Unicode (→, ←, ▸) como iconos.
+- **Jerarquía:** Sin kickers/eyebrows sobre títulos. El h1 habla solo; la metadata (`sección`, `ventana`, `conteos`) va debajo en `.algo-meta` mono `0.78rem`.
 - **Editor:** Fondo Surface, header con selector perfil PSeInt + botones Ejecutar/Limpiar, gutter con números mono Muted Slate, área código JetBrains Mono `0.875rem`, consola dividida Entradas / Salidas / Errores con tabs o paneles.
 - **Loaders:** Skeleton shimmer con las dimensiones exactas del layout. Prohibidos spinners circulares.
 - **Empty States:** Composición con icono + guía de acción ("Crea tu primera práctica"), nunca solo "Sin datos".

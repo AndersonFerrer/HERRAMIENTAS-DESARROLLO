@@ -2,6 +2,7 @@ import type {
   Assignment,
   AssignmentPort,
   AuthPort,
+  ClassSection,
   ContentPort,
   CourseClass,
   PseudocodeRunnerPort,
@@ -45,6 +46,9 @@ export class HttpContentAdapter implements ContentPort {
   async getClass(_id: string): Promise<CourseClass | null> {
     throw notReady("getClass");
   }
+  async updateClassSection(): Promise<ClassSection> {
+    throw notReady("updateClassSection");
+  }
 }
 
 export class HttpTutorAdapter implements TutorRagPort {
@@ -72,7 +76,16 @@ export class HttpAssignmentAdapter implements AssignmentPort {
   async create(_i: Omit<Assignment, "id">): Promise<Assignment> {
     throw notReady("create");
   }
+  async actualizar(): Promise<Assignment> {
+    throw notReady("actualizar");
+  }
+  async duplicar(): Promise<Assignment> {
+    throw notReady("duplicar");
+  }
   async get(_id: string): Promise<Assignment | null> {
     throw notReady("get");
+  }
+  async eliminar(_id: string): Promise<void> {
+    throw notReady("eliminar");
   }
 }

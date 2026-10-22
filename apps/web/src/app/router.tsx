@@ -1,8 +1,20 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import { RequiereSesion, Shell } from "./shell";
+import { RequiereAlumno, RequiereDocente, RequiereSesion, Shell } from "./shell";
 import LoginPage from "../features/auth/LoginPage";
 import HomePage from "../features/home/HomePage";
-import Placeholder from "../features/misc/Placeholder";
+import StudyIndexPage from "../features/study/StudyIndexPage";
+import ClassReaderPage from "../features/study/ClassReaderPage";
+import PracticeListPage from "../features/practice/PracticeListPage";
+import PracticeEditorPage from "../features/practice/PracticeEditorPage";
+import EvaluationListPage from "../features/evaluation/EvaluationListPage";
+import ExamRoomPage from "../features/evaluation/ExamRoomPage";
+import DeliveriesPage from "../features/submissions/DeliveriesPage";
+import TeacherDashboard from "../features/teacher/TeacherDashboard";
+import SectionsPage from "../features/teacher/SectionsPage";
+import GradebookPage from "../features/teacher/GradebookPage";
+import ActivitiesPage from "../features/teacher/ActivitiesPage";
+import ReviewsPage from "../features/teacher/ReviewsPage";
+import ReviewPage from "../features/teacher/ReviewPage";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
@@ -14,49 +26,28 @@ export const router = createBrowserRouter([
         children: [
           { path: "/inicio", element: <HomePage /> },
           {
-            path: "/estudio",
-            element: (
-              <Placeholder
-                titulo="Estudio"
-                detalle="Siguiente pantalla: índice de 18 semanas + lector + tutor RAG con citas."
-              />
-            ),
-          },
-          {
-            path: "/practica",
-            element: (
-              <Placeholder
-                titulo="Práctica"
-                detalle="Siguiente pantalla: ejercicios + editor PSeInt con tutor formativo."
-              />
-            ),
-          },
-          {
-            path: "/evaluacion",
-            element: (
-              <Placeholder
-                titulo="Evaluación"
-                detalle="Siguiente pantalla: tareas/exámenes + sala sin tutor con entrega registrada."
-              />
-            ),
-          },
-          {
-            path: "/entregas",
-            element: (
-              <Placeholder
-                titulo="Entregas"
-                detalle="Historial del alumno con notas manuales del docente."
-              />
-            ),
+            element: <RequiereAlumno />,
+            children: [
+              { path: "/estudio", element: <StudyIndexPage /> },
+              { path: "/estudio/clase/:classId", element: <ClassReaderPage /> },
+              { path: "/practica", element: <PracticeListPage /> },
+              { path: "/practica/:assignmentId", element: <PracticeEditorPage /> },
+              { path: "/evaluacion", element: <EvaluationListPage /> },
+              { path: "/evaluacion/:assignmentId", element: <ExamRoomPage /> },
+              { path: "/entregas", element: <DeliveriesPage /> },
+            ],
           },
           {
             path: "/docente",
-            element: (
-              <Placeholder
-                titulo="Panel docente"
-                detalle="Secciones, crear actividad, revisar entregas, nota manual e incidencias."
-              />
-            ),
+            element: <RequiereDocente />,
+            children: [
+              { index: true, element: <TeacherDashboard /> },
+              { path: "secciones", element: <SectionsPage /> },
+              { path: "secciones/:seccionId/notas", element: <GradebookPage /> },
+              { path: "actividades", element: <ActivitiesPage /> },
+              { path: "revisiones", element: <ReviewsPage /> },
+              { path: "revision/:assignmentId", element: <ReviewPage /> },
+            ],
           },
         ],
       },

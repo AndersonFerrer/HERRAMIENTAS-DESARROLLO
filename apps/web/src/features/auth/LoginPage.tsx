@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { Button, Card, Field } from "@algo/ui";
 import { useAuth } from "../../app/auth";
 import "./LoginPage.css";
@@ -113,7 +114,10 @@ export default function LoginPage() {
               disabled={cargando}
               style={{ width: "100%", marginTop: "1rem" }}
             >
-              {cargando ? "Verificando…" : "Ingresar"}
+              <span className="link-icon" style={{ justifyContent: "center" }}>
+                {cargando ? "Verificando…" : "Ingresar"}
+                {!cargando && <ArrowRight size={16} aria-hidden="true" />}
+              </span>
             </Button>
           </form>
         </Card>
@@ -125,7 +129,6 @@ export default function LoginPage() {
 
       <aside className="login__context" aria-label="Contexto del curso">
         <div className="login__context-inner">
-          <p className="algo-mono login__kicker">Semana 03 · Condicionales</p>
           <h2>Estudia con citas, practica con tutor, rinde sin tutor.</h2>
           <ul className="login__modes">
             <li>
