@@ -1,0 +1,149 @@
+erDiagram
+    usuarios {
+        bigint id PK
+        varchar nombre
+        varchar email UK
+        varchar password_hash
+        varchar rol
+        boolean activo
+    }
+
+    secciones {
+        bigint id PK
+        varchar codigo UK
+        varchar horario
+        bigint docente_id FK
+        varchar rol_docente
+    }
+
+    matriculas {
+        bigint usuario_id PK, FK
+        bigint seccion_id PK, FK
+        varchar rol_alumno
+        varchar estado
+        timestamptz matriculado_en
+    }
+
+    semanas {
+        smallint numero PK
+        varchar titulo
+        text descripcion
+    }
+
+    clases {
+        bigint id PK
+        smallint semana_numero FK
+        varchar titulo
+        smallint orden
+    }
+
+    materiales_clase {
+        bigint id PK
+        bigint clase_id FK
+        bigint seccion_id FK
+        varchar titulo
+        varchar resumen
+        text cuerpo
+        smallint orden
+    }
+
+    actividades {
+        bigint id PK
+        varchar tipo
+        varchar estado
+        varchar titulo
+        bigint seccion_id FK
+        timestamptz ventana_inicio
+        timestamptz ventana_fin
+        smallint duracion_min
+        bigint creado_por FK
+    }
+
+    rubrica_criterios {
+        bigint id PK
+        bigint actividad_id FK
+        varchar nombre
+        numeric max_puntos
+        smallint orden
+    }
+
+    entregas {
+        bigint id PK
+        bigint actividad_id FK
+        bigint alumno_id FK
+        varchar rol_alumno
+        text codigo
+        timestamptz entregado_en
+    }
+
+    calificaciones {
+        bigint entrega_id PK, FK
+        numeric nota_manual
+        text feedback
+        bigint calificada_por FK
+        varchar rol_docente
+        timestamptz calificada_en
+    }
+
+    entrega_rubrica {
+        bigint entrega_id PK, FK
+        bigint criterio_id PK, FK
+        numeric puntaje
+    }
+
+    incidencias_visibilidad {
+        bigint id PK
+        bigint entrega_id FK
+        varchar tipo
+        timestamptz ocurrido_en
+    }
+
+    sesiones {
+        uuid token PK
+        bigint usuario_id FK
+        timestamptz creada_en
+        timestamptz expira_en
+        timestamptz cerrada_en
+    }
+
+    consultas_tutor {
+        bigint id PK
+        bigint usuario_id FK
+        bigint seccion_id FK
+        bigint clase_id FK
+        varchar modo
+        text pregunta
+        text respuesta
+    }
+
+    citas_tutor {
+        bigint id PK
+        bigint consulta_id FK
+        smallint semana_numero FK
+        bigint clase_id FK
+        bigint seccion_id FK
+        varchar etiqueta
+    }
+
+    usuarios ||--o{ secciones : "dicta 1:N"
+    usuarios ||--o{ matriculas : "se matricula 1:N"
+    secciones ||--o{ matriculas : "tiene 1:N"
+    usuarios ||--o{ sesiones : "abre 1:N"
+    semanas ||--o{ clases : "contiene 1:N"
+    clases ||--o{ materiales_clase : "tiene 1:N"
+    secciones ||--o{ materiales_clase : "ve 1:N"
+    secciones ||--o{ actividades : "programa 1:N"
+    actividades ||--o{ rubrica_criterios : "define 1:N"
+    actividades ||--o{ entregas : "recibe 1:N"
+    usuarios ||--o{ entregas : "entrega 1:N"
+    entregas ||--|| calificaciones : "se califica 1:1"
+    entregas ||--o{ entrega_rubrica : "detalla 1:N"
+    rubrica_criterios ||--o{ entrega_rubrica : "aplica 1:N"
+    entregas ||--o{ incidencias_visibilidad : "registra 1:N"
+    usuarios ||--o{ consultas_tutor : "consulta 1:N"
+    secciones ||--o{ consultas_tutor : "contexto 1:N"
+    clases ||--o{ consultas_tutor : "referencia 1:N"
+    consultas_tutor ||--o{ citas_tutor : "cita 1:N"
+    semanas ||--o{ citas_tutor : "fuente 1:N"
+    clases ||--o{ citas_tutor : "fuente 1:N"
+    secciones ||--o{ citas_tutor : "contexto 1:N"

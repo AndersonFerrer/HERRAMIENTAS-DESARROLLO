@@ -1,0 +1,1295 @@
+\documentclass[11pt,a4paper,oneside]{article}
+
+% ------------------------------------------------------------------
+% Avance 2 --- Base de Datos
+% Plataforma Principios de Algoritmos
+% Compilar con pdfLaTeX (recomendado) o XeLaTeX.
+% El diagrama ER NO esta incluido: se inserta por separado.
+% ------------------------------------------------------------------
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.3cm,right=2.3cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{../diagrams/}{db/diagrams/}}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{ragged2e}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{pdflscape}
+
+% ---------------------------- colores -----------------------------
+\definecolor{azul}{RGB}{20,45,85}
+\definecolor{grisclaro}{RGB}{246,247,249}
+\definecolor{gris}{RGB}{105,110,120}
+\definecolor{verde}{RGB}{0,105,85}
+
+\usepackage[colorlinks=true,linkcolor=azul,urlcolor=azul,citecolor=azul,
+            pdftitle={Avance 2 - Base de Datos},
+            pdfauthor={Anderson Ferrer}]{hyperref}
+
+% ---------------------------- pagina ------------------------------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlength{\emergencystretch}{2em}
+\setlength{\LTcapwidth}{\textwidth}
+\renewcommand{\arraystretch}{1.15}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Avance 2 --- Base de Datos}
+\fancyhead[R]{\small\itshape\color{gris}Plataforma Principios de Algoritmos}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% ---------------------------- titulos -----------------------------
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{azul}}
+  {\thesection}{0.7em}{}
+  [\vspace{0.25em}{\color{azul}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{2.2ex plus 1ex minus .2ex}{1.1ex}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{azul!85!black}}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{1.6ex plus .5ex minus .2ex}{0.6ex}
+
+\captionsetup{font=small,labelfont=bf,labelsep=period,
+              justification=raggedright,singlelinecheck=false}
+
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=2pt,parsep=0pt}
+
+% ---------------------------- codigo ------------------------------
+\lstset{
+  extendedchars=true,
+  inputencoding=utf8,
+  literate=
+   {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+   {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+   {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+   {¿}{{?`}}1 {¡}{{!`}}1,
+}
+
+\lstdefinestyle{sql}{
+  language=SQL,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{azul}\bfseries,
+  commentstyle=\color{gris}\itshape,
+  stringstyle=\color{verde},
+  numbers=left,
+  numberstyle=\tiny\color{gris},
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{gris!45},
+  backgroundcolor=\color{grisclaro},
+  breaklines=true,
+  breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{gris}{$\hookrightarrow$}\space},
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  upquote=true,
+  xleftmargin=1.6em,
+  framexleftmargin=1.2em,
+  aboveskip=0.6em,
+  belowskip=0.7em,
+}
+
+\lstdefinestyle{texto}{
+  basicstyle=\ttfamily\scriptsize,
+  numbers=none,
+  frame=single,
+  rulecolor=\color{gris!40},
+  backgroundcolor=\color{grisclaro},
+  breaklines=true,
+  breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{gris}{$\hookrightarrow$}\space},
+  showstringspaces=false,
+  columns=fixed,
+  basewidth=0.5em,
+  keepspaces=true,
+  tabsize=2,
+  upquote=true,
+  xleftmargin=0.6em,
+  framexleftmargin=0.4em,
+  aboveskip=0.4em,
+  belowskip=0.8em,
+}
+
+\lstdefinestyle{bash}{
+  basicstyle=\ttfamily\footnotesize,
+  numbers=none,
+  frame=single,
+  rulecolor=\color{gris!45},
+  backgroundcolor=\color{grisclaro},
+  breaklines=true,
+  breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{gris}{$\hookrightarrow$}\space},
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=2,
+  upquote=true,
+  xleftmargin=1.6em,
+  framexleftmargin=1.2em,
+  aboveskip=0.6em,
+  belowskip=0.7em,
+}
+
+% ---------------------------- documento ---------------------------
+\begin{document}
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{1.4cm}
+
+  {\Large\bfseries Universidad Tecnológica del Perú\par}
+  \vspace{0.25cm}
+  {\large Herramientas de Desarrollo\par}
+
+  \vspace{2.6cm}
+  {\color{azul}\rule{\textwidth}{1.4pt}}\\[0.55cm]
+  {\Huge\bfseries Avance 2\par}
+  \vspace{0.35cm}
+  {\LARGE Base de Datos\par}
+  \vspace{0.75cm}
+  {\Large Plataforma Principios de Algoritmos\par}
+  \vspace{0.2cm}
+  {\large Algo Plataforma\par}
+  {\color{azul}\rule{\textwidth}{1.4pt}}\\[2.4cm]
+
+  \begin{tabular}{@{}rl@{}}
+    \textbf{Autor:}        & Anderson Ferrer \\
+    \textbf{Ciclo:}        & 9.\textordmasculine{} \\
+    \textbf{Motor:}        & PostgreSQL 17.10 \\
+    \textbf{Base de datos:}& \texttt{algo\_plataforma} \\
+    \textbf{Fecha:}        & Octubre de 2026 \\
+  \end{tabular}
+
+  \vfill
+  {\small Documento técnico del Avance 2\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\pagenumbering{arabic}
+
+\section{Requerimientos que soporta la base de datos}
+
+La base de datos se diseñó a partir de \texttt{PRODUCT.md} y de los contratos de \texttt{packages/ports/src/index.ts} del proyecto web. Cada requerimiento funcional queda cubierto por tablas y restricciones concretas:
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\centering\arraybackslash}p{1.00cm}>{\raggedright\arraybackslash}p{5.00cm}>{\raggedright\arraybackslash}p{10.10cm}@{}}
+\caption{Requerimientos funcionales y su soporte en la base de datos}\\
+\toprule
+\textbf{ID} & \textbf{Requerimiento del sistema} & \textbf{Soporte en la base de datos} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requerimiento del sistema} & \textbf{Soporte en la base de datos} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+R1 & Autenticación por email y contraseña, con dos roles: alumno y docente & \texttt{usuarios} (email único, hash bcrypt, rol), \texttt{sesiones} (token, expiración) \\
+R2 & El alumno solo accede a su sección; el docente administra sus secciones & \texttt{secciones.docente\_\allowbreak{}id}, \texttt{matriculas}, FK compuestas de rol y consultas filtradas por matrícula \\
+R3 & Contenido de 18 semanas, organizado por clase y por sección & \texttt{semanas} (1-18), \texttt{clases}, \texttt{materiales\_\allowbreak{}clase} (N:M clase-sección) \\
+R4 & Tutor RAG en estudio y práctica, siempre con citas; bloqueado en evaluación & \texttt{consultas\_\allowbreak{}tutor} (CHECK de modo), \texttt{citas\_\allowbreak{}tutor} (1:N) \\
+R5 & Actividades de tipo práctica, tarea o examen, con estado y ventana de tiempo & \texttt{actividades} (tipo, estado, ventana\_\allowbreak{}inicio/fin, duracion\_\allowbreak{}min) \\
+R6 & Rúbricas por criterios, con un máximo de 20 puntos & \texttt{rubrica\_\allowbreak{}criterios} (CHECK \texttt{0 \textless{} max\_\allowbreak{}puntos \textless{}= 20}, UNIQUE por actividad) \\
+R7 & Entrega de código con timestamp, una entrega por alumno y actividad & \texttt{entregas} (entregado\_\allowbreak{}en, UNIQUE \texttt{(actividad\_\allowbreak{}id, alumno\_\allowbreak{}id)}) \\
+R8 & Nota manual del docente o nota derivada de la rúbrica & \texttt{calificaciones} (1:1), \texttt{entrega\_\allowbreak{}rubrica} (N:M) y vista \texttt{v\_\allowbreak{}notas\_\allowbreak{}entregas} \\
+R9 & Incidencias de visibilidad (blur / cambio de pestaña) sin descalificación automática & \texttt{incidencias\_\allowbreak{}visibilidad} (tipo, ocurrido\_\allowbreak{}en) \\
+R10 & Duplicar una actividad a otra sección como borrador & \texttt{actividades} permite insertar una copia con \texttt{estado = 'borrador'} y otra \texttt{seccion\_\allowbreak{}id} \\
+R11 & Registro de notas por sección, promedios y exportación & Vista \texttt{v\_\allowbreak{}notas\_\allowbreak{}entregas} + consultas de agregación (Q8, Q9) \\
+R12 & Trazabilidad de quién crea, edita y califica & \texttt{creado\_\allowbreak{}por}, \texttt{actualizado\_\allowbreak{}por}, \texttt{calificada\_\allowbreak{}por}, \texttt{creado\_\allowbreak{}en}, \texttt{calificada\_\allowbreak{}en} \\
+\end{longtable}
+\endgroup
+
+\section{Modelo conceptual: diagrama entidad-relación}
+
+El diagrama usa notación \emph{crow's foot}. Cada entidad muestra sus atributos principales, con \texttt{PK} (clave primaria), \texttt{FK} (clave foránea) y \texttt{UK} (clave única). Las cardinalidades se leen desde el extremo: \texttt{\textbar{}\textbar{}--o\{} significa uno a muchos.
+
+% ============================================================
+% DIAGRAMA ENTIDAD-RELACIÓN: se inserta por separado.
+% Pegue aquí la imagen del diagrama (no se incluye en este archivo).
+% Imagen de referencia: db/diagrams/er.png
+% ============================================================
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+  \item Versión vectorial: \texttt{db/diagrams/er.svg}
+  \item Fuente editable: \texttt{db/diagrams/er.mmd}
+  \item Existen tres relaciones N:M, resueltas con tablas intermedias: \texttt{matriculas}, \texttt{materiales\_\allowbreak{}clase} y \texttt{entrega\_\allowbreak{}rubrica}.
+  \item Existe una relación 1:1 explícita: \texttt{entregas} $\leftrightarrow$ \texttt{calificaciones}.
+\end{itemize}
+
+\section{Modelo lógico: modelo relacional}
+
+Notación: \texttt{tabla(columna PK, columna FK -> tabla, ...)}. Todas las claves foráneas se declaran en la base implementada.
+
+\subsection{Tablas}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\centering\arraybackslash}p{0.80cm}>{\raggedright\arraybackslash}p{2.50cm}>{\raggedright\arraybackslash}p{6.70cm}>{\raggedright\arraybackslash}p{5.90cm}@{}}
+\caption{Modelo relacional: tablas, estructuras y claves}\\
+\toprule
+\textbf{\#} & \textbf{Tabla} & \textbf{Estructura} & \textbf{Claves} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Tabla} & \textbf{Estructura} & \textbf{Claves} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+1 & \texttt{usuarios} & \texttt{(id, nombre, email, password\_\allowbreak{}hash, rol, activo, creado\_\allowbreak{}en)} & PK \texttt{id}; UNIQUE \texttt{email}; UNIQUE \texttt{(id, rol)} \\
+2 & \texttt{secciones} & \texttt{(id, codigo, horario, docente\_\allowbreak{}id, rol\_\allowbreak{}docente, creado\_\allowbreak{}en)} & PK \texttt{id}; UNIQUE \texttt{codigo}; FK \texttt{(docente\_\allowbreak{}id, rol\_\allowbreak{}docente) -> usuarios(id, rol)} \\
+3 & \texttt{matriculas} & \texttt{(usuario\_\allowbreak{}id, seccion\_\allowbreak{}id, rol\_\allowbreak{}alumno, estado, matriculado\_\allowbreak{}en)} & PK \texttt{(usuario\_\allowbreak{}id, seccion\_\allowbreak{}id)}; FK \texttt{usuario\_\allowbreak{}id -> usuarios}, FK \texttt{seccion\_\allowbreak{}id -> secciones} \\
+4 & \texttt{semanas} & \texttt{(numero, titulo, descripcion)} & PK \texttt{numero}; CHECK \texttt{1..18} \\
+5 & \texttt{clases} & \texttt{(id, semana\_\allowbreak{}numero, titulo, orden)} & PK \texttt{id}; UNIQUE \texttt{(semana\_\allowbreak{}numero, orden)}; FK \texttt{semana\_\allowbreak{}numero -> semanas} \\
+6 & \texttt{materiales\_\allowbreak{}clase} & \texttt{(id, clase\_\allowbreak{}id, seccion\_\allowbreak{}id, titulo, resumen, cuerpo, orden, actualizado\_\allowbreak{}por, actualizado\_\allowbreak{}en)} & PK \texttt{id}; UNIQUE \texttt{(clase\_\allowbreak{}id, seccion\_\allowbreak{}id, orden)}; FK \texttt{clase\_\allowbreak{}id -> clases}, FK \texttt{seccion\_\allowbreak{}id -> secciones} \\
+7 & \texttt{actividades} & \texttt{(id, tipo, estado, titulo, seccion\_\allowbreak{}id, instrucciones, ventana\_\allowbreak{}inicio, ventana\_\allowbreak{}fin, duracion\_\allowbreak{}min, creado\_\allowbreak{}por, rol\_\allowbreak{}autor, creado\_\allowbreak{}en, actualizado\_\allowbreak{}en)} & PK \texttt{id}; FK \texttt{seccion\_\allowbreak{}id -> secciones}, FK \texttt{(creado\_\allowbreak{}por, rol\_\allowbreak{}autor) -> usuarios(id, rol)} \\
+8 & \texttt{rubrica\_\allowbreak{}criterios} & \texttt{(id, actividad\_\allowbreak{}id, nombre, descripcion, max\_\allowbreak{}puntos, orden)} & PK \texttt{id}; UNIQUE \texttt{(actividad\_\allowbreak{}id, nombre)} y \texttt{(actividad\_\allowbreak{}id, orden)}; FK \texttt{actividad\_\allowbreak{}id -> actividades} \\
+9 & \texttt{entregas} & \texttt{(id, actividad\_\allowbreak{}id, alumno\_\allowbreak{}id, rol\_\allowbreak{}alumno, codigo, entregado\_\allowbreak{}en)} & PK \texttt{id}; UNIQUE \texttt{(actividad\_\allowbreak{}id, alumno\_\allowbreak{}id)}; FK \texttt{actividad\_\allowbreak{}id -> actividades}, FK \texttt{alumno\_\allowbreak{}id -> usuarios} \\
+10 & \texttt{calificaciones} & \texttt{(entrega\_\allowbreak{}id, nota\_\allowbreak{}manual, feedback, calificada\_\allowbreak{}por, rol\_\allowbreak{}docente, calificada\_\allowbreak{}en)} & PK/FK \texttt{entrega\_\allowbreak{}id -> entregas} (1:1); FK \texttt{calificada\_\allowbreak{}por -> usuarios} \\
+11 & \texttt{entrega\_\allowbreak{}rubrica} & \texttt{(entrega\_\allowbreak{}id, criterio\_\allowbreak{}id, puntaje)} & PK \texttt{(entrega\_\allowbreak{}id, criterio\_\allowbreak{}id)}; FK \texttt{entrega\_\allowbreak{}id -> entregas}, FK \texttt{criterio\_\allowbreak{}id -> rubrica\_\allowbreak{}criterios} \\
+12 & \texttt{incidencias\_\allowbreak{}visibilidad} & \texttt{(id, entrega\_\allowbreak{}id, tipo, ocurrido\_\allowbreak{}en)} & PK \texttt{id}; FK \texttt{entrega\_\allowbreak{}id -> entregas} \\
+13 & \texttt{sesiones} & \texttt{(token, usuario\_\allowbreak{}id, creada\_\allowbreak{}en, expira\_\allowbreak{}en, cerrada\_\allowbreak{}en)} & PK \texttt{token}; FK \texttt{usuario\_\allowbreak{}id -> usuarios} \\
+14 & \texttt{consultas\_\allowbreak{}tutor} & \texttt{(id, usuario\_\allowbreak{}id, rol\_\allowbreak{}alumno, seccion\_\allowbreak{}id, clase\_\allowbreak{}id, modo, pregunta, respuesta, creada\_\allowbreak{}en)} & PK \texttt{id}; UNIQUE \texttt{(id, seccion\_\allowbreak{}id)}; FK \texttt{usuario\_\allowbreak{}id -> usuarios}, FK \texttt{seccion\_\allowbreak{}id -> secciones}, FK \texttt{clase\_\allowbreak{}id -> clases} \\
+15 & \texttt{citas\_\allowbreak{}tutor} & \texttt{(id, consulta\_\allowbreak{}id, semana\_\allowbreak{}numero, clase\_\allowbreak{}id, seccion\_\allowbreak{}id, etiqueta)} & PK \texttt{id}; FK \texttt{(clase\_\allowbreak{}id, semana\_\allowbreak{}numero) -> clases}, FK \texttt{(consulta\_\allowbreak{}id, seccion\_\allowbreak{}id) -> consultas\_\allowbreak{}tutor} \\
+\end{longtable}
+\endgroup
+
+\subsection{Decisiones de diseño}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Claves primarias:} \texttt{bigint} con identidad para entidades; \texttt{smallint} para la semana; \texttt{uuid} para el token de sesión; claves compuestas en las tablas puente.
+  \item \textbf{Fechas:} todas con zona horaria (\texttt{timestamptz}) para registrar ventanas y entregas sin ambigüedad.
+  \item \textbf{Notas:} \texttt{numeric(4,2)} (0.00 a 20.00), no \texttt{float}, para evitar errores de redondeo.
+  \item \textbf{Columnas de rol (\texttt{rol\_\allowbreak{}docente}, \texttt{rol\_\allowbreak{}alumno}, \texttt{rol\_\allowbreak{}autor}):} columnas técnicas constantes que permiten una FK compuesta contra \texttt{usuarios(id, rol)}. Garantizan que solo un docente sea dueño de una sección o cree actividades, y que solo un alumno se matricule, entregue o consulte al tutor. No son redundancia de negocio: son un mecanismo declarativo de integridad y están fijadas con CHECK.
+  \item \textbf{La nota con rúbrica no se almacena dos veces:} se deriva de \texttt{entrega\_\allowbreak{}rubrica}; \texttt{nota\_\allowbreak{}manual} solo existe para actividades sin rúbrica.
+\end{itemize}
+
+\section{Diccionario de datos}
+
+Generado directamente desde el catálogo de PostgreSQL (\texttt{pg\_\allowbreak{}class}, \texttt{pg\_\allowbreak{}attribute}, \texttt{pg\_\allowbreak{}constraint}, \texttt{information\_\allowbreak{}schema}), por lo que coincide exactamente con la base implementada. Script: \texttt{db/05\_\allowbreak{}diccionario.sql}.
+
+\begin{landscape}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.00cm}>{\raggedright\arraybackslash}p{3.50cm}>{\raggedright\arraybackslash}p{3.00cm}>{\centering\arraybackslash}p{1.40cm}>{\centering\arraybackslash}p{1.50cm}>{\centering\arraybackslash}p{1.50cm}>{\raggedright\arraybackslash}p{10.30cm}@{}}
+\caption{Diccionario de datos}\\
+\toprule
+\textbf{Tabla} & \textbf{Campo} & \textbf{Tipo de dato} & \textbf{Tamaño} & \textbf{PK/FK} & \textbf{Permite nulos} & \textbf{Descripción} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tabla} & \textbf{Campo} & \textbf{Tipo de dato} & \textbf{Tamaño} & \textbf{PK/FK} & \textbf{Permite nulos} & \textbf{Descripción} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+actividades & id & bigint & --- & PK & NO & Identificador interno de la actividad. \\
+actividades & tipo & varchar & 10 & --- & NO & Tipo: practica, tarea o examen. \\
+actividades & estado & varchar & 10 & --- & NO & Estado: borrador (oculta), publicada (entregable) o cerrada. \\
+actividades & titulo & varchar & 160 & --- & NO & Título visible de la actividad. \\
+actividades & seccion\_\allowbreak{}id & bigint & --- & FK & NO & Sección a la que pertenece (FK a secciones). \\
+actividades & instrucciones & text & --- & --- & NO & Enunciado completo para el alumno. \\
+actividades & ventana\_\allowbreak{}inicio & timestamptz & --- & --- & NO & Inicio de la ventana de disponibilidad. \\
+actividades & ventana\_\allowbreak{}fin & timestamptz & --- & --- & NO & Fin de la ventana; después la entrega es tardía. \\
+actividades & duracion\_\allowbreak{}min & smallint & --- & --- & SÍ & Tiempo máximo en minutos en sala; NULL = sin límite. \\
+actividades & creado\_\allowbreak{}por & bigint & --- & FK & NO & Docente autor de la actividad (FK a usuarios). \\
+actividades & rol\_\allowbreak{}autor & varchar & 10 & FK & NO & Columna técnica para la FK compuesta: siempre ``docente''. \\
+actividades & creado\_\allowbreak{}en & timestamptz & --- & --- & NO & Fecha y hora de creación. \\
+actividades & actualizado\_\allowbreak{}en & timestamptz & --- & --- & NO & Fecha y hora de la última modificación. \\
+calificaciones & entrega\_\allowbreak{}id & bigint & --- & PK, FK & NO & Entrega calificada (PK y FK a entregas). \\
+calificaciones & nota\_\allowbreak{}manual & numeric & 4,2 & --- & SÍ & Nota directa 0-20; solo para actividades sin rúbrica. \\
+calificaciones & feedback & text & --- & --- & SÍ & Retroalimentación escrita del docente. \\
+calificaciones & calificada\_\allowbreak{}por & bigint & --- & FK & NO & Docente que calificó (FK a usuarios). \\
+calificaciones & rol\_\allowbreak{}docente & varchar & 10 & FK & NO & Columna técnica para la FK compuesta: siempre ``docente''. \\
+calificaciones & calificada\_\allowbreak{}en & timestamptz & --- & --- & NO & Fecha y hora de la calificación. \\
+citas\_\allowbreak{}tutor & id & bigint & --- & PK & NO & Identificador interno de la cita. \\
+citas\_\allowbreak{}tutor & consulta\_\allowbreak{}id & bigint & --- & FK & NO & Consulta citante (FK a consultas\_\allowbreak{}tutor). \\
+citas\_\allowbreak{}tutor & semana\_\allowbreak{}numero & smallint & --- & FK & NO & Semana de la fuente citada (FK a semanas). \\
+citas\_\allowbreak{}tutor & clase\_\allowbreak{}id & bigint & --- & FK & NO & Clase de la fuente citada (FK a clases). \\
+citas\_\allowbreak{}tutor & seccion\_\allowbreak{}id & bigint & --- & FK & NO & Sección del contexto citado; debe coincidir con la consulta. \\
+citas\_\allowbreak{}tutor & etiqueta & varchar & 40 & --- & NO & Etiqueta legible de la cita, por ejemplo [S1-C1]. \\
+clases & id & bigint & --- & PK & NO & Identificador interno de la clase. \\
+clases & semana\_\allowbreak{}numero & smallint & --- & FK & NO & Semana a la que pertenece la clase (FK a semanas). \\
+clases & titulo & varchar & 160 & --- & NO & Título de la clase. \\
+clases & orden & smallint & --- & --- & NO & Orden de la clase dentro de la semana. \\
+consultas\_\allowbreak{}tutor & id & bigint & --- & PK & NO & Identificador interno de la consulta. \\
+consultas\_\allowbreak{}tutor & usuario\_\allowbreak{}id & bigint & --- & FK & NO & Alumno que consulta (FK a usuarios). \\
+consultas\_\allowbreak{}tutor & rol\_\allowbreak{}alumno & varchar & 10 & FK & NO & Columna técnica para la FK compuesta: siempre ``alumno''. \\
+consultas\_\allowbreak{}tutor & seccion\_\allowbreak{}id & bigint & --- & FK & NO & Sección en cuyo contexto se consulta (FK a secciones). \\
+consultas\_\allowbreak{}tutor & clase\_\allowbreak{}id & bigint & --- & FK & SÍ & Clase de referencia, si el alumno está leyendo una (FK a clases). \\
+consultas\_\allowbreak{}tutor & modo & varchar & 10 & --- & NO & Modo de la consulta: estudio o practica (evaluacion bloqueado). \\
+consultas\_\allowbreak{}tutor & pregunta & text & --- & --- & NO & Pregunta escrita por el alumno. \\
+consultas\_\allowbreak{}tutor & respuesta & text & --- & --- & NO & Respuesta generada por el tutor. \\
+consultas\_\allowbreak{}tutor & creada\_\allowbreak{}en & timestamptz & --- & --- & NO & Fecha y hora de la consulta. \\
+entrega\_\allowbreak{}rubrica & entrega\_\allowbreak{}id & bigint & --- & PK, FK & NO & Entrega evaluada (PK/FK a entregas). \\
+entrega\_\allowbreak{}rubrica & criterio\_\allowbreak{}id & bigint & --- & PK, FK & NO & Criterio aplicado (PK/FK a rubrica\_\allowbreak{}criterios). \\
+entrega\_\allowbreak{}rubrica & puntaje & numeric & 5,2 & --- & NO & Puntaje obtenido, entre 0 y el máximo del criterio. \\
+entregas & id & bigint & --- & PK & NO & Identificador interno de la entrega. \\
+entregas & actividad\_\allowbreak{}id & bigint & --- & FK & NO & Actividad entregada (FK a actividades). \\
+entregas & alumno\_\allowbreak{}id & bigint & --- & FK & NO & Alumno que entrega (FK a usuarios). \\
+entregas & rol\_\allowbreak{}alumno & varchar & 10 & FK & NO & Columna técnica para la FK compuesta: siempre ``alumno''. \\
+entregas & codigo & text & --- & --- & NO & Código de pseudocódigo entregado. \\
+entregas & entregado\_\allowbreak{}en & timestamptz & --- & --- & NO & Timestamp del registro de la entrega. \\
+incidencias\_\allowbreak{}visibilidad & id & bigint & --- & PK & NO & Identificador interno de la incidencia. \\
+incidencias\_\allowbreak{}visibilidad & entrega\_\allowbreak{}id & bigint & --- & FK & NO & Entrega en la que ocurrió (FK a entregas). \\
+incidencias\_\allowbreak{}visibilidad & tipo & varchar & 10 & --- & NO & Tipo: blur (pierde foco) o tab\_\allowbreak{}hide (cambia de pestaña). \\
+incidencias\_\allowbreak{}visibilidad & ocurrido\_\allowbreak{}en & timestamptz & --- & --- & NO & Momento exacto del evento. \\
+materiales\_\allowbreak{}clase & id & bigint & --- & PK & NO & Identificador interno del bloque de material. \\
+materiales\_\allowbreak{}clase & clase\_\allowbreak{}id & bigint & --- & FK & NO & Clase a la que pertenece el bloque (FK a clases). \\
+materiales\_\allowbreak{}clase & seccion\_\allowbreak{}id & bigint & --- & FK & NO & Sección que ve este bloque (FK a secciones). \\
+materiales\_\allowbreak{}clase & titulo & varchar & 160 & --- & NO & Título del bloque: ``Qué estudiar'', ``Ejemplo ejecutable''... \\
+materiales\_\allowbreak{}clase & resumen & varchar & 240 & --- & NO & Resumen corto mostrado en el índice. \\
+materiales\_\allowbreak{}clase & cuerpo & text & --- & --- & NO & Contenido completo del bloque (texto o pseudocódigo). \\
+materiales\_\allowbreak{}clase & orden & smallint & --- & --- & NO & Orden del bloque dentro de la clase y sección. \\
+materiales\_\allowbreak{}clase & actualizado\_\allowbreak{}por & bigint & --- & FK & SÍ & Docente que editó el bloque por última vez. \\
+materiales\_\allowbreak{}clase & actualizado\_\allowbreak{}en & timestamptz & --- & --- & NO & Fecha y hora de la última edición. \\
+matriculas & usuario\_\allowbreak{}id & bigint & --- & PK, FK & NO & Alumno matriculado (FK a usuarios). \\
+matriculas & seccion\_\allowbreak{}id & bigint & --- & PK, FK & NO & Sección en la que se matricula (FK a secciones). \\
+matriculas & rol\_\allowbreak{}alumno & varchar & 10 & FK & NO & Columna técnica para la FK compuesta: siempre ``alumno''. \\
+matriculas & estado & varchar & 12 & --- & NO & Estado de la matrícula: activo o retirado. \\
+matriculas & matriculado\_\allowbreak{}en & timestamptz & --- & --- & NO & Fecha y hora de la matrícula. \\
+rubrica\_\allowbreak{}criterios & id & bigint & --- & PK & NO & Identificador interno del criterio. \\
+rubrica\_\allowbreak{}criterios & actividad\_\allowbreak{}id & bigint & --- & FK & NO & Actividad a la que pertenece el criterio (FK a actividades). \\
+rubrica\_\allowbreak{}criterios & nombre & varchar & 120 & --- & NO & Nombre del criterio evaluado. \\
+rubrica\_\allowbreak{}criterios & descripcion & text & --- & --- & SÍ & Descripción opcional del criterio. \\
+rubrica\_\allowbreak{}criterios & max\_\allowbreak{}puntos & numeric & 5,2 & --- & NO & Puntaje máximo del criterio (máximo 20). \\
+rubrica\_\allowbreak{}criterios & orden & smallint & --- & --- & NO & Orden de presentación del criterio. \\
+secciones & id & bigint & --- & PK & NO & Identificador interno de la sección. \\
+secciones & codigo & varchar & 10 & --- & NO & Código corto y único de la sección (A1, B2, C3). \\
+secciones & horario & varchar & 60 & --- & NO & Día y hora de clase, en texto legible. \\
+secciones & docente\_\allowbreak{}id & bigint & --- & FK & NO & Docente responsable de la sección. \\
+secciones & rol\_\allowbreak{}docente & varchar & 10 & FK & NO & Columna técnica para la FK compuesta: siempre ``docente''. \\
+secciones & creado\_\allowbreak{}en & timestamptz & --- & --- & NO & Fecha y hora de creación de la sección. \\
+semanas & numero & smallint & --- & PK & NO & Número de semana (PK natural, 1-18). \\
+semanas & titulo & varchar & 160 & --- & NO & Título oficial de la semana. \\
+semanas & descripcion & text & --- & --- & SÍ & Descripción opcional del tema de la semana. \\
+sesiones & token & uuid & --- & PK & NO & Token único de sesión (UUID). \\
+sesiones & usuario\_\allowbreak{}id & bigint & --- & FK & NO & Usuario autenticado (FK a usuarios). \\
+sesiones & creada\_\allowbreak{}en & timestamptz & --- & --- & NO & Fecha y hora de inicio de sesión. \\
+sesiones & expira\_\allowbreak{}en & timestamptz & --- & --- & NO & Fecha y hora de expiración del token. \\
+sesiones & cerrada\_\allowbreak{}en & timestamptz & --- & --- & SÍ & Fecha de cierre explícito; NULL si sigue vigente. \\
+usuarios & id & bigint & --- & PK & NO & Identificador interno del usuario. \\
+usuarios & nombre & varchar & 120 & --- & NO & Nombre completo visible en la plataforma. \\
+usuarios & email & varchar & 160 & --- & NO & Correo institucional; único y en minúsculas. \\
+usuarios & password\_\allowbreak{}hash & varchar & 255 & --- & NO & Hash bcrypt de la contraseña (nunca texto plano). \\
+usuarios & rol & varchar & 10 & --- & NO & Rol del usuario: alumno o docente. \\
+usuarios & activo & boolean & --- & --- & NO & Indica si la cuenta puede iniciar sesión. \\
+usuarios & creado\_\allowbreak{}en & timestamptz & --- & --- & NO & Fecha y hora de creación de la cuenta. \\
+\end{longtable}
+\endgroup
+
+\end{landscape}
+
+En los tipos de tamaño fijo (\texttt{bigint}, \texttt{smallint}, \texttt{boolean}, \texttt{timestamptz}, \texttt{uuid}) la columna \textbf{Tamaño} muestra \texttt{\textemdash{}} porque el propio tipo ya lo define; en \texttt{varchar} y \texttt{numeric} se indica la longitud o precisión declarada.
+
+\textbf{Resumen:} 15 tablas, 92 columnas, 82 restricciones declarativas (15 PK, 24 FK, 11 UNIQUE, 32 CHECK), 4 triggers y 1 vista.
+
+\section{Normalización}
+
+\subsection{Primera forma normal (1FN)}
+
+Todos los atributos son atómicos: no hay listas, arreglos ni valores multivaluados. Los arreglos que aparecían en los contratos del frontend se convirtieron en tablas:
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.40cm}>{\raggedright\arraybackslash}p{9.80cm}@{}}
+\caption{Normalización de las estructuras del frontend}\\
+\toprule
+\textbf{Estructura del frontend (\texttt{ports})} & \textbf{Tabla que la normaliza} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Estructura del frontend (\texttt{ports})} & \textbf{Tabla que la normaliza} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+\texttt{User.seccionIds[]} & \texttt{matriculas} (una fila por alumno y sección) \\
+\texttt{CourseClass.secciones[]} & \texttt{materiales\_\allowbreak{}clase} (una fila por bloque, clase y sección) \\
+\texttt{Assignment.rubrica[]} & \texttt{rubrica\_\allowbreak{}criterios} (una fila por criterio) \\
+\texttt{Submission.detalleRubrica[]} & \texttt{entrega\_\allowbreak{}rubrica} (una fila por entrega y criterio) \\
+\end{longtable}
+\endgroup
+
+\subsection{Segunda forma normal (2FN)}
+
+En las tablas con clave compuesta, todos los atributos no clave dependen de la clave completa:
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+  \item \texttt{matriculas(usuario\_\allowbreak{}id, seccion\_\allowbreak{}id) -> estado, matriculado\_\allowbreak{}en}: el estado depende de la pareja alumno-sección, no de uno solo.
+  \item \texttt{entrega\_\allowbreak{}rubrica(entrega\_\allowbreak{}id, criterio\_\allowbreak{}id) -> puntaje}: el puntaje depende de la entrega y del criterio aplicados.
+  \item \texttt{materiales\_\allowbreak{}clase} usa \texttt{id} como clave sustituta, pero su clave natural es \texttt{(clase\_\allowbreak{}id, seccion\_\allowbreak{}id, orden)}; \texttt{titulo}, \texttt{resumen} y \texttt{cuerpo} dependen de esa terna completa.
+\end{itemize}
+
+\subsection{Tercera forma normal (3FN) y BCNF}
+
+No existen dependencias transitivas: ningún atributo no clave determina a otro atributo no clave.
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+  \item \texttt{secciones} guarda solo \texttt{docente\_\allowbreak{}id}; el nombre y el email del docente viven en \texttt{usuarios} (no se duplican).
+  \item \texttt{actividades} guarda \texttt{seccion\_\allowbreak{}id}; el código y el horario de la sección no se repiten en cada actividad.
+  \item \texttt{entregas} guarda \texttt{alumno\_\allowbreak{}id}; el nombre del alumno no se copia en cada entrega.
+  \item \texttt{calificaciones.feedback} y \texttt{calificada\_\allowbreak{}por} dependen de la entrega, no de la actividad.
+  \item \textbf{Datos derivados no almacenados:} \texttt{nota\_\allowbreak{}final}, \texttt{es\_\allowbreak{}tardia}, \texttt{criterios\_\allowbreak{}calificados} y los promedios se calculan en la vista \texttt{v\_\allowbreak{}notas\_\allowbreak{}entregas} o en las consultas. Guardar la nota total además del detalle de rúbrica sería redundante y podría quedar inconsistente.
+  \item Las dependencias funcionales tienen como determinante una clave candidata (id, email, código, token o clave compuesta), por lo que el esquema cumple 3FN y, en la práctica, BCNF.
+\end{itemize}
+
+\subsection{Evidencia de ausencia de redundancia}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+  \item Un alumno en dos secciones no duplica sus datos: se agrega una fila en \texttt{matriculas} (Mateo: A1 y B2).
+  \item Un criterio de rúbrica pertenece a una sola actividad y se reutiliza en cada entrega mediante \texttt{entrega\_\allowbreak{}rubrica}.
+  \item Cambiar el nombre de un docente o de un alumno se hace en una sola fila de \texttt{usuarios} y se refleja en todas las consultas.
+  \item La nota se obtiene de una única fuente según el tipo de actividad; el trigger \texttt{trg\_\allowbreak{}calificaciones\_\allowbreak{}validar} impide llenar ambas.
+\end{itemize}
+
+\section{Relaciones entre tablas}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.30cm}>{\raggedright\arraybackslash}p{2.30cm}>{\raggedright\arraybackslash}p{4.50cm}>{\raggedright\arraybackslash}p{5.80cm}@{}}
+\caption{Relaciones entre tablas}\\
+\toprule
+\textbf{Relación} & \textbf{Cardinalidad} & \textbf{Implementación} & \textbf{Ejemplo en los datos} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Relación} & \textbf{Cardinalidad} & \textbf{Implementación} & \textbf{Ejemplo en los datos} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+\texttt{usuarios} --- \texttt{secciones} & 1:N & \texttt{secciones.docente\_\allowbreak{}id} & Anderson Ferrer dicta A1 y B2 \\
+\texttt{usuarios} --- \texttt{secciones} & N:M & \texttt{matriculas} & Mateo cursa A1 y B2 \\
+\texttt{secciones} --- \texttt{actividades} & 1:N & \texttt{actividades.seccion\_\allowbreak{}id} & A1 tiene 5 actividades \\
+\texttt{semanas} --- \texttt{clases} & 1:N & \texttt{clases.semana\_\allowbreak{}numero} & Semana 1 tiene 2 clases \\
+\texttt{clases} --- \texttt{secciones} & N:M & \texttt{materiales\_\allowbreak{}clase} & Cada clase tiene material en A1, B2 y C3 \\
+\texttt{actividades} --- \texttt{rubrica\_\allowbreak{}criterios} & 1:N & \texttt{rubrica\_\allowbreak{}criterios.actividad\_\allowbreak{}id} & Tarea 1 tiene 3 criterios \\
+\texttt{actividades} --- \texttt{entregas} & 1:N & \texttt{entregas.actividad\_\allowbreak{}id} & Tarea 1 recibe 3 entregas \\
+\texttt{usuarios} (alumno) --- \texttt{entregas} & 1:N & \texttt{entregas.alumno\_\allowbreak{}id} & Valeria tiene 3 entregas \\
+\texttt{entregas} --- \texttt{calificaciones} & \textbf{1:1} & \texttt{calificaciones.entrega\_\allowbreak{}id} es PK y FK & Cada entrega tiene como máximo una calificación \\
+\texttt{entregas} --- \texttt{rubrica\_\allowbreak{}criterios} & \textbf{N:M} & \texttt{entrega\_\allowbreak{}rubrica} & Una entrega recibe puntaje en 3 criterios \\
+\texttt{entregas} --- \texttt{incidencias\_\allowbreak{}visibilidad} & 1:N & \texttt{incidencias\_\allowbreak{}visibilidad.entrega\_\allowbreak{}id} & La entrega 4 tiene 2 incidencias \\
+\texttt{usuarios} --- \texttt{sesiones} & 1:N & \texttt{sesiones.usuario\_\allowbreak{}id} & Valeria tiene una sesión vigente \\
+\texttt{consultas\_\allowbreak{}tutor} --- \texttt{citas\_\allowbreak{}tutor} & 1:N & \texttt{citas\_\allowbreak{}tutor.consulta\_\allowbreak{}id} & La consulta 1 cita S1-C1 y S1-C2 \\
+\texttt{consultas\_\allowbreak{}tutor} --- \texttt{secciones} / \texttt{clases} & N:1 (opcional en clase) & \texttt{seccion\_\allowbreak{}id}, \texttt{clase\_\allowbreak{}id} & Cada consulta se hace en el contexto de una sección \\
+\end{longtable}
+\endgroup
+
+La regla de negocio \guillemotleft{}una entrega por alumno y actividad\guillemotright{} es un UNIQUE, no un 1:1: una actividad recibe muchas entregas de alumnos distintos, pero cada alumno entrega una sola vez.
+
+\section{Integridad de datos}
+
+\subsection{Restricciones declarativas}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.80cm}>{\centering\arraybackslash}p{1.70cm}>{\raggedright\arraybackslash}p{11.60cm}@{}}
+\caption{Restricciones declarativas}\\
+\toprule
+\textbf{Tipo} & \textbf{Cantidad} & \textbf{Ejemplos} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tipo} & \textbf{Cantidad} & \textbf{Ejemplos} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+PRIMARY KEY & 15 & \texttt{usuarios.id}, \texttt{matriculas(usuario\_\allowbreak{}id, seccion\_\allowbreak{}id)}, \texttt{calificaciones.entrega\_\allowbreak{}id} \\
+FOREIGN KEY & 24 & \texttt{actividades.seccion\_\allowbreak{}id -> secciones.id}, \texttt{entrega\_\allowbreak{}rubrica.criterio\_\allowbreak{}id -> rubrica\_\allowbreak{}criterios.id} \\
+UNIQUE & 11 & \texttt{usuarios.email}, \texttt{entregas(actividad\_\allowbreak{}id, alumno\_\allowbreak{}id)}, \texttt{clases(semana\_\allowbreak{}numero, orden)} \\
+CHECK & 32 & rol válido, email con formato, nota 0-20, ventana coherente, modo de tutor permitido \\
+NOT NULL & Todas las columnas obligatorias & nombre, email, fechas de ventana, código de entrega \\
+\end{longtable}
+\endgroup
+
+Además de las claves simples, hay \textbf{claves foráneas compuestas} que refuerzan reglas de rol: \texttt{secciones(docente\_\allowbreak{}id, rol\_\allowbreak{}docente) -> usuarios(id, rol)}, \texttt{matriculas(usuario\_\allowbreak{}id, rol\_\allowbreak{}alumno) -> usuarios(id, rol)}, \texttt{entregas(alumno\_\allowbreak{}id, rol\_\allowbreak{}alumno)}, \texttt{calificaciones(calificada\_\allowbreak{}por, rol\_\allowbreak{}docente)}, \texttt{actividades(creado\_\allowbreak{}por, rol\_\allowbreak{}autor)} y \texttt{consultas\_\allowbreak{}tutor(usuario\_\allowbreak{}id, rol\_\allowbreak{}alumno)}.
+
+\subsection{Reglas semánticas con triggers}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.80cm}>{\raggedright\arraybackslash}p{11.40cm}@{}}
+\caption{Reglas semánticas implementadas con triggers}\\
+\toprule
+\textbf{Trigger} & \textbf{Regla que garantiza} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Trigger} & \textbf{Regla que garantiza} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+\texttt{trg\_\allowbreak{}entregas\_\allowbreak{}validar} & No se entrega a una actividad en borrador y el alumno debe estar matriculado activo en la sección de la actividad. \\
+\texttt{trg\_\allowbreak{}entrega\_\allowbreak{}rubrica\_\allowbreak{}validar} & El criterio debe pertenecer a la misma actividad y el puntaje no puede superar el máximo del criterio. \\
+\texttt{trg\_\allowbreak{}rubrica\_\allowbreak{}total} & La suma de los criterios de una actividad no puede superar los 20 puntos. \\
+\texttt{trg\_\allowbreak{}calificaciones\_\allowbreak{}validar} & Solo el docente de la sección califica; con rúbrica se exige el detalle completo y no se admite nota manual; sin rúbrica la nota manual es obligatoria. \\
+\end{longtable}
+\endgroup
+
+\subsection{Pruebas negativas ejecutadas}
+
+\texttt{db/04\_\allowbreak{}integrity\_\allowbreak{}tests.sql} intenta 22 operaciones inválidas. Todas fueron rechazadas:
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\centering\arraybackslash}p{1.10cm}>{\raggedright\arraybackslash}p{15.10cm}@{}}
+\caption{Pruebas negativas de integridad ejecutadas}\\
+\toprule
+\textbf{\#} & \textbf{Resultado observado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Resultado observado} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+T1 & OK --- email duplicado rechazado: duplicate key value violates unique constraint ``uq\_\allowbreak{}usuarios\_\allowbreak{}email'' \\
+T2 & OK --- email inválido rechazado: new row for relation ``usuarios'' violates check constraint ``ck\_\allowbreak{}usuarios\_\allowbreak{}email\_\allowbreak{}formato'' \\
+T3 & OK --- rol inválido rechazado: new row for relation ``usuarios'' violates check constraint ``ck\_\allowbreak{}usuarios\_\allowbreak{}rol'' \\
+T4 & OK --- contraseña sin hash rechazada: new row for relation ``usuarios'' violates check constraint ``ck\_\allowbreak{}usuarios\_\allowbreak{}password\_\allowbreak{}bcrypt'' \\
+T5 & OK --- sección inexistente rechazada: insert or update on table ``actividades'' violates foreign key constraint ``fk\_\allowbreak{}actividades\_\allowbreak{}seccion'' \\
+T6 & OK --- sección con docente inválido rechazada: insert or update on table ``secciones'' violates foreign key constraint ``fk\_\allowbreak{}secciones\_\allowbreak{}docente'' \\
+T7 & OK --- matrícula de docente rechazada: insert or update on table ``matriculas'' violates foreign key constraint ``fk\_\allowbreak{}matriculas\_\allowbreak{}usuario'' \\
+T8 & OK --- entrega sin matrícula rechazada: El alumno 5 no está matriculado (activo) en la sección 1 \\
+T9 & OK --- entrega a borrador rechazada: No se puede entregar la actividad 7 porque está en borrador \\
+T10 & OK --- entrega duplicada rechazada: duplicate key value violates unique constraint ``uq\_\allowbreak{}entregas\_\allowbreak{}actividad\_\allowbreak{}alumno'' \\
+T11 & OK --- puntaje fuera de rango rechazado: Puntaje 9.00 supera el máximo 8.00 del criterio 4 \\
+T12 & OK --- criterio de otra actividad rechazado: El criterio 1 pertenece a otra actividad (entrega 1) \\
+T13 & OK --- nota manual con rúbrica rechazada: La actividad 2 usa rúbrica: la nota se obtiene del detalle, no de nota\_\allowbreak{}manual \\
+T14 & OK --- rúbrica incompleta rechazada: Rúbrica incompleta en la entrega 8: 0 de 3 criterios calificados \\
+T15 & OK --- docente ajeno rechazado: Solo el docente de la sección (1) puede calificar la entrega 8 \\
+T16 & OK --- nota fuera de 0-20 rechazada: new row for relation ``calificaciones'' violates check constraint ``ck\_\allowbreak{}calificaciones\_\allowbreak{}nota'' \\
+T17 & OK --- tutor en evaluación rechazado: new row for relation ``consultas\_\allowbreak{}tutor'' violates check constraint ``ck\_\allowbreak{}consultas\_\allowbreak{}modo'' \\
+T18 & OK --- cita incoherente rechazada: insert or update on table ``citas\_\allowbreak{}tutor'' violates foreign key constraint ``fk\_\allowbreak{}citas\_\allowbreak{}clase\_\allowbreak{}semana'' \\
+T19 & OK --- borrado de sección con actividades rechazado: update or delete on table ``secciones'' violates foreign key constraint ``fk\_\allowbreak{}actividades\_\allowbreak{}seccion'' on table ``actividades'' \\
+T20 & OK --- ventana inválida rechazada: new row for relation ``actividades'' violates check constraint ``ck\_\allowbreak{}actividades\_\allowbreak{}ventana'' \\
+T21 & OK --- rúbrica con más de 20 puntos rechazada: La rúbrica de la actividad 2 supera 20 puntos (20.00 + 1.00) \\
+T22 & OK --- autor alumno rechazado: insert or update on table ``actividades'' violates foreign key constraint ``fk\_\allowbreak{}actividades\_\allowbreak{}autor'' \\
+\end{longtable}
+\endgroup
+
+La vista \texttt{v\_\allowbreak{}notas\_\allowbreak{}entregas} no almacena datos: solo lee y deriva la nota final y la marca de tardanza, de modo que no puede quedar desincronizada.
+
+\section{Base de datos implementada}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Gestor:} PostgreSQL 17.10 (Postgres.app, \texttt{aarch64-apple-darwin23.6.0}).
+  \item \textbf{Base:} \texttt{algo\_\allowbreak{}plataforma}, UTF-8, propietario \texttt{andersonferrer}.
+  \item \textbf{Conexión local:} socket \texttt{/tmp}, puerto \texttt{5432}.
+  \item \textbf{Extensiones:} \texttt{pgcrypto} (hash bcrypt de contraseñas con \texttt{crypt} y \texttt{gen\_\allowbreak{}salt}).
+  \item \textbf{Objetos:} 15 tablas, 92 columnas, 41 índices (26 de PK/UNIQUE y 15 explícitos), 82 restricciones, 4 triggers, 1 vista.
+\end{itemize}
+
+\subsection{Scripts}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.60cm}>{\raggedright\arraybackslash}p{11.60cm}@{}}
+\caption{Scripts de la base de datos}\\
+\toprule
+\textbf{Archivo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Archivo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+\texttt{db/01\_\allowbreak{}schema.sql} & Extensiones, tablas, restricciones, índices, triggers y vista \\
+\texttt{db/02\_\allowbreak{}seed.sql} & Datos de prueba (transacción única) \\
+\texttt{db/03\_\allowbreak{}queries.sql} & 17 consultas de demostración \\
+\texttt{db/04\_\allowbreak{}integrity\_\allowbreak{}tests.sql} & 22 pruebas negativas de integridad \\
+\texttt{db/05\_\allowbreak{}diccionario.sql} & Generador del diccionario y del resumen de filas \\
+\texttt{db/rebuild.sh} & Reconstrucción completa en un comando \\
+\texttt{db/docs/AVANCE-2.md} & Este informe \\
+\end{longtable}
+\endgroup
+
+\subsection{Reproducción}
+
+\begin{lstlisting}[style=bash]
+export PATH="/Applications/Postgres.app/Contents/Versions/17/bin:$PATH"
+
+cd "/ruta/al/proyecto"
+./db/rebuild.sh
+\end{lstlisting}
+
+Equivalente manual:
+
+\begin{lstlisting}[style=bash]
+psql -d postgres -c "CREATE DATABASE algo_plataforma;"
+psql -d algo_plataforma -v ON_ERROR_STOP=1 -f db/01_schema.sql
+psql -d algo_plataforma -v ON_ERROR_STOP=1 -f db/02_seed.sql
+psql -d algo_plataforma -f db/03_queries.sql
+psql -d algo_plataforma -f db/04_integrity_tests.sql
+psql -d algo_plataforma -At -f db/05_diccionario.sql
+\end{lstlisting}
+
+Verificación rápida:
+
+\begin{lstlisting}[style=sql]
+SELECT count(*) AS tablas
+FROM information_schema.tables
+WHERE table_schema = 'public' AND table_type = 'BASE TABLE';   -- 15
+
+SELECT count(*) AS entregas_con_nota
+FROM v_notas_entregas WHERE nota_final IS NOT NULL;             -- 7
+\end{lstlisting}
+
+\section{Datos de prueba}
+
+Los datos son coherentes con los mocks del frontend y cubren todos los caminos del sistema:
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7.00cm}>{\raggedleft\arraybackslash}p{3.00cm}@{}}
+\caption{Cantidad de filas por tabla}\\
+\toprule
+\textbf{Tabla} & \textbf{Filas} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tabla} & \textbf{Filas} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+actividades & 7 \\
+calificaciones & 7 \\
+citas\_\allowbreak{}tutor & 4 \\
+clases & 36 \\
+consultas\_\allowbreak{}tutor & 3 \\
+entrega\_\allowbreak{}rubrica & 18 \\
+entregas & 10 \\
+incidencias\_\allowbreak{}visibilidad & 3 \\
+materiales\_\allowbreak{}clase & 117 \\
+matriculas & 8 \\
+rubrica\_\allowbreak{}criterios & 15 \\
+secciones & 3 \\
+semanas & 18 \\
+sesiones & 3 \\
+usuarios & 8 \\
+\end{longtable}
+\endgroup
+
+\textbf{Escenarios cubiertos:}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.90cm}>{\raggedright\arraybackslash}p{10.30cm}@{}}
+\caption{Escenarios cubiertos por los datos de prueba}\\
+\toprule
+\textbf{Escenario} & \textbf{Evidencia} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Escenario} & \textbf{Evidencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+Dos docentes y tres secciones & Anderson (A1, B2) y Lucía (C3) \\
+Alumno en dos secciones (N:M) & Mateo Salazar en A1 y B2 \\
+Matrícula retirada & Diego Huamán retirado de B2 \\
+Actividad en borrador & Tarea 4: bucles (no visible al alumno) \\
+Actividad cerrada & Examen parcial B2 \\
+Calificación con rúbrica & Valeria 19/20, Diego 14/20, Camila 18/20 \\
+Calificación manual sin rúbrica & Valeria 15.50 en Tarea 3 \\
+Entregas pendientes de revisión & Mateo (Tarea 1), Ana y Mateo (Tarea 1 B2) \\
+Entregas tardías & Valeria (examen, 16:02) y Mateo (Tarea 1, 21/10) \\
+Incidencias de visibilidad & 2 en la entrega de Valeria y 1 en la de Mateo \\
+Tutor con citas & 3 consultas y 4 citas; ninguna en modo evaluación \\
+Sesiones & 2 vigentes y 1 cerrada \\
+\end{longtable}
+\endgroup
+
+\subsection{Cuentas de prueba}
+
+Todas las contraseñas son \texttt{utp1234} (almacenadas como hash bcrypt).
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.00cm}>{\raggedright\arraybackslash}p{5.00cm}>{\raggedright\arraybackslash}p{5.00cm}@{}}
+\caption{Cuentas de prueba}\\
+\toprule
+\textbf{Rol} & \textbf{Email} & \textbf{Nombre} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Rol} & \textbf{Email} & \textbf{Nombre} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+Docente & \texttt{docente@utp.edu} & Prof. Anderson Ferrer \\
+Docente & \texttt{lucia.ramos@utp.edu} & Prof. Lucía Ramos \\
+Alumno & \texttt{alumno@utp.edu} & Valeria Quispe \\
+Alumno & \texttt{diego.human@utp.edu} & Diego Huamán \\
+Alumno & \texttt{camila.rojas@utp.edu} & Camila Rojas \\
+Alumno & \texttt{mateo.salazar@utp.edu} & Mateo Salazar \\
+\end{longtable}
+\endgroup
+
+\section{Consultas SQL y resultados}
+
+Salidas reales de \texttt{psql} sobre la base implementada. El archivo completo es \texttt{db/03\_\allowbreak{}queries.sql}.
+
+\subsection*{Q1. Inicio de sesión: verificación de credenciales con hash bcrypt}
+
+\begin{lstlisting}[style=sql]
+SELECT u.id, u.nombre, u.email, u.rol
+FROM usuarios u
+WHERE u.email = 'alumno@utp.edu'
+  AND u.activo
+  AND u.password_hash = crypt('utp1234', u.password_hash);
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+id |     nombre     |     email      |  rol   
+----+----------------+----------------+--------
+  3 | Valeria Quispe | alumno@utp.edu | alumno
+(1 row)
+\end{lstlisting}
+
+\subsection*{Q2. Secciones del docente con cantidad de alumnos activos}
+
+\begin{lstlisting}[style=sql]
+SELECT s.codigo,
+       s.horario,
+       u.nombre AS docente,
+       count(m.usuario_id) FILTER (WHERE m.estado = 'activo') AS alumnos_activos
+FROM secciones s
+JOIN usuarios u ON u.id = s.docente_id
+LEFT JOIN matriculas m ON m.seccion_id = s.id
+WHERE s.docente_id = (SELECT id FROM usuarios WHERE email = 'docente@utp.edu')
+GROUP BY s.id, s.codigo, s.horario, u.nombre
+ORDER BY s.codigo;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+codigo |    horario    |        docente        | alumnos_activos 
+--------+---------------+-----------------------+-----------------
+ A1     | Lun/Mié 08:00 | Prof. Anderson Ferrer |               3
+ B2     | Mar/Jue 19:00 | Prof. Anderson Ferrer |               3
+(2 rows)
+\end{lstlisting}
+
+\subsection*{Q3. Contenido de la semana 1 para la sección A1}
+
+\begin{lstlisting}[style=sql]
+SELECT c.semana_numero,
+       c.orden AS clase,
+       c.titulo AS clase_titulo,
+       mc.orden AS bloque,
+       mc.titulo AS material,
+       left(mc.cuerpo, 60) || '...' AS extracto
+FROM clases c
+JOIN materiales_clase mc ON mc.clase_id = c.id
+JOIN secciones s ON s.id = mc.seccion_id
+WHERE c.semana_numero = 1 AND s.codigo = 'A1'
+ORDER BY c.orden, mc.orden;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+semana_numero | clase |        clase_titulo         | bloque |      material      |                            extracto                             
+---------------+-------+-----------------------------+--------+--------------------+-----------------------------------------------------------------
+             1 |     1 | Clase 1 - Fundamentos       |      1 | Qué estudiar       | Contenido autorizado de la semana 1. Define entradas, proces...
+             1 |     1 | Clase 1 - Fundamentos       |      2 | Ejemplo ejecutable | Algoritmo S1_Ejemplo                                           +
+               |       |                             |        |                    |   Escribir "Semana 1"                                          +
+               |       |                             |        |                    | FinAlgoritmo...
+             1 |     2 | Clase 2 - Práctica dirigida |      1 | Qué estudiar       | Contenido autorizado de la semana 1. Define entradas, proces...
+(3 rows)
+\end{lstlisting}
+
+\subsection*{Q4. Actividades visibles para Valeria Quispe (matrícula activa)}
+
+\begin{lstlisting}[style=sql]
+SELECT a.tipo,
+       a.titulo,
+       a.estado,
+       a.ventana_inicio::date AS desde,
+       a.ventana_fin::date    AS hasta,
+       a.duracion_min
+FROM actividades a
+JOIN matriculas m ON m.seccion_id = a.seccion_id AND m.estado = 'activo'
+JOIN usuarios u ON u.id = m.usuario_id
+WHERE u.email = 'alumno@utp.edu'
+  AND a.estado IN ('publicada', 'cerrada')
+ORDER BY a.ventana_fin, a.titulo;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+tipo   |                   titulo                   |  estado   |   desde    |   hasta    | duracion_min 
+----------+--------------------------------------------+-----------+------------+------------+--------------
+ examen   | Examen parcial: secuencias + condicionales | publicada | 2026-10-13 | 2026-10-13 |           90
+ tarea    | Tarea 1: condicionales                     | publicada | 2026-10-06 | 2026-10-20 |           60
+ tarea    | Tarea 3: subalgoritmos                     | publicada | 2026-10-15 | 2026-10-29 |             
+ practica | Práctica libre: promedios                  | publicada | 2026-10-01 | 2026-12-31 |             
+(4 rows)
+\end{lstlisting}
+
+\subsection*{Q5. Rúbrica de la Tarea 1 con el total máximo}
+
+\begin{lstlisting}[style=sql]
+SELECT r.orden, r.nombre, r.max_puntos,
+       sum(r.max_puntos) OVER () AS total_max
+FROM rubrica_criterios r
+WHERE r.actividad_id = 2
+ORDER BY r.orden;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+orden |            nombre             | max_puntos | total_max 
+-------+-------------------------------+------------+-----------
+     1 | Condición par/impar           |       8.00 |     20.00
+     2 | Casos borde (cero, negativos) |       6.00 |     20.00
+     3 | Legibilidad PSeInt            |       6.00 |     20.00
+(3 rows)
+\end{lstlisting}
+
+\subsection*{Q6. Entregas y nota final de la Tarea 1 (vista derivada)}
+
+\begin{lstlisting}[style=sql]
+SELECT v.alumno,
+       v.entregado_en::date AS fecha,
+       v.es_tardia,
+       v.criterios_calificados || '/' || v.criterios AS rubrica,
+       v.nota_final
+FROM v_notas_entregas v
+WHERE v.actividad_id = 2
+ORDER BY v.entregado_en;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+alumno     |   fecha    | es_tardia | rubrica | nota_final 
+----------------+------------+-----------+---------+------------
+ Valeria Quispe | 2026-10-18 | f         | 3/3     |      19.00
+ Diego Huamán   | 2026-10-20 | f         | 3/3     |      14.00
+ Mateo Salazar  | 2026-10-21 | t         | 0/3     |           
+(3 rows)
+\end{lstlisting}
+
+\subsection*{Q7. Entregas pendientes de revisión (sin calificación)}
+
+\begin{lstlisting}[style=sql]
+SELECT a.titulo AS actividad,
+       u.nombre AS alumno,
+       e.entregado_en::date AS fecha,
+       (e.entregado_en > a.ventana_fin) AS tardia
+FROM entregas e
+JOIN actividades a ON a.id = e.actividad_id
+JOIN usuarios u ON u.id = e.alumno_id
+LEFT JOIN calificaciones c ON c.entrega_id = e.id
+WHERE c.entrega_id IS NULL
+ORDER BY e.entregado_en;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+actividad              |    alumno     |   fecha    | tardia 
+-------------------------------------+---------------+------------+--------
+ Tarea 1: condicionales              | Mateo Salazar | 2026-10-21 | t
+ Tarea 1: condicionales (sección B2) | Ana Torres    | 2026-10-21 | f
+ Tarea 1: condicionales (sección B2) | Mateo Salazar | 2026-10-21 | f
+(3 rows)
+\end{lstlisting}
+
+\subsection*{Q8. Libreta de notas de la sección A1 (promedio por alumno)}
+
+\begin{lstlisting}[style=sql]
+SELECT u.nombre AS alumno,
+       count(v.entrega_id) AS entregas,
+       count(v.nota_final) AS calificadas,
+       round(avg(v.nota_final), 2) AS promedio
+FROM matriculas m
+JOIN usuarios u ON u.id = m.usuario_id
+LEFT JOIN v_notas_entregas v
+       ON v.alumno_id = u.id AND v.seccion_id = m.seccion_id
+WHERE m.seccion_id = 1 AND m.estado = 'activo'
+GROUP BY u.id, u.nombre
+ORDER BY promedio DESC NULLS LAST, u.nombre;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+alumno     | entregas | calificadas | promedio 
+----------------+----------+-------------+----------
+ Valeria Quispe |        3 |           3 |    17.50
+ Mateo Salazar  |        2 |           1 |    17.00
+ Diego Huamán   |        1 |           1 |    14.00
+(3 rows)
+\end{lstlisting}
+
+\subsection*{Q9. Promedio y cantidad de calificadas por actividad}
+
+\begin{lstlisting}[style=sql]
+SELECT a.titulo,
+       count(e.id) AS entregas,
+       count(v.nota_final) AS calificadas,
+       round(avg(v.nota_final), 2) AS promedio
+FROM actividades a
+LEFT JOIN entregas e ON e.actividad_id = a.id
+LEFT JOIN v_notas_entregas v ON v.entrega_id = e.id
+WHERE a.estado <> 'borrador'
+GROUP BY a.id, a.titulo
+ORDER BY a.id;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+titulo                   | entregas | calificadas | promedio 
+--------------------------------------------+----------+-------------+----------
+ Práctica libre: promedios                  |        0 |           0 |         
+ Tarea 1: condicionales                     |        3 |           2 |    16.50
+ Examen parcial: secuencias + condicionales |        2 |           2 |    17.50
+ Tarea 1: condicionales (sección B2)        |        3 |           1 |    18.00
+ Examen parcial B2                          |        1 |           1 |    19.00
+ Tarea 3: subalgoritmos                     |        1 |           1 |    15.50
+(6 rows)
+\end{lstlisting}
+
+\subsection*{Q10. Entregas tardías (después de la ventana)}
+
+\begin{lstlisting}[style=sql]
+SELECT v.actividad, v.alumno, v.entregado_en, v.ventana_fin
+FROM v_notas_entregas v
+WHERE v.es_tardia
+ORDER BY v.entregado_en;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+actividad                  |     alumno     |      entregado_en      |      ventana_fin       
+--------------------------------------------+----------------+------------------------+------------------------
+ Examen parcial: secuencias + condicionales | Valeria Quispe | 2026-10-13 16:02:00-05 | 2026-10-13 16:00:00-05
+ Tarea 1: condicionales                     | Mateo Salazar  | 2026-10-21 09:00:00-05 | 2026-10-20 23:59:59-05
+(2 rows)
+\end{lstlisting}
+
+\subsection*{Q11. Incidencias de visibilidad durante exámenes}
+
+\begin{lstlisting}[style=sql]
+SELECT a.titulo AS examen,
+       u.nombre AS alumno,
+       i.tipo,
+       i.ocurrido_en
+FROM incidencias_visibilidad i
+JOIN entregas e ON e.id = i.entrega_id
+JOIN actividades a ON a.id = e.actividad_id
+JOIN usuarios u ON u.id = e.alumno_id
+ORDER BY a.titulo, u.nombre, i.ocurrido_en;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+examen                   |     alumno     |   tipo   |      ocurrido_en       
+--------------------------------------------+----------------+----------+------------------------
+ Examen parcial: secuencias + condicionales | Mateo Salazar  | blur     | 2026-10-13 15:02:00-05
+ Examen parcial: secuencias + condicionales | Valeria Quispe | blur     | 2026-10-13 15:10:00-05
+ Examen parcial: secuencias + condicionales | Valeria Quispe | tab_hide | 2026-10-13 15:35:00-05
+(3 rows)
+\end{lstlisting}
+
+\subsection*{Q12. Consultas al tutor con sus citas (toda respuesta cita fuentes)}
+
+\begin{lstlisting}[style=sql]
+SELECT c.id,
+       u.nombre AS alumno,
+       c.modo,
+       c.pregunta,
+       count(ci.id) AS citas,
+       string_agg(ci.etiqueta, ', ' ORDER BY ci.id) AS referencias
+FROM consultas_tutor c
+JOIN usuarios u ON u.id = c.usuario_id
+JOIN citas_tutor ci ON ci.consulta_id = c.id
+GROUP BY c.id, u.nombre, c.modo, c.pregunta
+ORDER BY c.id;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+id |     alumno     |   modo   |            pregunta            | citas |   referencias    
+----+----------------+----------+--------------------------------+-------+------------------
+  1 | Valeria Quispe | estudio  | ¿Qué es un algoritmo?          |     2 | [S1-C1], [S1-C2]
+  2 | Valeria Quispe | practica | ¿Cómo leo tres notas con Leer? |     1 | [S2-C1]
+  3 | Camila Rojas   | estudio  | ¿Cuándo uso SiNo?              |     1 | [S3-C1]
+(3 rows)
+\end{lstlisting}
+
+\subsection*{Q13. Integridad de rúbricas: criterios calificados vs. definidos}
+
+\begin{lstlisting}[style=sql]
+SELECT v.actividad,
+       v.alumno,
+       v.criterios_calificados || '/' || v.criterios AS avance,
+       v.puntos_rubrica,
+       v.nota_final,
+       (v.criterios_calificados = v.criterios) AS rubrica_completa
+FROM v_notas_entregas v
+WHERE v.criterios > 0
+ORDER BY v.entrega_id;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+actividad                  |     alumno     | avance | puntos_rubrica | nota_final | rubrica_completa 
+--------------------------------------------+----------------+--------+----------------+------------+------------------
+ Tarea 1: condicionales                     | Valeria Quispe | 3/3    |          19.00 |      19.00 | t
+ Tarea 1: condicionales                     | Diego Huamán   | 3/3    |          14.00 |      14.00 | t
+ Tarea 1: condicionales                     | Mateo Salazar  | 0/3    |              0 |            | f
+ Examen parcial: secuencias + condicionales | Valeria Quispe | 3/3    |          18.00 |      18.00 | t
+ Examen parcial: secuencias + condicionales | Mateo Salazar  | 3/3    |          17.00 |      17.00 | t
+ Tarea 1: condicionales (sección B2)        | Camila Rojas   | 3/3    |          18.00 |      18.00 | t
+ Tarea 1: condicionales (sección B2)        | Ana Torres     | 0/3    |              0 |            | f
+ Tarea 1: condicionales (sección B2)        | Mateo Salazar  | 0/3    |              0 |            | f
+ Examen parcial B2                          | Camila Rojas   | 3/3    |          19.00 |      19.00 | t
+(9 rows)
+\end{lstlisting}
+
+\subsection*{Q14. Alumnos matriculados en más de una sección (relación N:M)}
+
+\begin{lstlisting}[style=sql]
+SELECT u.nombre,
+       count(*) AS secciones,
+       string_agg(s.codigo, ', ' ORDER BY s.codigo) AS codigos
+FROM matriculas m
+JOIN usuarios u ON u.id = m.usuario_id
+JOIN secciones s ON s.id = m.seccion_id
+WHERE m.estado = 'activo'
+GROUP BY u.id, u.nombre
+HAVING count(*) > 1;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+nombre     | secciones | codigos 
+---------------+-----------+---------
+ Mateo Salazar |         2 | A1, B2
+(1 row)
+\end{lstlisting}
+
+\subsection*{Q15. Cantidad de material por sección y por semana}
+
+\begin{lstlisting}[style=sql]
+SELECT s.codigo,
+       count(*) AS bloques,
+       count(DISTINCT c.semana_numero) AS semanas_cubiertas
+FROM materiales_clase mc
+JOIN secciones s ON s.id = mc.seccion_id
+JOIN clases c ON c.id = mc.clase_id
+GROUP BY s.codigo
+ORDER BY s.codigo;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+codigo | bloques | semanas_cubiertas 
+--------+---------+-------------------
+ A1     |      39 |                18
+ B2     |      39 |                18
+ C3     |      39 |                18
+(3 rows)
+\end{lstlisting}
+
+\subsection*{Q16. Consistencia: toda entrega corresponde a una matrícula activa}
+
+\begin{lstlisting}[style=sql]
+SELECT count(*) AS inconsistencias
+FROM entregas e
+JOIN actividades a ON a.id = e.actividad_id
+LEFT JOIN matriculas m
+       ON m.usuario_id = e.alumno_id
+      AND m.seccion_id = a.seccion_id
+      AND m.estado = 'activo'
+WHERE m.usuario_id IS NULL;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+inconsistencias 
+-----------------
+               0
+(1 row)
+\end{lstlisting}
+
+\subsection*{Q17. Sesiones vigentes}
+
+\begin{lstlisting}[style=sql]
+SELECT u.nombre, u.rol, s.creada_en, s.expira_en
+FROM sesiones s
+JOIN usuarios u ON u.id = s.usuario_id
+WHERE s.cerrada_en IS NULL AND s.expira_en > now()
+ORDER BY s.expira_en;
+\end{lstlisting}
+
+\textbf{Resultado}
+
+\begin{lstlisting}[style=texto]
+nombre         |   rol   |       creada_en        |       expira_en        
+-----------------------+---------+------------------------+------------------------
+ Valeria Quispe        | alumno  | 2026-10-22 08:00:00-05 | 2026-10-29 08:00:00-05
+ Prof. Anderson Ferrer | docente | 2026-10-22 09:00:00-05 | 2026-10-29 09:00:00-05
+(2 rows)
+\end{lstlisting}
+
+\section{Coherencia con el proyecto web}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.90cm}>{\raggedright\arraybackslash}p{9.30cm}@{}}
+\caption{Correspondencia entre el frontend y la base de datos}\\
+\toprule
+\textbf{Puerto / pantalla del frontend} & \textbf{Tablas y objetos que la soportan} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Puerto / pantalla del frontend} & \textbf{Tablas y objetos que la soportan} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+\texttt{AuthPort.login / me / logout} & \texttt{usuarios}, \texttt{sesiones} (Q1, Q17) \\
+\texttt{ContentPort.listWeeks(seccionId)} y lectura de clase & \texttt{semanas}, \texttt{clases}, \texttt{materiales\_\allowbreak{}clase} filtrados por \texttt{seccion\_\allowbreak{}id} (Q3) \\
+Tutor RAG con citas (\texttt{TutorRagPort}) & \texttt{consultas\_\allowbreak{}tutor}, \texttt{citas\_\allowbreak{}tutor}; el CHECK de modo impide \texttt{evaluacion} (Q12, T17) \\
+Lista de prácticas (\texttt{AssignmentPort.listForAlumno}) & \texttt{actividades} + \texttt{matriculas} (Q4) \\
+Crear / editar / duplicar / cerrar actividad & \texttt{actividades} (estado, ventana, duración) y \texttt{rubrica\_\allowbreak{}criterios} (Q5) \\
+Sala de examen con countdown y auto-entrega & \texttt{actividades.duracion\_\allowbreak{}min}, \texttt{ventana\_\allowbreak{}fin}, \texttt{entregas.entregado\_\allowbreak{}en} (Q10) \\
+Incidencias blur / tab-hide & \texttt{incidencias\_\allowbreak{}visibilidad} (Q11) \\
+Revisión y nota manual & \texttt{calificaciones}, \texttt{entrega\_\allowbreak{}rubrica} y \texttt{v\_\allowbreak{}notas\_\allowbreak{}entregas} (Q6, Q13) \\
+Registro de notas y promedio por sección & \texttt{v\_\allowbreak{}notas\_\allowbreak{}entregas} + agregación por sección (Q8, Q9) \\
+Regla \guillemotleft{}el alumno solo ve su sección\guillemotright{} & \texttt{matriculas} + filtros por \texttt{seccion\_\allowbreak{}id}; entrega validada por trigger (Q16, T8) \\
+\end{longtable}
+\endgroup
+
+La base no califica automáticamente ni descalifica por incidencias: solo registra hechos y el docente decide la nota, tal como define \texttt{PRODUCT.md}.
+
+\section{Checklist de la rúbrica}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.90cm}>{\raggedright\arraybackslash}p{11.30cm}@{}}
+\caption{Checklist de la rúbrica}\\
+\toprule
+\textbf{Criterio} & \textbf{Evidencia} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Criterio} & \textbf{Evidencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+1. Modelo conceptual & Diagrama ER con 15 entidades, atributos y cardinalidades (sección 2) \\
+2. Modelo lógico & Modelo relacional con PK/FK (sección 3) y diccionario generado (sección 4) \\
+3. Normalización & 1FN, 2FN, 3FN/BCNF y eliminación de arreglos y datos derivados (sección 5) \\
+4. Relaciones & 1:1, 1:N y N:M documentadas e implementadas (sección 6) \\
+5. Integridad & 82 restricciones, 4 triggers, 1 vista y 22 pruebas negativas aprobadas (sección 7) \\
+6. Implementación & PostgreSQL 17.10, script reproducible y rebuild verificado (sección 8) \\
+7. Datos de prueba & 15 tablas pobladas, 8 usuarios, 10 entregas y escenarios completos (sección 9) \\
+8. Coherencia con el proyecto web & Mapeo puerto $\leftrightarrow$ tabla y consultas que reproducen cada flujo (sección 11) \\
+\end{longtable}
+\endgroup
+
+
+\end{document}
