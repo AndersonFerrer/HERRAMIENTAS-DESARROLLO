@@ -26,12 +26,12 @@ S10. Verificación: tests de integración contra una base desechable (`algo_plat
 
 ## Tasks
 
-- T1 [S1, S8] Scaffold `apps/api` (Fastify + `pg`), pool, runner de migraciones y bootstrap de la base local. — pendiente
-- T2 [S2, S4, S5, S7] Módulo auth: login, `me`, logout, sesiones y guard de sesión. — pendiente
-- T3 [S3, S6] Registro de alumno con matrícula en sección + `GET /secciones`. — pendiente
-- T4 [S10] Tests de integración RED→GREEN sobre `algo_plataforma_test`. — pendiente
-- T5 [S9] Frontend: `AuthPort.register`, `HttpAuthAdapter`, wiring de `services.ts`, `RegisterPage` y ruta `/registro`. — pendiente
-- T6 [S10] Verificación final: tests, build de api y build de web. — pendiente
+- T1 [S1, S8] Scaffold `apps/api` (Fastify + `pg`), pool, runner de migraciones y bootstrap de la base local. — hecho (`742f278`)
+- T2 [S2, S4, S5, S7] Módulo auth: login, `me`, logout, sesiones y guard de sesión. — hecho (`742f278`)
+- T3 [S3, S6] Registro de alumno con matrícula en sección + `GET /secciones`. — hecho (`742f278`)
+- T4 [S10] Tests de integración RED→GREEN sobre `algo_plataforma_test`. — hecho (`742f278`, regresiones en `29339db`)
+- T5 [S9] Frontend: `AuthPort.register`, `HttpAuthAdapter`, wiring de `services.ts`, `RegisterPage` y ruta `/registro`. — hecho (`1efa888`)
+- T6 [S10] Verificación final: tests, build de api y build de web. — hecho (`29339db`)
 
 ## Log
 
@@ -46,3 +46,12 @@ L3: Decisión de motor: se descarta Supabase (duplicaría `usuarios.password_has
 L4: Modelo de secciones confirmado sobre lo ya diseñado: `secciones.docente_id` asigna al docente y `matriculas(usuario_id, seccion_id, estado)` inscribe alumnos (N:M). El docente ve solo sus secciones porque el servidor filtra por `docente_id` de la sesión. Para el piloto no hay panel de administración: el docente se asigna por seed/BD y el alumno elige sección abierta al registrarse (auto-matrícula). Un panel admin puede reemplazar ese paso sin cambiar el modelo.
 
 L5: Riesgo declarado del feature: toca autenticación, sesiones y hashing (item 2), el contrato `AuthPort` que consume el frontend (item 3) y no hay red de tests previa (item 6). Requiere verificación independiente al cierre.
+L6: Verificación independiente (agente verify, copia scratch fuera del workspace, baseline `2bc15ce`): 21/21 tests y ambos builds en verde, 104 sondas adversariales. 7 de 10 specs MET. Dos BLOCKERS: (a) `rebuild.sh` no limpiaba `schema_migrations`, dejando migraciones registradas que el rebuild ya había borrado y haciendo que se saltaran en silencio; (b) bcrypt trunca a 72 **bytes** pero la validación limitaba 72 **caracteres**, así que una contraseña de 80 bytes se truncaba y un login con 72 bytes entraba igual. Advisories: correo de 161 caracteres y `seccionId` fuera de bigint devolvían 500 en vez de 400; `mock-data` cambió `codigo` y dejó de mostrar el horario en GradebookPage.
+
+L7: Corrección (`29339db`): `rebuild.sh` hace `DROP TABLE IF EXISTS schema_migrations`; validación de 72 bytes en register y login vía `Buffer.byteLength`; correo máximo 160 caracteres; `seccionId` acotado a 18 dígitos y tratado como `seccion_invalida` antes de tocar PostgreSQL; GradebookPage vuelve a mostrar `codigo · horario`; se adoptan los tests de regresión del verificador (`rebuild-regression.test.ts` + 4 casos en `auth.test.ts`). 26/26 tests en verde.
+
+L8: Rechequeo acotado a los dos blockers: ambos FIXED con reproducción propia del verificador (rebuild limpia el ledger y reaplica migraciones; 80 bytes rechazado con 400 en register y login; correo 161 y `seccionId` de 21 dígitos ahora 400). Feature cerrada: 3 commits en `feat/backend-auth`, 26 tests, builds de api y web sin errores.
+
+L9: Conteo de líneas: ~1500 líneas autoradas (sin `pnpm-lock.yaml`), por encima del heurístico de 400. No hay remoto configurado, así que no aplica estrategia de PR encadenado; la entrega queda como 3 commits de unidad revisables en la rama.
+
+L10: Riesgo declarado: toca autenticación, sesiones y hashing (item 2) y el contrato `AuthPort` que consume el frontend (item 3). Requirió verificación independiente y quedó cubierto por 26 tests de integración más las regresiones de los dos blockers.
