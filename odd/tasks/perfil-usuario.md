@@ -20,11 +20,11 @@ S7. Verificación: tests de integración cubren rechazo con 16 años, aceptació
 
 ## Tasks
 
-- T1 [S1, S2] Migración `0001_usuarios_perfil.sql` con columnas, CHECK y trigger de edad. — pendiente
-- T2 [S7] Tests RED: reglas de edad, catálogo y lectura en `/auth/me`; el helper de test aplica también `db/migrations`. — pendiente
-- T3 [S3, S4] API: validación, INSERT, DTO y `/auth/me`. — pendiente
-- T4 [S5] Frontend: `RegistroInput`, `User`, adapter mock y formulario. — pendiente
-- T5 [S7] Verificación final: tests, builds y migración en la base real. — pendiente
+- T1 [S1, S2] Migración `0001_usuarios_perfil.sql` con columnas, CHECK y trigger de edad. — hecho · `0d6e170`
+- T2 [S7] Tests RED: reglas de edad, catálogo y lectura en `/auth/me`; el helper de test aplica también `db/migrations`. — hecho (RED: 5 fallos) · `0d6e170`
+- T3 [S3, S4] API: validación, INSERT, DTO y `/auth/me`. — hecho · `0d6e170`
+- T4 [S5] Frontend: `RegistroInput`, `User`, adapter mock y formulario. — hecho · `0d6e170`
+- T5 [S7] Verificación final: tests, builds y migración en la base real. — hecho · `0d6e170` + `49b940d`
 
 ## Log
 
@@ -36,3 +36,15 @@ L2: Decisión: los cambios van como migración incremental, no reescribiendo `db
 L3: Decisión: los campos quedan NULL-ables en la base y obligatorios en el registro. Los usuarios del seed no se reescriben (no se mutan filas existentes en una migración); quedan con `NULL` hasta que se actualicen. El doc `db/docs/AVANCE-2.md` describe 92 columnas y queda como foto del Avance 2, no del estado actual.
 
 L4: Riesgo declarado: migración y trigger sobre datos existentes (item 1) y contrato `User`/`RegistroInput` que consume el frontend (item 3). Requiere verificación independiente al cierre.
+
+L5: RED observado antes de implementar: 5 de los 6 tests nuevos fallaban (27/32). GREEN: 32/32 tras migración + API; 33/33 tras el endurecimiento.
+
+L6: Verificación independiente (`gentle-ai-verify` sobre `da68c96..0d6e170`): S1–S7 cumplen, 0 blockers, 3 advisories. Evidencia clave: hash de filas `f89704ecded96a01d60fb7ce6f9aca48` idéntico antes y después de la migración; trigger rechaza 16 años y 17 años menos un día, acepta 17 justo hoy; `to_char` devuelve `YYYY-MM-DD`.
+
+L7: A1 corregido en `49b940d`: un `23514` del trigger ahora se mapea a `400 validacion` (antes podía salir `500 interno` si la zona horaria de Node y la de PostgreSQL diferían). La base queda como autoridad de la regla. A3 corregido en el mismo commit (borde del 29 de febrero en el helper de tests). A2 se deja como está: el adapter mock no valida catálogo ni formato en runtime, pero la UI lo restringe y es código de demo sin backend.
+
+L8: La regla de 17 años se evalúa en dos lugares a propósito: la API da retroalimentación inmediata y la base garantiza que un `INSERT` directo no la salte.
+
+L9: RDD está apagado globalmente (`gentle-ai review mode status` → `off (decided by global)`), así que no se abrió revisión nativa. `gentle-ai review assess` sobre `da68c96..49b940d` reporta `risk: high`, `review_due_reason: high_risk`; queda registrado, sin iniciar nada.
+
+L10: Pendiente fuera de este cambio: `db/docs/AVANCE-2.md` sigue describiendo 92 columnas, la foto del Avance 2. Los usuarios del seed conservan `sexo` y `fecha_nacimiento` en `NULL` porque la migración no reescribe filas existentes.
