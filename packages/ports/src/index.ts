@@ -1,4 +1,5 @@
 export type Role = "alumno" | "docente";
+export type Sexo = "masculino" | "femenino" | "otro";
 export type AppMode = "estudio" | "practica" | "evaluacion";
 
 export interface Section {
@@ -21,6 +22,9 @@ export interface RegistroInput {
   email: string;
   password: string;
   seccionId: string;
+  sexo: Sexo;
+  /** Fecha de calendario `YYYY-MM-DD`; la cuenta requiere al menos 17 años. */
+  fechaNacimiento: string;
 }
 
 export interface User {
@@ -29,6 +33,10 @@ export interface User {
   email: string;
   rol: Role;
   seccionIds: string[];
+  /** null en cuentas creadas antes de la migración 0001. */
+  sexo: Sexo | null;
+  /** Fecha de calendario `YYYY-MM-DD`; null en cuentas anteriores. */
+  fechaNacimiento: string | null;
 }
 
 export interface Session {

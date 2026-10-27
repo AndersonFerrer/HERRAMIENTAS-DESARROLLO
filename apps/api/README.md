@@ -46,7 +46,7 @@ Los tests **recrean** `algo_plataforma_test` en cada corrida: no tocan
 | `GET` | `/secciones` | no | Secciones para el selector de registro |
 | `GET` | `/secciones/mias` | sí | Secciones visibles para la sesión |
 | `POST` | `/auth/login` | no | Inicia sesión, setea cookie httpOnly |
-| `POST` | `/auth/register` | no | Crea **alumno** y lo matricula en una sección |
+| `POST` | `/auth/register` | no | Crea **alumno** con perfil (`sexo`, `fechaNacimiento`) y lo matricula en una sección |
 | `GET` | `/auth/me` | sí | Usuario de la sesión con sus `seccionIds` |
 | `POST` | `/auth/logout` | sí | Cierra la sesión en la base y borra la cookie |
 
@@ -59,6 +59,10 @@ Errores siempre con la forma `{ "error": { "codigo", "mensaje" } }`.
   `seccionesDeSesion()` y `puedeVerSeccion()` en `src/auth/scopes.ts`.
 - Un docente solo ve las secciones con `secciones.docente_id = su id`.
 - Un alumno solo ve sus matrículas con `estado = 'activo'`.
+- El registro exige `sexo` (`masculino` | `femenino` | `otro`) y `fechaNacimiento`
+  (`YYYY-MM-DD`); la cuenta requiere **al menos 17 años** cumplidos. La regla se
+  valida en la API y otra vez en la base (`trg_usuarios_edad`), porque un `INSERT`
+  directo también debe respetarla. Comparación por calendario, no por 365 días.
 - Contraseñas con bcrypt (coste 10) compatibles con `crypt()`/`gen_salt('bf')` del esquema.
   Mínimo 8 caracteres y máximo 72 **bytes** (límite real de bcrypt; más se ignoraría).
 - Login fallido responde igual para correo inexistente y contraseña incorrecta, y

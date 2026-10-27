@@ -22,6 +22,8 @@ export const USERS: Array<User & { password: string }> = [
     email: "alumno@utp.edu",
     rol: "alumno",
     seccionIds: ["sec-a1"],
+    sexo: null,
+    fechaNacimiento: null,
     password: "utp1234",
   },
   {
@@ -30,6 +32,8 @@ export const USERS: Array<User & { password: string }> = [
     email: "docente@utp.edu",
     rol: "docente",
     seccionIds: ["sec-a1", "sec-b2"],
+    sexo: null,
+    fechaNacimiento: null,
     password: "utp1234",
   },
 ];

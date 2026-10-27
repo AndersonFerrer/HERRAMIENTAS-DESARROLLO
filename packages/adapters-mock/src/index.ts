@@ -24,6 +24,16 @@ const EXTRA_USERS_KEY = "algo.users.v1";
 
 type MockUser = User & { password: string };
 
+function dosDigitos(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+/** Fecha máxima de nacimiento: hoy menos 17 años. */
+function fechaMaximaNacimiento(): string {
+  const hoy = new Date();
+  return `${hoy.getFullYear() - 17}-${dosDigitos(hoy.getMonth() + 1)}-${dosDigitos(hoy.getDate())}`;
+}
+
 function extraUsers(): MockUser[] {
   try {
     const raw = localStorage.getItem(EXTRA_USERS_KEY);
@@ -71,12 +81,17 @@ export class MockAuthAdapter implements AuthPort {
     if (input.password.length < 8) {
       throw new Error("La contraseña debe tener al menos 8 caracteres.");
     }
+    if (input.fechaNacimiento > fechaMaximaNacimiento()) {
+      throw new Error("Debes tener al menos 17 años para crear una cuenta.");
+    }
     const nuevo: MockUser = {
       id: `u-alu-${Date.now()}`,
       nombre: input.nombre.trim(),
       email: normalized,
       rol: "alumno",
       seccionIds: [input.seccionId],
+      sexo: input.sexo,
+      fechaNacimiento: input.fechaNacimiento,
       password: input.password,
     };
     saveExtraUsers([...extraUsers(), nuevo]);

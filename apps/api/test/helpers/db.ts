@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { Client, Pool } from "pg";
 
 export const TEST_DB = "algo_plataforma_test";
@@ -8,6 +8,8 @@ const TEST_URL =
 
 const schemaFile = new URL("../../../../db/01_schema.sql", import.meta.url);
 const seedFile = new URL("../../../../db/02_seed.sql", import.meta.url);
+const migrationsDir = new URL("../../../../db/migrations/", import.meta.url);
+const MIGRATION_RE = /^\d{4}_[\w-]+\.sql$/;
 
 /** Crea la base de prueba desde cero y carga esquema + datos. */
 export async function resetTestDatabase(): Promise<Pool> {
@@ -27,6 +29,14 @@ export async function resetTestDatabase(): Promise<Pool> {
   ]);
   await pool.query(schema);
   await pool.query(seed);
+
+  const migraciones = (await readdir(migrationsDir))
+    .filter((nombre) => MIGRATION_RE.test(nombre))
+    .sort();
+  for (const archivo of migraciones) {
+    await pool.query(await readFile(new URL(archivo, migrationsDir), "utf8"));
+  }
+
   return pool;
 }
 

@@ -26,6 +26,32 @@ const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 /** bcrypt solo considera los primeros 72 bytes: más que eso se ignoraría. */
 const PASSWORD_MAX_BYTES = 72;
 
+const SEXOS = ["masculino", "femenino", "otro"] as const;
+
+function dosDigitos(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+/** Fecha máxima de nacimiento: hoy menos 17 años, en calendario local. */
+function fechaMaximaNacimiento(): string {
+  const hoy = new Date();
+  return `${hoy.getFullYear() - 17}-${dosDigitos(hoy.getMonth() + 1)}-${dosDigitos(hoy.getDate())}`;
+}
+
+function esFechaReal(valor: string): boolean {
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor);
+  if (!partes) return false;
+  const anio = Number(partes[1]);
+  const mes = Number(partes[2]);
+  const dia = Number(partes[3]);
+  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+  return (
+    fecha.getUTCFullYear() === anio &&
+    fecha.getUTCMonth() === mes - 1 &&
+    fecha.getUTCDate() === dia
+  );
+}
+
 const passwordSchema = z
   .string()
   .min(1, "La contraseña es obligatoria.")
@@ -62,6 +88,15 @@ const registerSchema = z.object({
     .union([z.string(), z.number()])
     .transform((v) => String(v).trim())
     .refine((v) => /^\d+$/.test(v), { message: "Sección inválida." }),
+  sexo: z.enum(SEXOS, { message: "Sexo inválido." }),
+  fechaNacimiento: z
+    .string()
+    .trim()
+    .refine(esFechaReal, "Fecha de nacimiento inválida (usa AAAA-MM-DD).")
+    .refine(
+      (v) => v <= fechaMaximaNacimiento(),
+      "Debes tener al menos 17 años para crear una cuenta.",
+    ),
 });
 
 /** Evita ids fuera del rango de `bigint` antes de tocar PostgreSQL. */
@@ -94,6 +129,8 @@ function aUsuarioDto(usuario: Usuario, seccionIds: string[]) {
     email: usuario.email,
     rol: usuario.rol,
     seccionIds,
+    sexo: usuario.sexo,
+    fechaNacimiento: usuario.fechaNacimiento,
   };
 }
 
@@ -147,6 +184,8 @@ export function registerAuthRoutes(
       email: normalizarEmail(data.email),
       passwordHash,
       seccionId: data.seccionId,
+      sexo: data.sexo,
+      fechaNacimiento: data.fechaNacimiento,
     });
 
     const sesion = await crearSesion(pool, usuario.id, config.sessionTtlHours);

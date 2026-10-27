@@ -3,10 +3,26 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Button, Card, Field } from "@algo/ui";
-import type { SeccionResumen } from "@algo/ports";
+import type { SeccionResumen, Sexo } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
 import "./LoginPage.css";
+
+const SEXOS: Array<{ valor: Sexo; etiqueta: string }> = [
+  { valor: "femenino", etiqueta: "Femenino" },
+  { valor: "masculino", etiqueta: "Masculino" },
+  { valor: "otro", etiqueta: "Otro" },
+];
+
+function dosDigitos(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+/** Fecha máxima de nacimiento: hoy menos 17 años. */
+function fechaMaximaNacimiento(): string {
+  const hoy = new Date();
+  return `${hoy.getFullYear() - 17}-${dosDigitos(hoy.getMonth() + 1)}-${dosDigitos(hoy.getDate())}`;
+}
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -17,6 +33,8 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [seccionId, setSeccionId] = useState("");
+  const [sexo, setSexo] = useState<Sexo | "">("");
+  const [fechaNacimiento, setFechaNacimiento] = useState("");
   const [lista, setLista] = useState<SeccionResumen[]>([]);
   const [cargandoSecciones, setCargandoSecciones] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,6 +81,18 @@ export default function RegisterPage() {
       setError("La contraseña debe tener al menos 8 caracteres.");
       return;
     }
+    if (!sexo) {
+      setError("Selecciona tu sexo.");
+      return;
+    }
+    if (!fechaNacimiento) {
+      setError("Ingresa tu fecha de nacimiento.");
+      return;
+    }
+    if (fechaNacimiento > fechaMaximaNacimiento()) {
+      setError("Debes tener al menos 17 años para crear una cuenta.");
+      return;
+    }
     if (!seccionId) {
       setError("Elige la sección en la que estás matriculado.");
       return;
@@ -75,6 +105,8 @@ export default function RegisterPage() {
         email: email.trim().toLowerCase(),
         password,
         seccionId,
+        sexo,
+        fechaNacimiento,
       });
       navigate("/inicio", { replace: true });
     } catch (err) {
@@ -130,6 +162,33 @@ export default function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
+                />
+              </Field>
+              <Field label="Sexo" hint="No se muestra a otros alumnos.">
+                <select
+                  className="algo-input"
+                  value={sexo}
+                  onChange={(e) => setSexo(e.target.value as Sexo | "")}
+                >
+                  <option value="">Selecciona una opción</option>
+                  {SEXOS.map((opcion) => (
+                    <option key={opcion.valor} value={opcion.valor}>
+                      {opcion.etiqueta}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field
+                label="Fecha de nacimiento"
+                hint="Debes tener al menos 17 años."
+              >
+                <input
+                  className="algo-input"
+                  type="date"
+                  autoComplete="bday"
+                  max={fechaMaximaNacimiento()}
+                  value={fechaNacimiento}
+                  onChange={(e) => setFechaNacimiento(e.target.value)}
                 />
               </Field>
               <Field label="Sección" hint="La sección donde el docente te matriculó.">

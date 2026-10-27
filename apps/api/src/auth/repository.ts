@@ -2,12 +2,15 @@ import type { Pool } from "pg";
 import { errores } from "../errors.js";
 
 export type Role = "alumno" | "docente";
+export type Sexo = "masculino" | "femenino" | "otro";
 
 export interface Usuario {
   id: string;
   nombre: string;
   email: string;
   rol: Role;
+  sexo: Sexo | null;
+  fechaNacimiento: string | null;
 }
 
 interface UsuarioConCredenciales extends Usuario {
@@ -25,16 +28,22 @@ export interface NuevoAlumno {
   email: string;
   passwordHash: string;
   seccionId: string;
+  sexo: Sexo;
+  fechaNacimiento: string;
 }
+
+const COLUMNAS_USUARIO = `u.id, u.nombre, u.email, u.rol, u.sexo,
+       to_char(u.fecha_nacimiento, 'YYYY-MM-DD') as "fechaNacimiento"`;
 
 export async function buscarUsuarioPorEmail(
   pool: Pool,
   email: string,
 ): Promise<UsuarioConCredenciales | null> {
   const { rows } = await pool.query<UsuarioConCredenciales>(
-    `select id, nombre, email, password_hash, rol, activo
-       from usuarios
-      where email = $1`,
+    `select u.id, u.nombre, u.email, u.rol, u.sexo, u.activo, u.password_hash,
+            to_char(u.fecha_nacimiento, 'YYYY-MM-DD') as "fechaNacimiento"
+       from usuarios u
+      where u.email = $1`,
     [email],
   );
   return rows[0] ?? null;
@@ -61,7 +70,7 @@ export async function buscarUsuarioDeSesion(
   token: string,
 ): Promise<Usuario | null> {
   const { rows } = await pool.query<Usuario>(
-    `select u.id, u.nombre, u.email, u.rol
+    `select ${COLUMNAS_USUARIO}
        from sesiones s
        join usuarios u on u.id = s.usuario_id
       where s.token::text = $1
@@ -102,10 +111,11 @@ export async function crearAlumno(
   try {
     await client.query("BEGIN");
     const { rows } = await client.query<Usuario>(
-      `insert into usuarios (nombre, email, password_hash, rol)
-       values ($1, $2, $3, 'alumno')
-       returning id, nombre, email, rol`,
-      [input.nombre, input.email, input.passwordHash],
+      `insert into usuarios (nombre, email, password_hash, rol, sexo, fecha_nacimiento)
+       values ($1, $2, $3, 'alumno', $4, $5)
+       returning id, nombre, email, rol, sexo,
+                 to_char(fecha_nacimiento, 'YYYY-MM-DD') as "fechaNacimiento"`,
+      [input.nombre, input.email, input.passwordHash, input.sexo, input.fechaNacimiento],
     );
     const usuario = rows[0];
     if (!usuario) throw errores.interno();

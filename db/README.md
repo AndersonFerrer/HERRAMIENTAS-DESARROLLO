@@ -54,9 +54,16 @@ Es idempotente: volver a correrlo no repite migraciones ya aplicadas.
 
 Reglas:
 
-- Un archivo por cambio, numeración creciente de cuatro dígitos (`0002_...`).
+- Un archivo por cambio, numeración creciente de cuatro dígitos (`0001_...`).
 - Nunca edites una migración ya aplicada; agrega otra.
-- `rebuild.sh` sigue siendo el camino destructivo (borra y recrea todo).
+- `rebuild.sh` sigue siendo el camino destructivo (borra y recrea todo) y limpia
+  `schema_migrations` para que las migraciones se reapliquen.
+
+### Aplicadas
+
+| Versión | Cambio |
+|---|---|
+| `0001_usuarios_perfil` | `usuarios.sexo` (`masculino`/`femenino`/`otro`, nullable) y `usuarios.fecha_nacimiento` (`date`, nullable). Trigger `trg_usuarios_edad` rechaza menores de 17 años con `ERRCODE 23514`; no puede ser `CHECK` porque `CURRENT_DATE` no es `IMMUTABLE`. Las cuentas previas quedan con `NULL`. |
 
 
 ## Demostración

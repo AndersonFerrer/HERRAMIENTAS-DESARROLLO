@@ -20,6 +20,14 @@ function cookieFrom(headers: Record<string, unknown>): string | undefined {
   return match?.[1];
 }
 
+function fechaHaceAnios(anios: number): string {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - anios);
+  const mes = String(d.getMonth() + 1).padStart(2, "0");
+  const dia = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${mes}-${dia}`;
+}
+
 function login(email: string, password: string) {
   return app.inject({
     method: "POST",
@@ -133,6 +141,8 @@ describe("POST /auth/register", () => {
         email: "ana.prueba@utp.edu",
         password: "secreto123",
         seccionId: "1",
+        sexo: "femenino",
+        fechaNacimiento: fechaHaceAnios(18),
       },
     });
     assert.equal(res.statusCode, 201);
@@ -177,6 +187,8 @@ describe("POST /auth/register", () => {
         email: "intruso@utp.edu",
         password: "secreto123",
         seccionId: "1",
+        sexo: "otro",
+        fechaNacimiento: fechaHaceAnios(20),
         rol: "docente",
       },
     });
@@ -199,6 +211,8 @@ describe("POST /auth/register", () => {
         email: "ALUMNO@UTP.EDU",
         password: "secreto123",
         seccionId: "1",
+        sexo: "masculino",
+        fechaNacimiento: fechaHaceAnios(19),
       },
     });
     assert.equal(res.statusCode, 409);
@@ -214,6 +228,8 @@ describe("POST /auth/register", () => {
         email: "sin.seccion@utp.edu",
         password: "secreto123",
         seccionId: "9999",
+        sexo: "masculino",
+        fechaNacimiento: fechaHaceAnios(19),
       },
     });
     assert.equal(res.statusCode, 400);
@@ -398,6 +414,8 @@ describe("regresiones de verificación", () => {
         email: "bigint@utp.edu",
         password: "secreto123",
         seccionId: "999999999999999999999",
+        sexo: "otro",
+        fechaNacimiento: fechaHaceAnios(18),
       },
     });
     assert.equal(res.statusCode, 400);
@@ -443,5 +461,120 @@ describe("regresiones de verificación", () => {
       "http://localhost:5173",
     );
     assert.equal(res.headers["access-control-allow-credentials"], "true");
+  });
+});
+
+describe("perfil de usuario", () => {
+  it("guarda sexo y fecha de nacimiento y los devuelve en login y me", async () => {
+    const registro = await app.inject({
+      method: "POST",
+      url: "/auth/register",
+      payload: {
+        nombre: "Perfil Completo",
+        email: "perfil@utp.edu",
+        password: "secreto123",
+        seccionId: "1",
+        sexo: "femenino",
+        fechaNacimiento: fechaHaceAnios(18),
+      },
+    });
+    assert.equal(registro.statusCode, 201);
+    assert.equal(registro.json().user.sexo, "femenino");
+    assert.equal(registro.json().user.fechaNacimiento, fechaHaceAnios(18));
+
+    const loginRes = await login("perfil@utp.edu", "secreto123");
+    assert.equal(loginRes.statusCode, 200);
+    assert.equal(loginRes.json().user.sexo, "femenino");
+
+    const me = await app.inject({
+      method: "GET",
+      url: "/auth/me",
+      cookies: { [COOKIE]: cookieFrom(loginRes.headers) },
+    });
+    assert.equal(me.statusCode, 200);
+    assert.equal(me.json().sexo, "femenino");
+    assert.equal(me.json().fechaNacimiento, fechaHaceAnios(18));
+  });
+
+  it("rechaza a quien todavía tiene 16 años", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/auth/register",
+      payload: {
+        nombre: "Menor de Edad",
+        email: "menor@utp.edu",
+        password: "secreto123",
+        seccionId: "1",
+        sexo: "masculino",
+        fechaNacimiento: fechaHaceAnios(16),
+      },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.json().error.codigo, "validacion");
+
+    const { rowCount } = await pool.query(
+      "select 1 from usuarios where email = $1",
+      ["menor@utp.edu"],
+    );
+    assert.equal(rowCount, 0);
+  });
+
+  it("acepta a quien cumple 17 justo hoy", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/auth/register",
+      payload: {
+        nombre: "Cumple Hoy",
+        email: "cumple.hoy@utp.edu",
+        password: "secreto123",
+        seccionId: "1",
+        sexo: "otro",
+        fechaNacimiento: fechaHaceAnios(17),
+      },
+    });
+    assert.equal(res.statusCode, 201);
+  });
+
+  it("la base rechaza menores aunque se salte la API", async () => {
+    await assert.rejects(
+      pool.query(
+        `insert into usuarios (nombre, email, password_hash, rol, sexo, fecha_nacimiento)
+         values ('Directo', 'directo@utp.edu', '$2b$10$placeholder', 'alumno', 'otro',
+                 (current_date - interval '16 years')::date)`,
+      ),
+      (error: { code?: string }) => error.code === "23514",
+    );
+  });
+
+  it("rechaza un sexo fuera del catálogo", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/auth/register",
+      payload: {
+        nombre: "Sexo Raro",
+        email: "sexo.raro@utp.edu",
+        password: "secreto123",
+        seccionId: "1",
+        sexo: "desconocido",
+        fechaNacimiento: fechaHaceAnios(18),
+      },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.json().error.codigo, "validacion");
+  });
+
+  it("exige sexo y fecha de nacimiento", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/auth/register",
+      payload: {
+        nombre: "Sin Perfil",
+        email: "sin.perfil@utp.edu",
+        password: "secreto123",
+        seccionId: "1",
+      },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.json().error.codigo, "validacion");
   });
 });
