@@ -24,6 +24,8 @@ fi
 
 cd "$ROOT"
 psql -d "$DB" -v ON_ERROR_STOP=1 -f db/01_schema.sql >/dev/null
+# El ledger de migraciones también se reinicia: el rebuild es el camino destructivo.
+psql -d "$DB" -q -c "DROP TABLE IF EXISTS schema_migrations" >/dev/null
 psql -d "$DB" -v ON_ERROR_STOP=1 -f db/02_seed.sql >/dev/null
 
 echo "OK: base '$DB' reconstruida (15 tablas, 92 columnas, datos de prueba cargados)."

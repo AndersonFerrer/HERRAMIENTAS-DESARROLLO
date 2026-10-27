@@ -60,6 +60,7 @@ Errores siempre con la forma `{ "error": { "codigo", "mensaje" } }`.
 - Un docente solo ve las secciones con `secciones.docente_id = su id`.
 - Un alumno solo ve sus matrículas con `estado = 'activo'`.
 - Contraseñas con bcrypt (coste 10) compatibles con `crypt()`/`gen_salt('bf')` del esquema.
+  Mínimo 8 caracteres y máximo 72 **bytes** (límite real de bcrypt; más se ignoraría).
 - Login fallido responde igual para correo inexistente y contraseña incorrecta, y
   compara contra un hash señuelo para no filtrar cuentas por tiempo de respuesta.
 

@@ -100,7 +100,9 @@ export default function GradebookPage() {
         <ArrowLeft size={16} aria-hidden="true" /> Secciones
       </Link>
       <h1>{alumnos.length} alumnos · {actividades?.length ?? "…"} actividades</h1>
-      <p className="algo-meta">Registro de notas · {seccion.codigo}</p>
+      <p className="algo-meta">
+        Registro de notas · {seccion.codigo} · {seccion.horario}
+      </p>
 
       <div className="gb__actions">
         <Button variant="ghost" onClick={exportarCSV}>

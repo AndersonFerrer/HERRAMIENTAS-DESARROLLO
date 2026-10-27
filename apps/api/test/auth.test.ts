@@ -372,3 +372,76 @@ describe("aislamiento por sección", () => {
     );
   });
 });
+
+describe("regresiones de verificación", () => {
+  it("rechaza un correo de 161 caracteres con 400, no con 500", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/auth/register",
+      payload: {
+        nombre: "Boundary",
+        email: `${"a".repeat(153)}@utp.edu`,
+        password: "secreto123",
+        seccionId: "1",
+      },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.json().error.codigo, "validacion");
+  });
+
+  it("rechaza un seccionId fuera del rango bigint con 400", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/auth/register",
+      payload: {
+        nombre: "Boundary",
+        email: "bigint@utp.edu",
+        password: "secreto123",
+        seccionId: "999999999999999999999",
+      },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.json().error.codigo, "seccion_invalida");
+  });
+
+  it("no trunca contraseñas de más de 72 bytes", async () => {
+    const larga = "á".repeat(40);
+    const registro = await app.inject({
+      method: "POST",
+      url: "/auth/register",
+      payload: {
+        nombre: "Bytes",
+        email: "bytes@utp.edu",
+        password: larga,
+        seccionId: "1",
+      },
+    });
+    assert.equal(registro.statusCode, 400);
+    assert.equal(registro.json().error.codigo, "validacion");
+
+    const login = await app.inject({
+      method: "POST",
+      url: "/auth/login",
+      payload: { email: "bytes@utp.edu", password: larga },
+    });
+    assert.equal(login.statusCode, 400);
+  });
+
+  it("CORS permite credenciales desde el origen configurado", async () => {
+    const res = await app.inject({
+      method: "OPTIONS",
+      url: "/auth/login",
+      headers: {
+        origin: "http://localhost:5173",
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+      },
+    });
+    assert.equal(res.statusCode, 204);
+    assert.equal(
+      res.headers["access-control-allow-origin"],
+      "http://localhost:5173",
+    );
+    assert.equal(res.headers["access-control-allow-credentials"], "true");
+  });
+});

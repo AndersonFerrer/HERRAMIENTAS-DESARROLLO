@@ -23,11 +23,28 @@ import {
 /** Mismo formato que el CHECK de `usuarios.email` en el esquema. */
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
-const loginSchema = z.object({
-  email: z.string().refine((v) => EMAIL_RE.test(v.trim().toLowerCase()), {
+/** bcrypt solo considera los primeros 72 bytes: más que eso se ignoraría. */
+const PASSWORD_MAX_BYTES = 72;
+
+const passwordSchema = z
+  .string()
+  .min(1, "La contraseña es obligatoria.")
+  .max(PASSWORD_MAX_BYTES, "La contraseña no puede superar 72 caracteres.")
+  .refine(
+    (v) => Buffer.byteLength(v, "utf8") <= PASSWORD_MAX_BYTES,
+    "La contraseña no puede superar 72 bytes.",
+  );
+
+const emailSchema = z
+  .string()
+  .max(160, "El correo no puede superar 160 caracteres.")
+  .refine((v) => EMAIL_RE.test(v.trim().toLowerCase()), {
     message: "Correo institucional inválido.",
-  }),
-  password: z.string().min(1, "La contraseña es obligatoria."),
+  });
+
+const loginSchema = z.object({
+  email: emailSchema,
+  password: passwordSchema,
 });
 
 const registerSchema = z.object({
@@ -36,18 +53,19 @@ const registerSchema = z.object({
     .trim()
     .min(2, "El nombre debe tener al menos 2 caracteres.")
     .max(120, "El nombre no puede superar 120 caracteres."),
-  email: z.string().refine((v) => EMAIL_RE.test(v.trim().toLowerCase()), {
-    message: "Correo institucional inválido.",
-  }),
-  password: z
-    .string()
-    .min(8, "La contraseña debe tener al menos 8 caracteres.")
-    .max(72, "La contraseña no puede superar 72 caracteres."),
+  email: emailSchema,
+  password: passwordSchema.refine(
+    (v) => v.length >= 8,
+    "La contraseña debe tener al menos 8 caracteres.",
+  ),
   seccionId: z
     .union([z.string(), z.number()])
     .transform((v) => String(v).trim())
     .refine((v) => /^\d+$/.test(v), { message: "Sección inválida." }),
 });
+
+/** Evita ids fuera del rango de `bigint` antes de tocar PostgreSQL. */
+const SECCION_ID_RE = /^\d{1,18}$/;
 
 function parsear<T extends z.ZodType>(
   schema: T,
@@ -116,7 +134,10 @@ export function registerAuthRoutes(
   app.post("/auth/register", async (request, reply) => {
     const data = parsear(registerSchema, request.body);
 
-    if (!(await seccionExiste(pool, data.seccionId))) {
+    if (
+      !SECCION_ID_RE.test(data.seccionId) ||
+      !(await seccionExiste(pool, data.seccionId))
+    ) {
       throw errores.seccionInvalida();
     }
 
