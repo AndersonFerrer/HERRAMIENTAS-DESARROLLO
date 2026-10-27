@@ -6,7 +6,10 @@ import type {
   ContentPort,
   CourseClass,
   PseudocodeRunnerPort,
+  RegistroInput,
   RunResult,
+  SeccionPort,
+  SeccionResumen,
   Session,
   TutorAnswer,
   TutorRagPort,
@@ -25,21 +28,107 @@ export interface HttpConfig {
   getToken?: () => string | null;
 }
 
+interface ErrorApi {
+  error?: { codigo?: string; mensaje?: string };
+}
+
+async function peticion<T>(
+  config: HttpConfig,
+  metodo: "GET" | "POST",
+  ruta: string,
+  cuerpo?: unknown,
+): Promise<T> {
+  const token = config.getToken?.() ?? null;
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (cuerpo !== undefined) headers["Content-Type"] = "application/json";
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(`${config.baseUrl}${ruta}`, {
+      method: metodo,
+      credentials: "include",
+      headers,
+      ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
+    });
+  } catch {
+    throw new Error(
+      "No pudimos contactar el servidor. Verifica que la API esté corriendo.",
+    );
+  }
+
+  if (respuesta.status === 204) return undefined as T;
+
+  const payload = (await respuesta.json().catch(() => null)) as
+    | (ErrorApi & T)
+    | null;
+
+  if (!respuesta.ok) {
+    const mensaje =
+      payload?.error?.mensaje ?? "No pudimos completar la solicitud.";
+    throw new Error(mensaje);
+  }
+
+  return payload as T;
+}
+
 export class HttpAuthAdapter implements AuthPort {
-  constructor(private config: HttpConfig) {}
-  async login(_e: string, _p: string): Promise<Session> {
-    throw notReady(`POST ${this.config.baseUrl}/auth/login`);
+  private readonly config: HttpConfig;
+
+  constructor(config: HttpConfig) {
+    this.config = config;
   }
+
+  login(email: string, password: string): Promise<Session> {
+    return peticion<Session>(this.config, "POST", "/auth/login", {
+      email,
+      password,
+    });
+  }
+
+  register(input: RegistroInput): Promise<Session> {
+    return peticion<Session>(this.config, "POST", "/auth/register", input);
+  }
+
   async logout(): Promise<void> {
-    throw notReady("logout");
+    await peticion<void>(this.config, "POST", "/auth/logout");
   }
+
   async me(): Promise<User | null> {
-    throw notReady("me");
+    const token = this.config.getToken?.() ?? null;
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    const respuesta = await fetch(`${this.config.baseUrl}/auth/me`, {
+      credentials: "include",
+      headers,
+    });
+    if (respuesta.status === 401) return null;
+    if (!respuesta.ok) {
+      throw new Error("No pudimos validar tu sesión.");
+    }
+    return (await respuesta.json()) as User;
+  }
+}
+
+export class HttpSeccionAdapter implements SeccionPort {
+  private readonly config: HttpConfig;
+
+  constructor(config: HttpConfig) {
+    this.config = config;
+  }
+
+  listarSecciones(): Promise<SeccionResumen[]> {
+    return peticion<SeccionResumen[]>(this.config, "GET", "/secciones");
   }
 }
 
 export class HttpContentAdapter implements ContentPort {
-  constructor(private config: HttpConfig) {}
+  private readonly config: HttpConfig;
+
+  constructor(config: HttpConfig) {
+    this.config = config;
+  }
   async listWeeks(_s: string): Promise<Week[]> {
     throw notReady(`GET ${this.config.baseUrl}/weeks`);
   }
@@ -52,21 +141,33 @@ export class HttpContentAdapter implements ContentPort {
 }
 
 export class HttpTutorAdapter implements TutorRagPort {
-  constructor(private config: HttpConfig) {}
+  private readonly config: HttpConfig;
+
+  constructor(config: HttpConfig) {
+    this.config = config;
+  }
   async ask(): Promise<TutorAnswer> {
     throw notReady(`POST ${this.config.baseUrl}/tutor/ask`);
   }
 }
 
 export class HttpRunnerAdapter implements PseudocodeRunnerPort {
-  constructor(private config: HttpConfig) {}
+  private readonly config: HttpConfig;
+
+  constructor(config: HttpConfig) {
+    this.config = config;
+  }
   async run(_c: string, _e: string[]): Promise<RunResult> {
     throw notReady(`POST ${this.config.baseUrl}/runner/run`);
   }
 }
 
 export class HttpAssignmentAdapter implements AssignmentPort {
-  constructor(private config: HttpConfig) {}
+  readonly config: HttpConfig;
+
+  constructor(config: HttpConfig) {
+    this.config = config;
+  }
   async listForAlumno(_id: string): Promise<Assignment[]> {
     throw notReady("listForAlumno");
   }

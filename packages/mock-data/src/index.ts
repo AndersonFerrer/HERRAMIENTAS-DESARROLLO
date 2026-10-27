@@ -1,8 +1,18 @@
 import type { Assignment, Section, User, Week } from "@algo/ports";
 
 export const SECTIONS: Section[] = [
-  { id: "sec-a1", codigo: "A1 — Lun/Mié 08:00", docenteId: "u-doc-1" },
-  { id: "sec-b2", codigo: "B2 — Mar/Jue 19:00", docenteId: "u-doc-1" },
+  {
+    id: "sec-a1",
+    codigo: "A1",
+    horario: "Lun/Mié 08:00",
+    docenteId: "u-doc-1",
+  },
+  {
+    id: "sec-b2",
+    codigo: "B2",
+    horario: "Mar/Jue 19:00",
+    docenteId: "u-doc-1",
+  },
 ];
 
 export const USERS: Array<User & { password: string }> = [

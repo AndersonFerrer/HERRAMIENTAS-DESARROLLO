@@ -4,7 +4,23 @@ export type AppMode = "estudio" | "practica" | "evaluacion";
 export interface Section {
   id: string;
   codigo: string;
+  horario: string;
   docenteId: string;
+}
+
+/** Sección tal como la devuelve el backend para el selector de registro. */
+export interface SeccionResumen {
+  id: string;
+  codigo: string;
+  horario: string;
+  docente: string;
+}
+
+export interface RegistroInput {
+  nombre: string;
+  email: string;
+  password: string;
+  seccionId: string;
 }
 
 export interface User {
@@ -113,8 +129,14 @@ export interface VisibilityIncident {
 
 export interface AuthPort {
   login(email: string, password: string): Promise<Session>;
+  /** Registro público: el backend siempre crea rol "alumno". */
+  register(input: RegistroInput): Promise<Session>;
   logout(): Promise<void>;
   me(): Promise<User | null>;
+}
+
+export interface SeccionPort {
+  listarSecciones(): Promise<SeccionResumen[]>;
 }
 
 export interface ContentPort {

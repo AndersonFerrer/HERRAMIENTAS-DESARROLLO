@@ -6,33 +6,81 @@ import type {
   ContentPort,
   CourseClass,
   PseudocodeRunnerPort,
+  RegistroInput,
   RunResult,
+  SeccionPort,
+  SeccionResumen,
   Session,
   TutorAnswer,
   TutorRagPort,
   User,
   Week,
 } from "@algo/ports";
-import { ASSIGNMENTS, USERS, WEEKS } from "@algo/mock-data";
+import { ASSIGNMENTS, SECTIONS, USERS, WEEKS } from "@algo/mock-data";
 
 const delay = (ms = 350) => new Promise((r) => setTimeout(r, ms));
 const KEY = "algo.session.v1";
+const EXTRA_USERS_KEY = "algo.users.v1";
+
+type MockUser = User & { password: string };
+
+function extraUsers(): MockUser[] {
+  try {
+    const raw = localStorage.getItem(EXTRA_USERS_KEY);
+    return raw ? (JSON.parse(raw) as MockUser[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveExtraUsers(users: MockUser[]): void {
+  localStorage.setItem(EXTRA_USERS_KEY, JSON.stringify(users));
+}
+
+function sessionFor(user: MockUser): Session {
+  const { password: _pw, ...publicUser } = user;
+  return {
+    user: publicUser,
+    token: `mock.${user.id}.${Date.now()}`,
+    expiraEn: new Date(Date.now() + 8 * 3600 * 1000).toISOString(),
+  };
+}
 
 export class MockAuthAdapter implements AuthPort {
   async login(email: string, password: string): Promise<Session> {
     await delay();
-    const found = USERS.find(
-      (u) => u.email.toLowerCase() === email.trim().toLowerCase(),
+    const normalized = email.trim().toLowerCase();
+    const found = [...USERS, ...extraUsers()].find(
+      (u) => u.email.toLowerCase() === normalized,
     );
     if (!found || found.password !== password) {
       throw new Error("Correo o contraseña incorrectos. Revisa tus datos UTP.");
     }
-    const { password: _pw, ...user }: User & { password?: string } = found;
-    const session: Session = {
-      user,
-      token: `mock.${user.id}.${Date.now()}`,
-      expiraEn: new Date(Date.now() + 8 * 3600 * 1000).toISOString(),
+    const session = sessionFor(found);
+    localStorage.setItem(KEY, JSON.stringify(session));
+    return session;
+  }
+
+  async register(input: RegistroInput): Promise<Session> {
+    await delay();
+    const normalized = input.email.trim().toLowerCase();
+    const existentes = [...USERS, ...extraUsers()];
+    if (existentes.some((u) => u.email.toLowerCase() === normalized)) {
+      throw new Error("Ese correo ya tiene una cuenta. Inicia sesión.");
+    }
+    if (input.password.length < 8) {
+      throw new Error("La contraseña debe tener al menos 8 caracteres.");
+    }
+    const nuevo: MockUser = {
+      id: `u-alu-${Date.now()}`,
+      nombre: input.nombre.trim(),
+      email: normalized,
+      rol: "alumno",
+      seccionIds: [input.seccionId],
+      password: input.password,
     };
+    saveExtraUsers([...extraUsers(), nuevo]);
+    const session = sessionFor(nuevo);
     localStorage.setItem(KEY, JSON.stringify(session));
     return session;
   }
@@ -49,6 +97,19 @@ export class MockAuthAdapter implements AuthPort {
     } catch {
       return null;
     }
+  }
+}
+
+export class MockSeccionAdapter implements SeccionPort {
+  async listarSecciones(): Promise<SeccionResumen[]> {
+    await delay(150);
+    return SECTIONS.map((s) => ({
+      id: s.id,
+      codigo: s.codigo,
+      horario: s.horario,
+      docente:
+        USERS.find((u) => u.id === s.docenteId)?.nombre ?? "Docente de sección",
+    }));
   }
 }
 

@@ -105,3 +105,19 @@
   .login__console { display: none; }
   .login__form-col { padding: 1rem 1rem 2rem; }
 }
+
+.login__foot a {
+  color: #93c5fd;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(147, 197, 253, 0.45);
+}
+
+.login__foot a:hover {
+  color: #bfdbfe;
+  border-bottom-color: #bfdbfe;
+}
+
+.login select.algo-input {
+  width: 100%;
+  min-height: 2.6rem;
+}

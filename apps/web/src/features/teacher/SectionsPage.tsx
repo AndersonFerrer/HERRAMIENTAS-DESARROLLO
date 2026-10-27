@@ -142,7 +142,7 @@ export default function SectionsPage() {
             <span className="algo-mono secc__tag">{s.id}</span>
             {editandoSec === s.id ? (
               <div className="secc__form">
-                <Field label="Código y horario">
+                <Field label="Código de sección">
                   <input
                     className="algo-input"
                     value={codigo}
@@ -153,7 +153,9 @@ export default function SectionsPage() {
               </div>
             ) : (
               <>
-                <h3>{s.codigo}</h3>
+                <h3>
+                  {s.codigo} · {s.horario}
+                </h3>
                 <p>
                   {alumnosDe(s.id).length} alumno(s):{" "}
                   {alumnosDe(s.id)

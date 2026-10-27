@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Button, Card, Field } from "@algo/ui";
 import { useAuth } from "../../app/auth";
@@ -124,6 +124,9 @@ export default function LoginPage() {
 
         <p className="login__foot algo-mono">
           18 semanas · 3 modos · PSeInt perfil curso
+        </p>
+        <p className="login__foot algo-mono">
+          ¿Primera vez? <Link to="/registro">Crea tu cuenta de alumno</Link>
         </p>
       </section>
 

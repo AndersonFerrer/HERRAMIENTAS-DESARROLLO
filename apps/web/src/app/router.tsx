@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { RequiereAlumno, RequiereDocente, RequiereSesion, Shell } from "./shell";
 import LoginPage from "../features/auth/LoginPage";
+import RegisterPage from "../features/auth/RegisterPage";
 import HomePage from "../features/home/HomePage";
 import StudyIndexPage from "../features/study/StudyIndexPage";
 import ClassReaderPage from "../features/study/ClassReaderPage";
@@ -18,6 +19,7 @@ import ReviewPage from "../features/teacher/ReviewPage";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
+  { path: "/registro", element: <RegisterPage /> },
   {
     element: <RequiereSesion />,
     children: [
