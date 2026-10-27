@@ -3,6 +3,7 @@ import { after, before, describe, it } from "node:test";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { buildServer } from "../src/server.js";
+import { crearAlumno } from "../src/auth/repository.js";
 import { loadConfig } from "../src/config.js";
 import { puedeVerSeccion } from "../src/auth/scopes.js";
 import { resetTestDatabase, testDatabaseUrl } from "./helpers/db.js";
@@ -22,10 +23,13 @@ function cookieFrom(headers: Record<string, unknown>): string | undefined {
 
 function fechaHaceAnios(anios: number): string {
   const d = new Date();
-  d.setFullYear(d.getFullYear() - anios);
+  const anio = d.getFullYear() - anios;
   const mes = String(d.getMonth() + 1).padStart(2, "0");
   const dia = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${mes}-${dia}`;
+  const candidata = `${anio}-${mes}-${dia}`;
+  // El 29 de febrero no existe en años no bisiestos: usa el 28 para que el
+  // borde de "cumple 17 hoy" siga siendo válido.
+  return Number.isNaN(Date.parse(candidata)) ? `${anio}-${mes}-28` : candidata;
 }
 
 function login(email: string, password: string) {
@@ -544,6 +548,27 @@ describe("perfil de usuario", () => {
       ),
       (error: { code?: string }) => error.code === "23514",
     );
+  });
+
+  it("mapea el rechazo del trigger a 400 validacion y no a 500", async () => {
+    await assert.rejects(
+      crearAlumno(pool, {
+        nombre: "Directo Trigger",
+        email: "directo.trigger@utp.edu",
+        passwordHash: "$2b$10$placeholder",
+        seccionId: "1",
+        sexo: "otro",
+        fechaNacimiento: fechaHaceAnios(15),
+      }),
+      (error: { statusCode?: number; codigo?: string }) =>
+        error.statusCode === 400 && error.codigo === "validacion",
+    );
+
+    const { rowCount } = await pool.query(
+      "select 1 from usuarios where email = $1",
+      ["directo.trigger@utp.edu"],
+    );
+    assert.equal(rowCount, 0);
   });
 
   it("rechaza un sexo fuera del catálogo", async () => {

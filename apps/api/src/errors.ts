@@ -41,6 +41,12 @@ export const errores = {
       "no_autenticado",
       "Tu sesión no está activa. Inicia sesión de nuevo.",
     ),
+  edadMinima: () =>
+    new AppError(
+      400,
+      "validacion",
+      "Debes tener al menos 17 años para crear una cuenta.",
+    ),
   emailEnUso: () =>
     new AppError(
       409,

@@ -133,6 +133,12 @@ export async function crearAlumno(
     const code = (error as { code?: string }).code;
     if (code === "23505") throw errores.emailEnUso();
     if (code === "23503") throw errores.seccionInvalida();
+    if (code === "23514") {
+      // El trigger de edad es la autoridad: si la API y la base discrepan
+      // (por ejemplo por zona horaria), el rechazo sigue siendo 400.
+      const mensaje = (error as { message?: string }).message ?? "";
+      throw mensaje.includes("17 años") ? errores.edadMinima() : errores.validacion();
+    }
     throw error;
   } finally {
     client.release();
