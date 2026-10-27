@@ -1,0 +1,71 @@
+# API — Algo Plataforma
+
+Backend HTTP en **Fastify + TypeScript** sobre el PostgreSQL 17 local (`algo_plataforma`).
+Sin ORM: SQL parametrizado con `pg`, porque `db/01_schema.sql` es la fuente única de
+verdad (constraints compuestas, triggers y vista) y la entrega del curso.
+
+## Requisitos
+
+- Node 22+
+- PostgreSQL 17 corriendo en `localhost:5432` con la base `algo_plataforma`
+  (`./db/rebuild.sh` la crea desde cero)
+
+## Variables de entorno
+
+Copia `.env.example`. La API **no** carga `.env` sola: exporta las variables en tu
+shell o usa `node --env-file=.env dist/index.js`.
+
+| Variable | Default | Descripción |
+|---|---|---|
+| `PORT` | `3001` | Puerto HTTP |
+| `DATABASE_URL` | `postgresql://localhost:5432/algo_plataforma` | Conexión a PostgreSQL |
+| `CORS_ORIGIN` | `http://localhost:5173` | Origen permitido (Vite) |
+| `SESSION_TTL_HOURS` | `8` | Vida de la sesión |
+| `COOKIE_NAME` | `algo_session` | Cookie httpOnly de sesión |
+| `COOKIE_SECURE` | `false` (`true` en producción) | Requiere HTTPS |
+| `LOG_LEVEL` | `info` | Nivel de logs de Fastify |
+
+## Comandos
+
+```bash
+pnpm --filter api dev        # servidor con recarga
+pnpm --filter api build      # compila a dist/
+pnpm --filter api start      # ejecuta dist/index.js
+pnpm --filter api test       # tests de integración (base algo_plataforma_test)
+pnpm --filter api db:migrate # bootstrap + migraciones pendientes
+```
+
+Los tests **recrean** `algo_plataforma_test` en cada corrida: no tocan
+`algo_plataforma`.
+
+## Endpoints
+
+| Método | Ruta | Sesión | Descripción |
+|---|---|---|---|
+| `GET` | `/health` | no | Estado del servicio |
+| `GET` | `/secciones` | no | Secciones para el selector de registro |
+| `GET` | `/secciones/mias` | sí | Secciones visibles para la sesión |
+| `POST` | `/auth/login` | no | Inicia sesión, setea cookie httpOnly |
+| `POST` | `/auth/register` | no | Crea **alumno** y lo matricula en una sección |
+| `GET` | `/auth/me` | sí | Usuario de la sesión con sus `seccionIds` |
+| `POST` | `/auth/logout` | sí | Cierra la sesión en la base y borra la cookie |
+
+Errores siempre con la forma `{ "error": { "codigo", "mensaje" } }`.
+
+## Reglas de acceso
+
+- El registro público crea solo `rol = 'alumno'`; un `rol` enviado por el cliente se ignora.
+- Las secciones se derivan **del token**, nunca de un id enviado por el cliente:
+  `seccionesDeSesion()` y `puedeVerSeccion()` en `src/auth/scopes.ts`.
+- Un docente solo ve las secciones con `secciones.docente_id = su id`.
+- Un alumno solo ve sus matrículas con `estado = 'activo'`.
+- Contraseñas con bcrypt (coste 10) compatibles con `crypt()`/`gen_salt('bf')` del esquema.
+- Login fallido responde igual para correo inexistente y contraseña incorrecta, y
+  compara contra un hash señuelo para no filtrar cuentas por tiempo de respuesta.
+
+## Migraciones
+
+El esquema base vive en `db/01_schema.sql` + `db/02_seed.sql`. Los cambios
+posteriores (agregar columnas, tablas, índices) van en `db/migrations/NNNN_nombre.sql`
+y se aplican con `pnpm --filter api db:migrate`, que registra cada versión en
+`schema_migrations`. Ver `db/README.md`.

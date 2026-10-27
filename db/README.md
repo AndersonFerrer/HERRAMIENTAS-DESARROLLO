@@ -38,6 +38,27 @@ psql -d algo_plataforma -v ON_ERROR_STOP=1 -f db/01_schema.sql
 psql -d algo_plataforma -v ON_ERROR_STOP=1 -f db/02_seed.sql
 ```
 
+## Cambios posteriores (migraciones)
+
+`01_schema.sql` y `02_seed.sql` son la **línea base**. Todo cambio después de la
+entrega (agregar columnas, tablas, índices, constraints) va en
+`db/migrations/NNNN_nombre.sql` y se aplica con:
+
+```bash
+pnpm --filter api db:migrate
+```
+
+El runner crea `schema_migrations`, aplica la línea base si la base está vacía y
+ejecuta en orden los archivos pendientes, cada uno dentro de una transacción.
+Es idempotente: volver a correrlo no repite migraciones ya aplicadas.
+
+Reglas:
+
+- Un archivo por cambio, numeración creciente de cuatro dígitos (`0002_...`).
+- Nunca edites una migración ya aplicada; agrega otra.
+- `rebuild.sh` sigue siendo el camino destructivo (borra y recrea todo).
+
+
 ## Demostración
 
 ```bash

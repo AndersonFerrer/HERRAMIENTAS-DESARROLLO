@@ -5,6 +5,9 @@
   "packageManager": "pnpm@10.29.1",
   "scripts": {
     "dev": "pnpm --filter web dev",
+    "dev:api": "pnpm --filter api dev",
+    "db:migrate": "pnpm --filter api db:migrate",
+    "test": "pnpm --filter api test",
     "build": "pnpm -r build",
     "install:all": "pnpm install"
   },
