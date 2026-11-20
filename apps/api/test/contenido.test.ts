@@ -78,6 +78,17 @@ describe("GET /semanas", () => {
       ),
       36,
     );
+    for (const semana of semanas) {
+      assert.equal(semana.clases.length, 2);
+      for (const clase of semana.clases) {
+        assert.equal(clase.secciones.length, 2, `class ${clase.id}: two material blocks`);
+        assert.equal(clase.secciones[0].titulo, "Qué estudiar");
+        assert.match(clase.secciones[1].titulo, /^(Ejemplo ejecutable|Reto)$/);
+        for (const bloque of clase.secciones) {
+          assert.ok(bloque.cuerpo.trim().length > 0);
+        }
+      }
+    }
     assert.match(semanas[0].titulo, /Presentación, evaluación/);
     assert.match(semanas[0].clases[0].titulo, /Presentación del curso/);
     assert.equal(semanas[0].clases[0].week, 1);
@@ -185,7 +196,7 @@ describe("GET /clases/:claseId", () => {
     assert.equal(teoria.statusCode, 200);
     assert.equal(teoria.json().week, 15);
     assert.match(teoria.json().titulo, /Repetir - Hasta Que/);
-    assert.equal(teoria.json().secciones.length, 1);
+    assert.equal(teoria.json().secciones.length, 2);
     assert.equal(teoria.json().secciones[0].titulo, "Qué estudiar");
 
     const practica = await app.inject({
@@ -194,9 +205,9 @@ describe("GET /clases/:claseId", () => {
       cookies: { [COOKIE]: cookie },
     });
     assert.equal(practica.statusCode, 200);
-    assert.equal(practica.json().secciones.length, 1);
-    assert.match(practica.json().secciones[0].cuerpo, /Repetir/);
-    assert.match(practica.json().secciones[0].cuerpo, /Hasta Que/);
+    assert.equal(practica.json().secciones.length, 2);
+    assert.match(practica.json().secciones[1].cuerpo, /Repetir/);
+    assert.match(practica.json().secciones[1].cuerpo, /Hasta Que/);
   });
 
   it("responde 404 si la clase no existe o el id no es válido", async () => {

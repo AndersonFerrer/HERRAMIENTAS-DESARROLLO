@@ -106,7 +106,7 @@ INSERT INTO clases (semana_numero, titulo, orden) VALUES
     (18, 'Clase 2 — Examen Final', 2);
 
 -- ---------------------------------------------------------------------
--- Material por clase y sección: 44 bloques de contenido x 3 secciones = 132 bloques
+-- Material por clase y sección: 72 bloques de contenido x 3 secciones = 216 bloques
 -- ---------------------------------------------------------------------
 INSERT INTO materiales_clase (clase_id, seccion_id, titulo, resumen, cuerpo, orden, actualizado_por)
 SELECT c.id, sec.id, m.titulo, m.resumen, m.cuerpo, m.orden, 1
@@ -594,7 +594,385 @@ La entrega guarda fecha y hora automáticamente.
 Durante el examen el tutor está deshabilitado.
 La entrega se califica con la rúbrica publicada por el docente.
 
-Antes de entregar, ejecuta tu solución con los datos de prueba del enunciado y verifica que el resultado coincida con lo esperado.$txt$, 2)
+Antes de entregar, ejecuta tu solución con los datos de prueba del enunciado y verifica que el resultado coincida con lo esperado.$txt$, 2),
+    (2, 2, 'Qué estudiar', 'Cómo llevar una proposición a una condición de programa.',
+     $txt$Actividad de participación de la sesión 2. Antes de escribir el algoritmo, repasa lo necesario.
+
+Toda condición de un programa es una proposición que se evalúa como Verdadero o Falso. Por eso los conectivos de esta semana reaparecen en cada Si y cada Mientras del curso.
+
+Cómo prepararte:
+1. Escribe en papel la proposición que quieres evaluar, por ejemplo "la persona es adolescente".
+2. Traduce cada parte a una comparación con operadores relacionales: edad >= 13, edad <= 17.
+3. Une las partes con el conectivo que corresponda: Y si deben cumplirse ambas, O si basta una.
+4. Prueba la condición con tres valores: uno que cumpla, uno que no y uno en el borde.
+
+Una proposición mal escrita produce un programa que compila pero decide mal.$txt$, 1),
+    (5, 2, 'Qué estudiar', 'Checklist para pasar del diagrama de flujo al pseudocódigo.',
+     $txt$Actividad de participación de la sesión 5. Antes de dibujar, ten claro el criterio de corrección.
+
+Cada figura del diagrama tiene una traducción directa:
+Ovalo de inicio y fin: Algoritmo y FinAlgoritmo.
+Paralelogramo: Leer o Escribir.
+Rectangulo: una asignación o un cálculo.
+Rombo: una condicional, y cada salida es una rama del Si.
+
+Checklist antes de entregar:
+El diagrama empieza en el ovalo de inicio y termina en el de fin.
+Toda figura tiene camino hacia el fin.
+Cada rombo tiene exactamente dos salidas rotuladas.
+Cada símbolo del diagrama aparece en el pseudocódigo y viceversa.
+
+Si el diagrama y el código no coinciden, el error está en el diagrama: el código es el que se ejecuta.$txt$, 1),
+    (11, 2, 'Qué estudiar', 'Checklist antes de entregar una clasificación.',
+     $txt$Actividad de participación de la sesión 11. Revisa esta lista antes de entregar.
+
+1. Lee todas las entradas antes de decidir.
+2. Valida los rangos: una nota fuera de 0 a 20 invalida cualquier clasificación.
+3. Ordena las condiciones del caso más exigente al más simple, o los casos se solapan.
+4. Cierra cada Si con su FinSi en el mismo nivel de indentación.
+5. Prueba los bordes: el mínimo, el máximo y un valor intermedio de cada rango.
+6. Ejecuta el programa y compara la salida con lo que esperabas antes de ejecutarlo.
+
+Un programa que corre sin errores no es lo mismo que un programa correcto.$txt$, 1),
+    (16, 2, 'Qué estudiar', 'Cómo se evalúa la Participación en clase (PA).',
+     $txt$El componente PA pesa 25 por ciento del promedio final y es el promedio de las actividades de las sesiones 2, 5, 11 y 16.
+
+Qué se observa en cada actividad:
+Que el algoritmo resuelva lo que el enunciado pide, no otra cosa.
+Que valide las entradas antes de decidir.
+Que use la estructura adecuada: condicional para decidir, repetitiva para iterar.
+Que se pueda leer: nombres claros, bloques indentados y cerrados.
+
+Cómo preparar esta última actividad:
+Revisa las tres entregas anteriores y corrige el error que más se repitió.
+Escribe el algoritmo en papel antes de pasarlo al editor.
+Prueba con datos extremos: sin datos, un solo dato y muchos datos.
+
+Si no participas en una sesión, esa nota se pierde: no hay recuperación de PA.$txt$, 1),
+    (6, 2, 'Qué estudiar', 'Cómo se califica la Práctica Calificada 1.',
+     $txt$PC1 se rinde en la segunda clase de la semana 6, es individual y pesa 20 por ciento del promedio final.
+
+Qué se califica:
+Corrección del algoritmo: produce lo que el enunciado pide.
+Uso correcto de tipos de datos y declaración de variables.
+Claridad: nombres, indentación y bloques cerrados.
+Ejecución: el programa corre con los datos de prueba del enunciado.
+
+Reglas de la evaluación:
+El tutor está deshabilitado durante la práctica: se resuelve sin asistencia.
+Cada entrega guarda fecha y hora en la plataforma.
+No se aceptan entregas fuera de la ventana de la evaluación.
+Si no rindes la práctica, su nota se reemplaza por la del examen final.$txt$, 1),
+    (12, 2, 'Qué estudiar', 'Cómo se califica la Práctica Calificada 2.',
+     $txt$PC2 se rinde en la segunda clase de la semana 12, es individual y pesa 25 por ciento del promedio final.
+
+Qué se califica:
+Elección correcta de la estructura: simple, doble, anidada o múltiple.
+Orden de las condiciones y cobertura de todos los casos.
+Validación de las entradas antes de clasificar.
+Ejecución del programa con los datos de prueba del enunciado.
+
+Reglas de la evaluación:
+El tutor está deshabilitado durante la práctica.
+Cada entrega guarda fecha y hora en la plataforma.
+No se aceptan entregas fuera de la ventana de la evaluación.
+Si no rindes la práctica, su nota se reemplaza por la del examen final.$txt$, 1),
+    (18, 2, 'Qué estudiar', 'Cómo se califica el Examen Final.',
+     $txt$EXFN se rinde en la segunda clase de la semana 18, es individual y pesa 30 por ciento del promedio final.
+
+Qué se califica:
+Traducción del enunciado a un algoritmo con entradas, proceso y salidas.
+Elección de la estructura correcta y cierre de todos los bloques.
+Validación de entradas y tratamiento de casos límite.
+Resultado correcto con los datos de prueba del enunciado.
+
+Reglas de la evaluación:
+El tutor está deshabilitado durante el examen.
+Cada entrega guarda fecha y hora en la plataforma.
+Existe una única evaluación de rezagado que reemplaza al examen no rendido.
+
+Antes de entregar, ejecuta tu solución con los datos del enunciado y compárala con lo esperado.$txt$, 1),
+    (17, 2, 'Qué estudiar', 'Cómo aprovechar el simulacro.',
+     $txt$El simulacro no tiene nota: sirve para medir en qué fallas antes del examen final.
+
+Cómo usarlo:
+Resuélvelo con tiempo, sin consultar apuntes: dos horas para un examen de tres preguntas es una buena referencia.
+Escribe primero la lógica en papel y después pásala al editor.
+Ejecuta con un caso simple y luego con los extremos.
+Anota cada error y clasifícalo: sintaxis, lógica o validación.
+
+Al terminar, compara tu solución con la del docente y corrige los tres errores más frecuentes antes de la semana 18.$txt$, 1),
+    (4, 1, 'Ejemplo ejecutable', 'Intercambiar dos variables y acumular con una temporal.',
+     $txt$Algoritmo IntercambioYAcumulador
+  Definir a, b, temporal Como Entero
+  a <- 5
+  b <- 9
+  Escribir "Antes: a=", a, " b=", b
+  temporal <- a
+  a <- b
+  b <- temporal
+  Escribir "Despues: a=", a, " b=", b
+  temporal <- 0
+  temporal <- temporal + 10
+  temporal <- temporal + 5
+  Escribir "Acumulado: ", temporal
+FinAlgoritmo$txt$, 2),
+    (6, 1, 'Ejemplo ejecutable', 'Repaso de la unidad 1 en un solo programa secuencial.',
+     $txt$Algoritmo RepasoUnidad1
+  Definir alumno Como Cadena
+  Definir practica, examen, promedio Como Real
+  alumno <- "Valeria"
+  practica <- 16
+  examen <- 12
+  promedio <- practica * 0.4 + examen * 0.6
+  Escribir "Alumno: ", alumno
+  Escribir "Promedio ponderado: ", promedio
+  Escribir "Fin del repaso"
+FinAlgoritmo$txt$, 2),
+    (8, 1, 'Ejemplo ejecutable', 'Condicional doble para decidir par o impar.',
+     $txt$Algoritmo ParImpar
+  Definir numero Como Entero
+  Leer numero
+  Si numero % 2 = 0 Entonces
+    Escribir "Par"
+  SiNo
+    Escribir "Impar"
+  FinSi
+FinAlgoritmo$txt$, 2),
+    (9, 1, 'Ejemplo ejecutable', 'Clasificación en cuatro etapas con anidamiento.',
+     $txt$Algoritmo EtapaDeVida
+  Definir edad Como Entero
+  Leer edad
+  Si edad < 13 Entonces
+    Escribir "Nino"
+  SiNo
+    Si edad < 18 Entonces
+      Escribir "Adolescente"
+    SiNo
+      Si edad < 65 Entonces
+        Escribir "Adulto"
+      SiNo
+        Escribir "Adulto mayor"
+      FinSi
+    FinSi
+  FinSi
+FinAlgoritmo$txt$, 2),
+    (10, 1, 'Ejemplo ejecutable', 'Días de la semana con condicional múltiple.',
+     $txt$Algoritmo DiaDeLaSemana
+  Definir dia Como Entero
+  Leer dia
+  Segun dia Hacer
+    Caso 1:
+      Escribir "Lunes"
+    Caso 2:
+      Escribir "Martes"
+    Caso 3:
+      Escribir "Miercoles"
+    Caso 6, 7:
+      Escribir "Fin de semana"
+    De Otro Modo:
+      Escribir "Dia no valido"
+  FinSegun
+FinAlgoritmo$txt$, 2),
+    (11, 1, 'Ejemplo ejecutable', 'Validar y clasificar en un solo algoritmo.',
+     $txt$Algoritmo SituacionAlumno
+  Definir nota, asistencia Como Real
+  Leer nota
+  Leer asistencia
+  Si nota < 0 O nota > 20 Entonces
+    Escribir "Nota invalida"
+  SiNo
+    Si nota >= 12 Y asistencia >= 70 Entonces
+      Escribir "Aprobado"
+    SiNo
+      Si nota >= 12 Entonces
+        Escribir "Aprobado con observacion"
+      SiNo
+        Escribir "Desaprobado"
+      FinSi
+    FinSi
+  FinSi
+FinAlgoritmo$txt$, 2),
+    (12, 1, 'Ejemplo ejecutable', 'Tres rangos de edad con condicionales anidadas.',
+     $txt$Algoritmo TarifaDeTransporte
+  Definir edad Como Entero
+  Leer edad
+  Si edad < 5 Entonces
+    Escribir "Gratis"
+  SiNo
+    Si edad < 18 Entonces
+      Escribir "Tarifa escolar"
+    SiNo
+      Escribir "Tarifa general"
+    FinSi
+  FinSi
+FinAlgoritmo$txt$, 2),
+    (13, 1, 'Ejemplo ejecutable', 'Sumar los primeros números con Para.',
+     $txt$Algoritmo SumaPrimeros
+  Definir n, i, suma Como Entero
+  Leer n
+  suma <- 0
+  Para i <- 1 Hasta n Hacer
+    suma <- suma + i
+  FinPara
+  Escribir "Suma: ", suma
+FinAlgoritmo$txt$, 2),
+    (14, 1, 'Ejemplo ejecutable', 'Promedio de valores leídos hasta ingresar cero.',
+     $txt$Algoritmo PromedioHastaCero
+  Definir valor, suma, cantidad Como Real
+  suma <- 0
+  cantidad <- 0
+  Leer valor
+  Mientras valor <> 0 Hacer
+    suma <- suma + valor
+    cantidad <- cantidad + 1
+    Leer valor
+  FinMientras
+  Si cantidad > 0 Entonces
+    Escribir "Promedio: ", suma / cantidad
+  SiNo
+    Escribir "Sin datos"
+  FinSi
+FinAlgoritmo$txt$, 2),
+    (15, 1, 'Ejemplo ejecutable', 'Pedir una opción válida con Repetir.',
+     $txt$Algoritmo OpcionValida
+  Definir opcion Como Entero
+  Repetir
+    Escribir "1. Continuar  2. Salir"
+    Leer opcion
+  Hasta Que opcion = 1 O opcion = 2
+  Escribir "Opcion elegida: ", opcion
+FinAlgoritmo$txt$, 2),
+    (16, 1, 'Ejemplo ejecutable', 'Máximo y acumulador sobre notas válidas.',
+     $txt$Algoritmo NotaMaxima
+  Definir nota, maxima, cantidad Como Real
+  maxima <- -1
+  cantidad <- 0
+  Leer nota
+  Mientras nota <> -1 Hacer
+    Si nota >= 0 Y nota <= 20 Entonces
+      cantidad <- cantidad + 1
+      Si nota > maxima Entonces
+        maxima <- nota
+      FinSi
+    FinSi
+    Leer nota
+  FinMientras
+  Si cantidad > 0 Entonces
+    Escribir "Nota mas alta: ", maxima
+  SiNo
+    Escribir "Sin notas validas"
+  FinSi
+FinAlgoritmo$txt$, 2),
+    (17, 1, 'Ejemplo ejecutable', 'Repaso general: repetitiva, condicional y contador.',
+     $txt$Algoritmo ContarAprobados
+  Definir i, nota, aprobados Como Entero
+  aprobados <- 0
+  Para i <- 1 Hasta 3 Hacer
+    Leer nota
+    Si nota >= 12 Entonces
+      aprobados <- aprobados + 1
+    FinSi
+  FinPara
+  Escribir "Aprobados: ", aprobados, " de 3"
+FinAlgoritmo$txt$, 2),
+    (18, 1, 'Ejemplo ejecutable', 'Promedio final con los pesos del sílabo.',
+     $txt$Algoritmo PromedioFinal
+  Definir pc1, pc2, pa, exfn, promedio Como Real
+  Leer pc1
+  Leer pc2
+  Leer pa
+  Leer exfn
+  promedio <- pc1 * 0.20 + pc2 * 0.25 + pa * 0.25 + exfn * 0.30
+  Escribir "Promedio final: ", promedio
+  Si promedio >= 12 Entonces
+    Escribir "Aprobado"
+  SiNo
+    Escribir "Desaprobado"
+  FinSi
+FinAlgoritmo$txt$, 2),
+    (4, 2, 'Qué estudiar', 'Promedio ponderado con tres notas.',
+     $txt$El promedio ponderado suma cada nota multiplicada por su peso. Los pesos deben sumar 1: 0.20 + 0.30 + 0.50 = 1. Usa variables reales para conservar decimales y separa la lectura, el cálculo y la salida.
+
+Actividad de práctica de la sesión 4.
+
+Escribe un algoritmo que lea tres notas y muestre su promedio ponderado: la primera vale 20 por ciento, la segunda 30 por ciento y la tercera 50 por ciento.
+
+Requisitos:
+Declara las cuatro variables con su tipo antes de usarlas.
+Muestra el promedio con dos decimales como máximo.
+Ejecútalo con dos ternas distintas y verifica el resultado a mano.
+
+Recuerda que una asignación no es una ecuación: calcula primero el lado derecho y después guarda el resultado.$txt$, 1),
+    (8, 2, 'Qué estudiar', 'Mayoría de edad con una sola condicional doble.',
+     $txt$La condicional doble Si/SiNo elige exactamente uno de dos caminos. La condición edad >= 18 incluye el límite de 18 en el primer camino; el segundo cubre todos los valores restantes. Ambos caminos vuelven a unirse después de FinSi.
+
+Actividad de práctica de la sesión 8.
+
+Escribe un algoritmo que lea la edad de una persona y muestre "Mayor de edad" si tiene 18 años o más, o "Menor de edad" en caso contrario.
+
+Requisitos:
+Usa una sola condicional doble, sin condicionales anidadas.
+Prueba con los bordes: 17, 18 y 19.
+Dibuja el rombo de decisión del diagrama de flujo equivalente.$txt$, 1),
+    (9, 2, 'Qué estudiar', 'Clasificar el monto de una compra en tres rangos.',
+     $txt$Las condicionales anidadas clasifican valores en más de dos rangos. Cada comparación debe dejar claro si incluye sus límites. Evaluar primero monto < 50 y después monto <= 200 evita huecos y solapamientos entre las tres categorías.
+
+Actividad de práctica de la sesión 9.
+
+Escribe un algoritmo que lea el monto de una compra y muestre su categoría:
+Menos de 50: "Compra menor".
+Entre 50 y 200 inclusive: "Compra media".
+Más de 200: "Compra mayor".
+
+Requisitos:
+Resuelve con condicionales anidadas, no con Segun.
+Ordena las condiciones del rango más exigente al más simple.
+Prueba con 49, 50, 200 y 201 para comprobar los bordes.$txt$, 1),
+    (10, 2, 'Qué estudiar', 'Menú de tres opciones resuelto con Segun.',
+     $txt$Segun compara una expresión discreta con varios casos. Solo se ejecuta el caso correspondiente a la opción elegida. De Otro Modo cubre los valores no previstos y evita que una entrada inválida termine sin respuesta.
+
+Actividad de práctica de la sesión 10.
+
+Escribe un algoritmo que muestre un menú de tres opciones (1: saludar, 2: mostrar el nombre del curso, 3: despedirse) y ejecute la opción elegida.
+
+Requisitos:
+Usa Segun con un Caso por opción y un De Otro Modo para las opciones inválidas.
+No repitas el Escribir del menú dentro de cada caso.
+Prueba con una opción válida y con una fuera de rango.$txt$, 1),
+    (13, 2, 'Qué estudiar', 'Tabla de multiplicar de un número leído.',
+     $txt$Para se usa cuando conocemos cuántas repeticiones ejecutar. El contador recorre los valores desde el inicio hasta el límite, ambos incluidos. Para i <- 1 Hasta 10 ejecuta diez iteraciones; la propia estructura actualiza i.
+
+Actividad de práctica de la sesión 13.
+
+Escribe un algoritmo que lea un número entero y muestre su tabla de multiplicar del 1 al 10.
+
+Requisitos:
+Usa un solo Para; no repitas la instrucción diez veces.
+No modifiques la variable contadora dentro del bloque.
+Ejecútalo con dos números distintos y compara con la tabla escrita a mano.$txt$, 1),
+    (14, 2, 'Qué estudiar', 'Contar positivos y negativos hasta ingresar cero.',
+     $txt$Mientras evalúa su condición antes de cada iteración: puede ejecutar cero veces. Un valor centinela, como 0, indica cuándo detenerse y no se procesa como dato. Lee antes del bucle y vuelve a leer dentro para que la condición pueda cambiar.
+
+Actividad de práctica de la sesión 14.
+
+Escribe un algoritmo que lea números hasta que se ingrese 0 y muestre cuántos fueron positivos y cuántos negativos.
+
+Requisitos:
+Usa Mientras con la condición que expresa cuándo continuar.
+Controla el caso en que el primer valor sea 0.
+Verifica que el bloque cambia algo que afecta la condición: si no, el ciclo no termina.$txt$, 1),
+    (15, 2, 'Qué estudiar', 'Validar un código de tres cifras con Repetir.',
+     $txt$Repetir evalúa la condición al final, por lo que ejecuta el bloque al menos una vez. Hasta Que expresa la condición para terminar, no para continuar. Para validar un código de tres cifras, combina codigo >= 100 Y codigo <= 999.
+
+Actividad de práctica de la sesión 15.
+
+Escribe un algoritmo que pida un código de producto hasta que el valor ingresado esté entre 100 y 999 inclusive, y después lo muestre.
+
+Requisitos:
+Usa Repetir porque el dato debe pedirse al menos una vez.
+La condición del Hasta Que expresa cuándo el valor es válido.
+Prueba con 99, 1000 y 250 para comprobar los bordes.$txt$, 1)
 ) AS m(semana, orden_clase, titulo, resumen, cuerpo, orden)
   ON m.semana = c.semana_numero AND m.orden_clase = c.orden
 ORDER BY 1, 2, 6;

@@ -49,6 +49,19 @@ Los tests **recrean** `algo_plataforma_test` en cada corrida: no tocan
 | `POST` | `/auth/register` | no | Crea **alumno** con perfil (`sexo`, `fechaNacimiento`) y lo matricula en una sección |
 | `GET` | `/auth/me` | sí | Usuario de la sesión con sus `seccionIds` |
 | `POST` | `/auth/logout` | sí | Cierra la sesión en la base y borra la cookie |
+| `GET` | `/semanas?seccionId=` | sí | Semanas, clases y materiales; sin parámetro usa la primera sección visible |
+| `GET` | `/clases/:claseId` | sí | Clase con materiales de las secciones visibles |
+| `PUT` | `/clases/:claseId/materiales/:materialId` | docente dueño | Actualiza `titulo`, `resumen` y/o `cuerpo` del bloque |
+| `POST` | `/runner/run` | sí | Ejecuta `{ codigo, entradas }` y devuelve `{ salidas, errores, exitCode }` |
+
+El runner interpreta el subconjunto PSeInt del curso, no la aplicación PSeInt completa.
+Límites: código de 8 KB, 20 entradas de hasta 200 caracteres, 500 líneas de salida
+y 100 000 pasos. Los errores de ejecución se devuelven en `errores` con `exitCode: 1`;
+los errores de validación HTTP conservan el formato de error de la API.
+
+El frontend usa contenido y runner HTTP cuando `VITE_BACKEND_URL` está definido.
+El tutor y las actividades/entregas siguen usando adaptadores mock; no se persisten
+por estos endpoints.
 
 Errores siempre con la forma `{ "error": { "codigo", "mensaje" } }`.
 

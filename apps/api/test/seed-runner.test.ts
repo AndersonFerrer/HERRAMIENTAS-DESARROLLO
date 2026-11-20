@@ -37,13 +37,20 @@ describe("contenido del seed ↔ intérprete", () => {
     ];
 
     for (const codigo of ejemplos) {
-      const resultado = ejecutar(codigo, entradas);
+      // NotaMaxima ends on -1; other examples use fixed counts or 0.
+      const valores = codigo.startsWith("Algoritmo NotaMaxima")
+        ? ["15", "25", "18", "-1"]
+        : entradas;
+      const resultado = ejecutar(codigo, valores);
       assert.deepEqual(
         resultado.errores,
         [],
         `el ejemplo falló:\n${codigo}\n---\n${resultado.errores.join("\n")}`,
       );
       assert.equal(resultado.exitCode, 0);
+      if (codigo.startsWith("Algoritmo NotaMaxima")) {
+        assert.deepEqual(resultado.salidas, ["Nota mas alta: 18"]);
+      }
       assert.ok(resultado.salidas.length > 0, `sin salida:\n${codigo}`);
     }
   });
