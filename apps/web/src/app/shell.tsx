@@ -13,6 +13,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@algo/ui";
 import { useAuth } from "./auth";
+import { TeacherSectionContent, TeacherSectionProvider, TeacherSectionSelector } from "./teacher-section";
 import "./shell.css";
 
 export function RequiereSesion() {
@@ -54,6 +55,13 @@ const NAV_DOCENTE: Array<{ to: string; label: string; icon: LucideIcon }> = [
 ];
 
 export function Shell() {
+  const { user } = useAuth();
+  return user?.rol === "docente"
+    ? <TeacherSectionProvider key={user.id}><ShellLayout /></TeacherSectionProvider>
+    : <ShellLayout />;
+}
+
+function ShellLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -71,6 +79,7 @@ export function Shell() {
         <p className="algo-mono shell__brand">
           ALGO · UTP · {esDocente ? "DOCENTE" : "ALUMNO"}
         </p>
+        {esDocente && <TeacherSectionSelector />}
         <nav className="shell__nav" aria-label="Principal">
           {nav.map((n) => (
             <NavLink
@@ -95,7 +104,7 @@ export function Shell() {
         </div>
       </aside>
       <main className="shell__main">
-        <Outlet />
+        {esDocente ? <TeacherSectionContent><Outlet /></TeacherSectionContent> : <Outlet />}
       </main>
     </div>
   );

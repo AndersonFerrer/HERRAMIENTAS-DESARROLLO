@@ -16,6 +16,7 @@ import {
   listarIncidencias,
   listarTodas,
 } from "../evaluation/store";
+import { useTeacherSection } from "../../app/teacher-section";
 import "./ReviewPage.css";
 
 function nombreAlumno(id: string): string {
@@ -188,19 +189,20 @@ function NotasForm({
 export default function ReviewPage() {
   const { assignmentId = "" } = useParams();
   const { user } = useAuth();
-  const { assignments } = useServices();
+  const { assignments, backend } = useServices();
+  const { sectionId, section } = useTeacherSection();
   const [tarea, setTarea] = useState<Assignment | null | undefined>(undefined);
   const [entregas, setEntregas] = useState<Submission[]>([]);
 
   useEffect(() => {
     let vivo = true;
     assignments
-      .listForDocente(user?.id ?? "")
+      .listForDocente(user?.id ?? "", sectionId)
       .then((all) => {
         if (!vivo) return;
-        const encontrada = all.find((a) => a.id === assignmentId) ?? null;
+        const encontrada = all.find((a) => a.id === assignmentId && a.seccionId === sectionId) ?? null;
         setTarea(encontrada);
-        if (encontrada) {
+        if (encontrada && backend === "mock") {
           setEntregas(
             listarTodas().filter((s) => s.assignmentId === encontrada.id),
           );
@@ -210,14 +212,14 @@ export default function ReviewPage() {
     return () => {
       vivo = false;
     };
-  }, [assignments, assignmentId, user?.id]);
+  }, [assignments, assignmentId, user?.id, sectionId, backend]);
 
   if (tarea === undefined) return <p>Cargando revisión…</p>;
   if (tarea === null) {
     return (
       <Card>
         <h1>Sin acceso</h1>
-        <p>Esta actividad no es de tus secciones.</p>
+        <p>Esta actividad no pertenece a la sección activa.</p>
         <Link to="/docente" className="link-icon">
           <ArrowLeft size={16} aria-hidden="true" /> Volver al panel
         </Link>
@@ -236,7 +238,10 @@ export default function ReviewPage() {
       </p>
       <p className="rev__consigna">{tarea.instrucciones}</p>
 
-      {entregas.length === 0 ? (
+      {backend === "http" ? <Card>
+        <h2>Calificación pendiente de conectar</h2>
+        <p>Actividad real de {section?.codigo}. Las entregas y las notas todavía no se consultan ni guardan en el backend; no se mezclan con datos locales.</p>
+      </Card> : entregas.length === 0 ? (
         <Card>
           <h2>Sin entregas todavía</h2>
           <p>Cuando tus alumnos entreguen desde la sala, aparecen aquí.</p>

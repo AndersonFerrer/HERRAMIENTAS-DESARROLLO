@@ -39,3 +39,7 @@
   .shell__side { position: static; height: auto; }
   .shell__main { padding: 1rem; }
 }
+
+.shell__section { display: grid; gap: 0.5rem; min-width: 0; }
+.shell__section select { width: 100%; }
+.shell__section p { margin: 0; color: var(--ink); font-size: 0.875rem; overflow-wrap: anywhere; }

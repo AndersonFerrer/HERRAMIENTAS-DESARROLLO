@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -19,16 +19,17 @@ import type {
   AssignmentType,
   EstadoActividad,
   RubricaCriterio,
-  Section,
+  SeccionResumen,
 } from "@algo/ports";
-import { SECTIONS } from "@algo/mock-data";
+import { useTeacherSection } from "../../app/teacher-section";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
 import { listarTodas } from "../evaluation/store";
 import "./ActivitiesPage.css";
 
 function aInput(iso: string): string {
-  return iso.slice(0, 16);
+  const date = new Date(iso);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
 const nuevoCriterio = (): RubricaCriterio => ({
@@ -49,22 +50,30 @@ function DuplicarBox({
   onDuplicada,
 }: {
   actividad: Assignment;
-  secciones: Section[];
-  onDuplicada: () => void;
+  secciones: SeccionResumen[];
+  onDuplicada: () => void | Promise<void>;
 }) {
   const { assignments } = useServices();
   const destinos = secciones.filter((s) => s.id !== actividad.seccionId);
   const [destino, setDestino] = useState(destinos[0]?.id ?? "");
   const [msg, setMsg] = useState<string | null>(null);
+  const [copying, setCopying] = useState(false);
 
   if (destinos.length === 0) return null;
 
   async function onDuplicar() {
     if (!destino) return;
-    const copia = await assignments.duplicar(actividad.id, destino);
-    setMsg(`Copiada como borrador a ${destino}.`);
-    onDuplicada();
-    void copia;
+    setCopying(true);
+    setMsg(null);
+    try {
+      await assignments.duplicar(actividad.id, destino);
+      setMsg(`Copiada como borrador a ${destinos.find((item) => item.id === destino)?.codigo ?? destino}.`);
+      await onDuplicada();
+    } catch (cause) {
+      setMsg(cause instanceof Error ? cause.message : "No se pudo duplicar.");
+    } finally {
+      setCopying(false);
+    }
   }
 
   return (
@@ -76,6 +85,7 @@ function DuplicarBox({
           setDestino(e.target.value);
           setMsg(null);
         }}
+        disabled={copying}
         aria-label="Sección destino del duplicado"
       >
         {destinos.map((s) => (
@@ -84,7 +94,7 @@ function DuplicarBox({
           </option>
         ))}
       </select>
-      <button type="button" className="acts__link link-icon" onClick={onDuplicar}>
+      <button type="button" className="acts__link link-icon" disabled={copying} onClick={onDuplicar}>
         <Copy size={14} aria-hidden="true" /> Duplicar
       </button>
       {msg && <span className="algo-mono acts__dup-msg">{msg}</span>}
@@ -94,15 +104,18 @@ function DuplicarBox({
 
 export default function ActivitiesPage() {
   const { user } = useAuth();
-  const { assignments } = useServices();
+  const { assignments, backend } = useServices();
+  const { sectionId: seccionId, section, sections: secciones } = useTeacherSection();
+  const alive = useRef(true);
+  const request = useRef(0);
   const [items, setItems] = useState<Assignment[] | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
   const [conteos, setConteos] = useState<Record<string, number>>({});
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [tipo, setTipo] = useState<AssignmentType>("tarea");
   const [estado, setEstado] = useState<EstadoActividad>("borrador");
   const [titulo, setTitulo] = useState("");
-  const [seccionId, setSeccionId] = useState(user?.seccionIds[0] ?? "");
   const [instrucciones, setInstrucciones] = useState("");
   const [inicio, setInicio] = useState(aInput(new Date().toISOString()));
   const [fin, setFin] = useState(
@@ -114,13 +127,16 @@ export default function ActivitiesPage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const secciones = SECTIONS.filter((s) => user?.seccionIds.includes(s.id));
   const maxTotal = rubrica.reduce((acc, c) => acc + (Number(c.maxPuntos) || 0), 0);
 
   async function recargar() {
-    const all = await assignments.listForDocente(user?.id ?? "");
+    const current = ++request.current;
+    setListError(null);
+    const response = await assignments.listForDocente(user?.id ?? "", seccionId);
+    if (!alive.current || current !== request.current) return;
+    const all = response.filter((activity) => activity.seccionId === seccionId);
     setItems(all);
-    const todas = listarTodas();
+    const todas = backend === "mock" ? listarTodas() : [];
     const porActividad: Record<string, number> = {};
     for (const s of todas) {
       if (all.some((a) => a.id === s.assignmentId)) {
@@ -131,9 +147,12 @@ export default function ActivitiesPage() {
   }
 
   useEffect(() => {
-    recargar().catch(() => setItems([]));
+    alive.current = true;
+    recargar().catch((cause) => alive.current && setListError(cause instanceof Error ? cause.message : "No se pudieron cargar las actividades."));
+    return () => { alive.current = false; request.current += 1; };
+    // Route content is keyed by sectionId, so a context change remounts all form state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [seccionId]);
 
   function limpiarForm() {
     setEditingId(null);
@@ -152,7 +171,6 @@ export default function ActivitiesPage() {
     setTipo(a.tipo);
     setEstado(a.estado);
     setTitulo(a.titulo);
-    setSeccionId(a.seccionId);
     setInstrucciones(a.instrucciones);
     setInicio(aInput(a.ventanaInicio));
     setFin(aInput(a.ventanaFin));
@@ -215,9 +233,11 @@ export default function ActivitiesPage() {
       };
       if (editingId) {
         await assignments.actualizar(editingId, payload);
+        if (!alive.current) return;
         setMsg("Actividad actualizada.");
       } else {
         await assignments.create(payload);
+        if (!alive.current) return;
         setMsg(
           estado === "publicada"
             ? "Actividad publicada. Ya la ven tus alumnos."
@@ -234,26 +254,35 @@ export default function ActivitiesPage() {
   }
 
   async function onEstado(id: string, nuevo: EstadoActividad) {
-    await assignments.actualizar(id, { estado: nuevo });
-    await recargar();
+    try {
+      await assignments.actualizar(id, { estado: nuevo });
+      if (alive.current) await recargar();
+    } catch (cause) {
+      if (alive.current) setFormError(cause instanceof Error ? cause.message : "No se pudo cambiar el estado.");
+    }
   }
 
   async function onEliminar(id: string) {
-    if (!confirm("¿Eliminar esta actividad? Sus entregas locales se conservan.")) return;
-    await assignments.eliminar(id);
-    if (editingId === id) limpiarForm();
-    await recargar();
+    if (!confirm(backend === "http" ? "¿Eliminar esta actividad? Solo se puede eliminar si no tiene entregas." : "¿Eliminar esta actividad? Sus entregas locales se conservan.")) return;
+    try {
+      await assignments.eliminar(id);
+      if (!alive.current) return;
+      if (editingId === id) limpiarForm();
+      await recargar();
+    } catch (cause) {
+      if (alive.current) setFormError(cause instanceof Error ? cause.message : "No se pudo eliminar la actividad.");
+    }
   }
 
   return (
     <div className="acts">
       <h1>Prácticas, tareas y exámenes</h1>
-      <p className="algo-meta">Programa con ventana y tiempo máximo</p>
+      <p className="algo-meta">Sección {section?.codigo} · Programa con ventana y tiempo máximo</p>
 
       <div className="acts__cols">
         <section>
           <h2>Publicadas y borradores</h2>
-          {!items ? (
+          {listError ? <p role="alert">{listError}</p> : !items ? (
             <p>Cargando…</p>
           ) : (
             <div className="acts__grid">
@@ -269,7 +298,7 @@ export default function ActivitiesPage() {
                     {new Date(a.ventanaFin).toLocaleString("es-PE")}
                   </p>
                   <p>
-                    {conteos[a.id] ?? 0} entregas · {a.rubrica.length} criterios ·{" "}
+                    {backend === "mock" ? `${conteos[a.id] ?? 0} entregas · ` : "Entregas: conexión pendiente · "}{a.rubrica.length} criterios ·{" "}
                     <Link to={`/docente/revision/${a.id}`} className="link-icon">
                       Revisar <ArrowRight size={15} aria-hidden="true" />
                     </Link>
@@ -345,19 +374,7 @@ export default function ActivitiesPage() {
                 placeholder="Examen 2: bucles y arreglos"
               />
             </Field>
-            <Field label="Sección">
-              <select
-                className="algo-select"
-                value={seccionId}
-                onChange={(e) => setSeccionId(e.target.value)}
-              >
-                {secciones.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.codigo}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <Field label="Sección activa"><input className="algo-input" value={section?.codigo ?? ""} readOnly /></Field>
             <div className="acts__row">
               <Field label="Inicio">
                 <input
@@ -452,7 +469,7 @@ export default function ActivitiesPage() {
               <Button type="submit" disabled={creando}>
                 <span className="link-icon">
                   <Save size={15} aria-hidden="true" />
-                  {creando ? "Guardando…" : editingId ? "Guardar cambios" : "Publicar actividad"}
+                  {creando ? "Guardando…" : editingId ? "Guardar cambios" : estado === "borrador" ? "Guardar borrador" : "Guardar actividad"}
                 </span>
               </Button>
               {editingId && (

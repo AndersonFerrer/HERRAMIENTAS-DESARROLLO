@@ -1,15 +1,44 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Download } from "lucide-react";
 import { Button, Card } from "@algo/ui";
-import type { Assignment, Submission } from "@algo/ports";
+import type { AlumnoResumen, Assignment, Submission } from "@algo/ports";
 import { SECTIONS, USERS } from "@algo/mock-data";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
 import { listarTodas } from "../evaluation/store";
+import { useTeacherSection } from "../../app/teacher-section";
 import "./GradebookPage.css";
 
 export default function GradebookPage() {
+  const { seccionId = "" } = useParams();
+  const { backend } = useServices();
+  const { sectionId } = useTeacherSection();
+  if (seccionId !== sectionId) return <Navigate to={`/docente/secciones/${sectionId}/notas`} replace />;
+  return backend === "http" ? <RealGradebookPage /> : <MockGradebookPage />;
+}
+
+function RealGradebookPage() {
+  const { secciones } = useServices();
+  const { section, sectionId } = useTeacherSection();
+  const [students, setStudents] = useState<AlumnoResumen[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let current = true;
+    secciones.listarAlumnos(sectionId).then((loaded) => current && setStudents(loaded))
+      .catch((cause) => current && setError(cause instanceof Error ? cause.message : "No se pudo cargar la matrícula."));
+    return () => { current = false; };
+  }, [secciones, sectionId]);
+  return <div className="gb">
+    <Link to="/docente/secciones">Volver a la sección</Link>
+    <h1>Registro de notas · {section?.codigo}</h1>
+    <p>La matrícula que ves es real. La conexión de entregas y calificaciones al backend está pendiente; todavía no se muestran ni exportan notas locales como reales.</p>
+    {error ? <p role="alert">{error}</p> : students === null ? <p>Cargando alumnos…</p> : students.length === 0 ? <p>No hay alumnos activos en esta sección.</p> :
+      <ul>{students.map((student) => <li key={student.id}>{student.nombre} · {student.email}</li>)}</ul>}
+  </div>;
+}
+
+function MockGradebookPage() {
   const { seccionId = "" } = useParams();
   const { user } = useAuth();
   const { assignments } = useServices();

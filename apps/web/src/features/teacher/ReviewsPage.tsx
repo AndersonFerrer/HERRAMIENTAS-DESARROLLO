@@ -7,11 +7,24 @@ import { USERS } from "@algo/mock-data";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
 import { contarIncidencias, listarTodas } from "../evaluation/store";
+import { useTeacherSection } from "../../app/teacher-section";
 import "./ReviewsPage.css";
 
 export default function ReviewsPage() {
+  const { backend } = useServices();
+  const { section } = useTeacherSection();
+  if (backend === "http") return <Card>
+    <h1>Revisión · {section?.codigo}</h1>
+    <p>Las actividades ya se guardan en el backend. La conexión de entregas y calificaciones está pendiente; no se muestran entregas locales como si fueran datos reales.</p>
+    <Link to="/docente/actividades">Ver actividades de esta sección</Link>
+  </Card>;
+  return <MockReviewsPage />;
+}
+
+function MockReviewsPage() {
   const { user } = useAuth();
   const { assignments } = useServices();
+  const { sectionId } = useTeacherSection();
   const [pendientes, setPendientes] = useState<
     Array<{ entrega: Submission; actividad: Assignment }> | null
   >(null);
@@ -19,10 +32,10 @@ export default function ReviewsPage() {
   useEffect(() => {
     let vivo = true;
     assignments
-      .listForDocente(user?.id ?? "")
+      .listForDocente(user?.id ?? "", sectionId)
       .then((all) => {
         if (!vivo) return;
-        const porId = new Map(all.map((a) => [a.id, a]));
+        const porId = new Map(all.filter((activity) => activity.seccionId === sectionId).map((a) => [a.id, a]));
         const lista = listarTodas()
           .filter((s) => porId.has(s.assignmentId) && s.notaManual === undefined)
           .map((s) => ({ entrega: s, actividad: porId.get(s.assignmentId)! }));
@@ -32,7 +45,7 @@ export default function ReviewsPage() {
     return () => {
       vivo = false;
     };
-  }, [assignments, user?.id]);
+  }, [assignments, user?.id, sectionId]);
 
   return (
     <div className="revs">
@@ -44,7 +57,7 @@ export default function ReviewsPage() {
       ) : pendientes.length === 0 ? (
         <Card>
           <h2>Todo calificado</h2>
-          <p>No hay entregas pendientes en tus secciones.</p>
+          <p>No hay entregas pendientes en esta sección.</p>
         </Card>
       ) : (
         <div className="revs__grid">

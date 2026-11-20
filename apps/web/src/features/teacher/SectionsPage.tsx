@@ -2,10 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronDown, ChevronRight, Pencil, Save } from "lucide-react";
 import { Button, Card, Field } from "@algo/ui";
-import type { CourseClass, SeccionResumen, Week } from "@algo/ports";
-import { SECTIONS, USERS } from "@algo/mock-data";
-import { useAuth } from "../../app/auth";
+import type { AlumnoResumen, CourseClass, Week } from "@algo/ports";
 import { useServices } from "../../app/service-context";
+import { useTeacherSection } from "../../app/teacher-section";
 import "./SectionsPage.css";
 
 function EditorSeccion({
@@ -96,191 +95,95 @@ function EditorSeccion({
 }
 
 export default function SectionsPage() {
-  const { user } = useAuth();
-  const { content, secciones: seccionesPort } = useServices();
+  const { content, secciones } = useServices();
+  const { section, sectionId, reloadSections } = useTeacherSection();
   const [weeks, setWeeks] = useState<Week[] | null>(null);
-  const [listaSecciones, setListaSecciones] = useState<SeccionResumen[] | null>(null);
-  const [semanaPedida, setSemanaPedida] = useState<number | null>(null);
-  const [clasePedida, setClasePedida] = useState<string | null>(null);
-  const [clase, setClase] = useState<CourseClass | null>(null);
+  const [students, setStudents] = useState<AlumnoResumen[] | null>(null);
+  const [weekNumber, setWeekNumber] = useState<number | null>(null);
+  const [requestedClass, setRequestedClass] = useState<string | null>(null);
+  const [courseClass, setCourseClass] = useState<CourseClass | null>(null);
   const [version, setVersion] = useState(0);
-
-  const [editandoSec, setEditandoSec] = useState<string | null>(null);
-  const [codigo, setCodigo] = useState("");
-
-  useEffect(() => {
-    seccionesPort
-      .listarSecciones()
-      .then(setListaSecciones)
-      .catch(() => setListaSecciones([]));
-  }, [seccionesPort]);
+  const [editing, setEditing] = useState(false);
+  const [code, setCode] = useState(section?.codigo ?? "");
+  const [schedule, setSchedule] = useState(section?.horario ?? "");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [classError, setClassError] = useState<string | null>(null);
 
   useEffect(() => {
-    content
-      .listWeeks(user?.seccionIds[0] ?? "")
-      .then(setWeeks)
-      .catch(() => setWeeks([]));
-  }, [content, user?.seccionIds]);
+    let current = true;
+    Promise.all([content.listWeeks(sectionId), secciones.listarAlumnos(sectionId)])
+      .then(([loadedWeeks, loadedStudents]) => {
+        if (!current) return;
+        setWeeks(loadedWeeks);
+        setStudents(loadedStudents);
+      })
+      .catch((cause) => current && setError(cause instanceof Error ? cause.message : "No se pudo cargar la sección."));
+    return () => { current = false; };
+  }, [content, secciones, sectionId]);
 
-  const misSecciones = (listaSecciones ?? []).filter(
-    (s) => !user?.seccionIds.length || user.seccionIds.includes(s.id),
-  );
-
-  // El listado de alumnos sigue viniendo de los datos mock: la API todavía no
-  // expone matrículas. Se empareja por código para funcionar con ids reales.
-  function alumnosDe(seccion: SeccionResumen) {
-    const mock = SECTIONS.find((x) => x.codigo === seccion.codigo);
-    const ids = new Set(
-      [seccion.id, mock?.id].filter((x): x is string => Boolean(x)),
-    );
-    return USERS.filter(
-      (u) => u.rol === "alumno" && u.seccionIds.some((id) => ids.has(id)),
-    );
-  }
-
-  const semanas = weeks ?? [];
-  const semana =
-    semanas.find((w) => w.numero === semanaPedida) ?? semanas[0] ?? null;
-  const clasesDeSemana = semana?.clases ?? [];
-  const claseId =
-    clasePedida && clasesDeSemana.some((c) => c.id === clasePedida)
-      ? clasePedida
-      : (clasesDeSemana[0]?.id ?? "");
+  const week = (weeks ?? []).find((item) => item.numero === weekNumber) ?? weeks?.[0];
+  const classes = week?.clases ?? [];
+  const classId = classes.some((item) => item.id === requestedClass) ? requestedClass! : classes[0]?.id ?? "";
 
   useEffect(() => {
-    if (!claseId) {
-      setClase(null);
-      return;
+    if (!classId) return;
+    let current = true;
+    setCourseClass(null);
+    setClassError(null);
+    content.getClass(classId, sectionId)
+      .then((loaded) => current && setCourseClass(loaded))
+      .catch((cause) => current && setClassError(cause instanceof Error ? cause.message : "No se pudo cargar el material."));
+    return () => { current = false; };
+  }, [content, classId, sectionId, version]);
+
+  async function saveSection() {
+    setSaving(true);
+    setError(null);
+    try {
+      await secciones.actualizar(sectionId, { codigo: code.trim(), horario: schedule.trim() });
+      await reloadSections();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No se pudo guardar la sección.");
+    } finally {
+      setSaving(false);
     }
-    let vivo = true;
-    content
-      .getClass(claseId)
-      .then((c) => vivo && setClase(c))
-      .catch(() => vivo && setClase(null));
-    return () => {
-      vivo = false;
-    };
-  }, [content, claseId, version]);
-
-  function guardarCodigo(secId: string) {
-    const s = SECTIONS.find((x) => x.id === secId);
-    if (s && codigo.trim()) s.codigo = codigo.trim();
-    setEditandoSec(null);
   }
 
   return (
     <div className="secc">
-      <h1>Mis secciones</h1>
-      <p className="algo-meta">Grupos y material por semana</p>
-
-      <div className="secc__grid">
-        {misSecciones.map((s) => {
-          const alumnos = alumnosDe(s);
-          return (
-            <Card key={s.id}>
-              <span className="algo-mono secc__tag">{s.codigo}</span>
-              {editandoSec === s.id ? (
-                <div className="secc__form">
-                  <Field label="Código de sección">
-                    <input
-                      className="algo-input"
-                      value={codigo}
-                      onChange={(e) => setCodigo(e.target.value)}
-                    />
-                  </Field>
-                  <Button onClick={() => guardarCodigo(s.id)}>Guardar</Button>
-                </div>
-              ) : (
-                <>
-                  <h3>
-                    {s.codigo} · {s.horario}
-                  </h3>
-                  <p>
-                    {alumnos.length} alumno(s):{" "}
-                    {alumnos.map((a) => a.nombre).join(", ") || "sin alumnos registrados"}
-                  </p>
-                  <p>
-                    <Link
-                      to={`/docente/secciones/${s.id}/notas`}
-                      className="link-icon"
-                    >
-                      Registro de notas <ArrowRight size={16} aria-hidden="true" />
-                    </Link>
-                  </p>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setCodigo(s.codigo);
-                      setEditandoSec(s.id);
-                    }}
-                  >
-                    <span className="link-icon">
-                      <Pencil size={15} aria-hidden="true" /> Modificar sección
-                    </span>
-                  </Button>
-                </>
-              )}
-            </Card>
-          );
-        })}
-      </div>
-
+      <h1>Sección {section?.codigo}</h1>
+      <p className="algo-meta">Alumnos y material de la sección activa</p>
+      {error && <p role="alert">{error}</p>}
+      <Card>
+        {editing ? <div className="secc__form">
+          <Field label="Código de sección"><input className="algo-input" value={code} maxLength={10} onChange={(event) => setCode(event.target.value)} /></Field>
+          <Field label="Horario"><input className="algo-input" value={schedule} maxLength={60} onChange={(event) => setSchedule(event.target.value)} /></Field>
+          <Button onClick={() => void saveSection()} disabled={saving}>{saving ? "Guardando…" : "Guardar sección"}</Button>
+          <Button variant="ghost" onClick={() => setEditing(false)} disabled={saving}>Cancelar</Button>
+        </div> : <>
+          <h2>{section?.codigo} · {section?.horario}</h2>
+          <Button variant="ghost" onClick={() => setEditing(true)}><span className="link-icon"><Pencil size={15} aria-hidden="true" /> Modificar sección</span></Button>
+        </>}
+        <h2>Alumnos matriculados</h2>
+        {students === null ? <p>Cargando alumnos…</p> : students.length === 0 ? <p>No hay alumnos activos matriculados en esta sección.</p> :
+          <ul>{students.map((student) => <li key={student.id}><strong>{student.nombre}</strong> · {student.email}</li>)}</ul>}
+        <Link to={`/docente/secciones/${sectionId}/notas`} className="link-icon">Registro de notas <ArrowRight size={16} aria-hidden="true" /></Link>
+      </Card>
       <h2>Sesiones de material por semana</h2>
-      <p className="secc__sub">
-        Modifica el contenido autorizado que ven tus alumnos en modo estudio.
-        Cambia títulos, resúmenes o ejemplos ejecutables.
-      </p>
-
+      <p className="secc__sub">Los cambios se guardan solo para {section?.codigo} y los ven sus alumnos.</p>
       <div className="secc__cols">
         <Card>
-          <Field label="Semana">
-            <select
-              className="algo-select"
-              value={semana?.numero ?? ""}
-              onChange={(e) => {
-                setSemanaPedida(Number(e.target.value));
-                setClasePedida(null);
-              }}
-            >
-              {semanas.map((w) => (
-                <option key={w.numero} value={w.numero}>
-                  {w.titulo}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Clase">
-            <select
-              className="algo-select"
-              value={claseId}
-              onChange={(e) => setClasePedida(e.target.value)}
-            >
-              {clasesDeSemana.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.titulo}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <Field label="Semana"><select className="algo-select" value={week?.numero ?? ""} onChange={(event) => { setWeekNumber(Number(event.target.value)); setRequestedClass(null); }}>
+            {(weeks ?? []).map((item) => <option key={item.numero} value={item.numero}>{item.titulo}</option>)}
+          </select></Field>
+          <Field label="Clase"><select className="algo-select" value={classId} onChange={(event) => setRequestedClass(event.target.value)}>
+            {classes.map((item) => <option key={item.id} value={item.id}>{item.titulo}</option>)}
+          </select></Field>
         </Card>
-
         <div>
-          {!weeks ? (
-            <p>Cargando clases…</p>
-          ) : !claseId ? (
-            <p>Esta semana no tiene clases disponibles.</p>
-          ) : !clase ? (
-            <p>Cargando clase…</p>
-          ) : (
-            clase.secciones.map((s) => (
-              <EditorSeccion
-                key={`${s.id}-${version}`}
-                classId={clase.id}
-                seccion={s}
-                onGuardada={() => setVersion((v) => v + 1)}
-              />
-            ))
-          )}
+          {classError ? <p role="alert">{classError}</p> : weeks === null ? <p>Cargando clases…</p> : !classId ? <p>No hay clases disponibles.</p> : !courseClass ? <p>Cargando material…</p> : courseClass.secciones.map((material) =>
+            <EditorSeccion key={`${sectionId}-${classId}-${material.id}-${version}`} classId={classId} seccion={material} onGuardada={() => setVersion((previous) => previous + 1)} />)}
         </div>
       </div>
     </div>
