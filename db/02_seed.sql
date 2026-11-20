@@ -40,83 +40,564 @@ INSERT INTO matriculas (usuario_id, seccion_id, estado, matriculado_en) VALUES
     (8, 3, 'activo',   '2026-08-22 11:00:00-05');
 
 -- ---------------------------------------------------------------------
--- 18 semanas del curso
+-- 18 semanas del curso (sílabo 100000I07N, 2026 - Ciclo 2 Agosto)
+-- Unidad 1: estructura secuencial (1-6) · Unidad 2: condicionales (7-12)
+-- Unidad 3: repetitivas (13-18)
 -- ---------------------------------------------------------------------
 INSERT INTO semanas (numero, titulo, descripcion) VALUES
-    (1,  'Algoritmia y pensamiento computacional', 'Entradas, proceso y salidas.'),
-    (2,  'Secuencias, variables y E/S',            'Variables, lectura y escritura en pseudocódigo.'),
-    (3,  'Condicionales Si/SiNo',                  'Estructuras condicionales simples y dobles.'),
-    (4,  'Condicionales anidados y Según',         NULL),
-    (5,  'Bucles Mientras y Repetir',              NULL),
-    (6,  'Bucle Para y contadores',                NULL),
-    (7,  'Arreglos unidimensionales',              NULL),
-    (8,  'Arreglos bidimensionales',               NULL),
-    (9,  'Cadenas de caracteres',                  NULL),
-    (10, 'Subalgoritmos: funciones',               NULL),
-    (11, 'Subalgoritmos: procedimientos',          NULL),
-    (12, 'Recursividad introductoria',             NULL),
-    (13, 'Ordenamiento burbuja',                   NULL),
-    (14, 'Búsqueda lineal y binaria',              NULL),
-    (15, 'Registros y estructuras',                NULL),
-    (16, 'Archivos y persistencia',                NULL),
-    (17, 'Proyecto integrador I',                  NULL),
-    (18, 'Proyecto integrador II / Repaso',        NULL);
+    (1, 'Semana 1 — Presentación, evaluación y definición de algoritmo', 'Unidad 1: estructura secuencial. Sistema de evaluación del curso y concepto de algoritmo.'),
+    (2, 'Semana 2 — Lógica y proposiciones', 'Unidad 1. Proposiciones, conectivos lógicos: conjunción, disyunción y negación.'),
+    (3, 'Semana 3 — Pseudocódigo y tipos de datos', 'Unidad 1. Definición, propósito y reglas del pseudocódigo; tipos de datos básicos.'),
+    (4, 'Semana 4 — Variables', 'Unidad 1. Declaración y asignación de variables aplicadas a problemas comunes.'),
+    (5, 'Semana 5 — Diagramas de flujo', 'Unidad 1. Propósito, símbolos y convenciones de los diagramas de flujo.'),
+    (6, 'Semana 6 — Práctica Calificada 1', 'Unidad 1. Cierre de la unidad y evaluación individual PC1 (20% del promedio final).'),
+    (7, 'Semana 7 — Estructura condicional simple', 'Unidad 2. Estructura condicional simple, operadores relacionales y lógicos.'),
+    (8, 'Semana 8 — Estructura condicional doble', 'Unidad 2. Estructura condicional doble y su representación en diagrama de flujo.'),
+    (9, 'Semana 9 — Estructuras condicionales anidadas', 'Unidad 2. Anidamiento de condicionales para clasificar casos.'),
+    (10, 'Semana 10 — Estructura condicional múltiple', 'Unidad 2. Estructura condicional múltiple (Segun/Caso).'),
+    (11, 'Semana 11 — Aplicación de estructuras condicionales', 'Unidad 2. Casos integradores y participación en clase 3.'),
+    (12, 'Semana 12 — Práctica Calificada 2', 'Unidad 2. Cierre de la unidad y evaluación individual PC2 (25% del promedio final).'),
+    (13, 'Semana 13 — Estructura repetitiva con contador (PARA)', 'Unidad 3. Bucle controlado por contador.'),
+    (14, 'Semana 14 — Estructura repetitiva con condición inicial (MIENTRAS)', 'Unidad 3. Bucle controlado por una condición que se evalúa antes de cada vuelta.'),
+    (15, 'Semana 15 — Estructura repetitiva con condición final (REPETIR - HASTA QUE)', 'Unidad 3. Bucle que ejecuta al menos una vez y valida al final.'),
+    (16, 'Semana 16 — Aplicación de estructuras repetitivas', 'Unidad 3. Casos integradores y Participación en clase (PA, 25% del promedio final).'),
+    (17, 'Semana 17 — Taller de repaso para la evaluación final', 'Unidad 3. Repaso general de las tres unidades.'),
+    (18, 'Semana 18 — Examen Final', 'Evaluación final individual EXFN (30% del promedio final).');
 
 -- ---------------------------------------------------------------------
 -- Dos clases por semana (36 clases)
 -- ---------------------------------------------------------------------
-INSERT INTO clases (semana_numero, titulo, orden)
-SELECT s.numero,
-       CASE
-           WHEN s.numero = 1 THEN 'Clase 1 — Fundamentos'
-           WHEN s.numero = 2 THEN 'Clase 1 — Pseudocódigo PSeInt'
-           WHEN s.numero = 3 THEN 'Clase 1 — Ejercicios guiados'
-           ELSE 'Clase 1 — Fundamentos'
-       END,
-       1
-FROM semanas s
-UNION ALL
-SELECT s.numero, 'Clase 2 — Práctica dirigida', 2
-FROM semanas s
-ORDER BY 1, 3;
+INSERT INTO clases (semana_numero, titulo, orden) VALUES
+    (1, 'Clase 1 — Presentación del curso y sistema de evaluación', 1),
+    (1, 'Clase 2 — Definición, características e importancia de los algoritmos', 2),
+    (2, 'Clase 1 — Proposiciones y conectivos lógicos', 1),
+    (2, 'Clase 2 — Participación en clase 1: aplicación de lógica proposicional', 2),
+    (3, 'Clase 1 — Pseudocódigo: propósito, reglas y convenciones', 1),
+    (3, 'Clase 2 — Tipos de datos básicos: entero, real, cadena y lógico', 2),
+    (4, 'Clase 1 — Declaración y asignación de variables', 1),
+    (4, 'Clase 2 — Pseudocódigo aplicado a problemas comunes', 2),
+    (5, 'Clase 1 — Diagramas de flujo: símbolos y convenciones', 1),
+    (5, 'Clase 2 — Participación en clase 2: diagramas de flujo', 2),
+    (6, 'Clase 1 — Repaso integrador de la unidad 1', 1),
+    (6, 'Clase 2 — Práctica Calificada 1', 2),
+    (7, 'Clase 1 — Estructura condicional simple y operadores relacionales', 1),
+    (7, 'Clase 2 — Operadores lógicos y ejercicios guiados', 2),
+    (8, 'Clase 1 — Estructura condicional doble (Si/SiNo)', 1),
+    (8, 'Clase 2 — Ejercicios de condicional doble', 2),
+    (9, 'Clase 1 — Estructuras condicionales anidadas', 1),
+    (9, 'Clase 2 — Ejercicios de clasificación con condicionales anidadas', 2),
+    (10, 'Clase 1 — Estructura condicional múltiple (Segun/Caso)', 1),
+    (10, 'Clase 2 — Ejercicios con condicional múltiple', 2),
+    (11, 'Clase 1 — Casos integradores de estructuras condicionales', 1),
+    (11, 'Clase 2 — Participación en clase 3: estructuras condicionales', 2),
+    (12, 'Clase 1 — Repaso integrador de la unidad 2', 1),
+    (12, 'Clase 2 — Práctica Calificada 2', 2),
+    (13, 'Clase 1 — Estructura repetitiva con contador (Para)', 1),
+    (13, 'Clase 2 — Ejercicios con estructura repetitiva Para', 2),
+    (14, 'Clase 1 — Estructura repetitiva con condición inicial (Mientras)', 1),
+    (14, 'Clase 2 — Ejercicios con estructura repetitiva Mientras', 2),
+    (15, 'Clase 1 — Estructura repetitiva con condición final (Repetir - Hasta Que)', 1),
+    (15, 'Clase 2 — Ejercicios con estructura repetitiva Repetir', 2),
+    (16, 'Clase 1 — Casos integradores de estructuras repetitivas', 1),
+    (16, 'Clase 2 — Participación en clase 4: aplicación de estructuras repetitivas', 2),
+    (17, 'Clase 1 — Repaso general de las tres unidades', 1),
+    (17, 'Clase 2 — Simulacro de examen final', 2),
+    (18, 'Clase 1 — Consolidación y repaso final', 1),
+    (18, 'Clase 2 — Examen Final', 2);
 
 -- ---------------------------------------------------------------------
--- Material por clase y sección (117 bloques = 39 bloques x 3 secciones)
+-- Material por clase y sección: 44 bloques de contenido x 3 secciones = 132 bloques
 -- ---------------------------------------------------------------------
-INSERT INTO materiales_clase (clase_id, seccion_id, titulo, resumen, orden, cuerpo, actualizado_por)
-SELECT c.id,
-       sec.id,
-       'Qué estudiar',
-       'Núcleo de la semana ' || c.semana_numero || '.',
-       1,
-       CASE
-           WHEN c.semana_numero <= 3 THEN
-               'Contenido autorizado de la semana ' || c.semana_numero || '. ' ||
-               'Define entradas, proceso y salidas antes de codificar. ' ||
-               'Todo ejemplo usa el perfil PSeInt del curso: Algoritmo/FinAlgoritmo, ' ||
-               'Escribir, Leer, Si/FinSi, Mientras/FinMientras, Para/FinPara.'
-           ELSE
-               'Contenido resumido de la semana ' || c.semana_numero || ': ' || s.titulo || '. ' ||
-               'Consultar el material autorizado en clase.'
-       END,
-       CASE WHEN sec.id = 3 THEN 2 ELSE 1 END
-FROM clases c
-JOIN semanas s ON s.numero = c.semana_numero
-CROSS JOIN secciones sec;
-
-INSERT INTO materiales_clase (clase_id, seccion_id, titulo, resumen, orden, cuerpo, actualizado_por)
-SELECT c.id,
-       sec.id,
-       'Ejemplo ejecutable',
-       'Pseudocódigo listo para el editor.',
-       2,
-       'Algoritmo S' || c.semana_numero || '_Ejemplo' || chr(10) ||
-       '  Escribir "Semana ' || c.semana_numero || '"' || chr(10) ||
-       'FinAlgoritmo',
-       CASE WHEN sec.id = 3 THEN 2 ELSE 1 END
+INSERT INTO materiales_clase (clase_id, seccion_id, titulo, resumen, cuerpo, orden, actualizado_por)
+SELECT c.id, sec.id, m.titulo, m.resumen, m.cuerpo, m.orden, 1
 FROM clases c
 CROSS JOIN secciones sec
-WHERE c.semana_numero <= 3 AND c.orden = 1;
+JOIN (VALUES
+    (1, 1, 'Qué estudiar', 'Sistema de evaluación del curso y cómo se calcula el promedio final.',
+     $txt$Este curso se evalúa con cuatro componentes:
+
+PC1 (20%): práctica calificada de la unidad 1, en la semana 6.
+PC2 (25%): práctica calificada de la unidad 2, en la semana 12.
+PA (25%): participación en clase, promedio de las actividades de las sesiones 2, 5, 11 y 16.
+EXFN (30%): examen final individual, en la semana 18.
+
+Promedio final = 0.20 * PC1 + 0.25 * PC2 + 0.25 * PA + 0.30 * EXFN.
+
+La nota mínima aprobatoria es 12. Si no rindes una práctica calificada, esa nota se reemplaza por la del examen final. El curso es teórico, presencial, con 2 horas semanales y 18 semanas.
+
+En esta plataforma cada semana tiene dos clases: la primera presenta el tema y la segunda lo practica.$txt$, 1),
+    (1, 1, 'Ejemplo ejecutable', 'El primer programa del curso: la fórmula del promedio final.',
+     $txt$Algoritmo MiPrimerAlgoritmo
+  Escribir "Principios de algoritmos - 100000I07N"
+  Escribir "Evaluacion: PC1 20%, PC2 25%, PA 25%, Examen Final 30%"
+  Escribir "Nota minima aprobatoria: 12"
+FinAlgoritmo$txt$, 2),
+    (1, 2, 'Qué estudiar', 'Qué es un algoritmo, qué características tiene y por qué importa en ingeniería.',
+     $txt$Un algoritmo es una secuencia finita y ordenada de pasos que resuelve un problema. Todo algoritmo tiene tres partes:
+
+Entradas: los datos que recibe.
+Proceso: las operaciones que transforma esos datos.
+Salidas: el resultado que entrega.
+
+Características que debe cumplir: es finito (termina), definido (cada paso no es ambiguo), tiene entradas y salidas, y es eficaz (cada paso se puede ejecutar).
+
+En ingeniería un algoritmo es el plano antes de la obra: si el plano está mal, el edificio está mal sin importar el material. Por eso primero se piensa el proceso y después se escribe el código.$txt$, 1),
+    (1, 2, 'Ejemplo ejecutable', 'Un algoritmo mínimo con entrada, proceso y salida.',
+     $txt$Algoritmo PromedioDeDosNotas
+  Definir nota1, nota2, promedio Como Real
+  nota1 <- 14
+  nota2 <- 18
+  promedio <- (nota1 + nota2) / 2
+  Escribir "Promedio: ", promedio
+FinAlgoritmo$txt$, 2),
+    (2, 1, 'Qué estudiar', 'Proposiciones y los tres conectivos lógicos del sílabo.',
+     $txt$Una proposición es un enunciado que se puede calificar como verdadero o falso, nunca ambas cosas. "La nota es 15" es una proposición; "estudia más" no lo es.
+
+Clases de proposiciones: simples (una sola afirmación) y compuestas (dos o más unidas por conectivos).
+
+Conectivos lógicos:
+Conjunción: p Y q. Verdadera solo si ambas son verdaderas.
+Disyunción: p O q. Verdadera si al menos una es verdadera.
+Negación: NO p. Invierte el valor de verdad.
+
+Estos conectivos vuelven después en las condiciones de los programas: una condición con Y exige que se cumplan las dos partes.$txt$, 1),
+    (2, 1, 'Ejemplo ejecutable', 'Conectivos lógicos evaluados por el intérprete.',
+     $txt$Algoritmo ConectivosLogicos
+  Definir p, q Como Logico
+  p <- Verdadero
+  q <- Falso
+  Escribir "p Y q = ", p Y q
+  Escribir "p O q = ", p O q
+  Escribir "NO p = ", NO p
+FinAlgoritmo$txt$, 2),
+    (2, 2, 'Reto', 'Participación en clase 1: aplicar lógica proposicional en un algoritmo.',
+     $txt$Actividad de participación de la sesión 2.
+
+Escribe un algoritmo que reciba la edad de una persona y muestre dos resultados: si es mayor de edad y si es adolescente (entre 13 y 17 años inclusive).
+
+Usa operadores relacionales y lógicos. Prueba con varias entradas antes de darlo por terminado y verifica que la salida sea coherente con la proposición que escribiste.
+
+Recuerda que esta actividad forma parte del promedio de participación en clase.$txt$, 2),
+    (3, 1, 'Qué estudiar', 'Qué es el pseudocódigo, para qué sirve y qué reglas sigue.',
+     $txt$El pseudocódigo es una forma de escribir un algoritmo con reglas cercanas al lenguaje natural y a la programación, sin depender de un lenguaje real. Su propósito es comunicar el proceso con precisión antes de programar.
+
+Reglas y convenciones del curso:
+Un algoritmo inicia con Algoritmo nombre y termina con FinAlgoritmo.
+Cada instrucción va en su propia línea.
+La indentación muestra qué instrucciones pertenecen a un bloque.
+Los comentarios empiezan con //.
+Las cadenas de texto van entre comillas dobles.
+Los nombres de variables no llevan espacios ni tildes.
+
+Este curso usa el perfil PSeInt: Algoritmo/FinAlgoritmo, Definir, Escribir, Leer, Si, Mientras, Para, Repetir y Segun.$txt$, 1),
+    (3, 1, 'Ejemplo ejecutable', 'Las reglas del pseudocódigo aplicadas en un programa mínimo.',
+     $txt$Algoritmo ReglasDelPseudocodigo
+  // Un algoritmo inicia con Algoritmo y cierra con FinAlgoritmo
+  Escribir "Cada instruccion va en su propia linea"
+  Escribir "Los comentarios empiezan con dos barras"
+FinAlgoritmo$txt$, 2),
+    (3, 2, 'Qué estudiar', 'Tipos de datos básicos y para qué sirve cada uno.',
+     $txt$Todo dato tiene un tipo, y el tipo decide qué operaciones tienen sentido.
+
+Entero: números sin decimales. Edad, cantidad de alumnos, número de semana.
+Real: números con decimales. Nota, precio, estatura.
+Cadena: texto entre comillas. Nombre, correo, mensaje.
+Logico: solo Verdadero o Falso. Aprobado, tieneBeca, esMayor.
+
+Declarar una variable es anunciar su nombre y su tipo antes de usarla: Definir edad Como Entero.
+
+Mezclar tipos produce errores de lógica: sumar un texto con un número no da un promedio, da un mensaje sin sentido.$txt$, 1),
+    (3, 2, 'Ejemplo ejecutable', 'Los cuatro tipos de datos en un solo programa.',
+     $txt$Algoritmo TiposDeDatos
+  Definir edad Como Entero
+  Definir estatura Como Real
+  Definir nombre Como Cadena
+  Definir aprobado Como Logico
+  edad <- 19
+  estatura <- 1.72
+  nombre <- "Valeria"
+  aprobado <- Verdadero
+  Escribir nombre, " tiene ", edad, " anios y mide ", estatura
+  Escribir "Aprobado: ", aprobado
+FinAlgoritmo$txt$, 2),
+    (4, 1, 'Qué estudiar', 'Cómo se declara, se asigna y se usa una variable.',
+     $txt$Una variable es un espacio con nombre que guarda un valor que puede cambiar durante la ejecución.
+
+Declaración: Definir total Como Real.
+Asignación: total <- 0. El símbolo <- significa "guarda el resultado de la derecha en la variable de la izquierda".
+Uso: Escribir total.
+
+El orden importa: una variable debe tener valor antes de usarse. Si se lee una variable sin valor, el resultado no es confiable.
+
+Una asignación no es una ecuación: en total <- total + 1 la variable aparece en los dos lados porque primero se calcula el lado derecho y después se guarda el resultado.$txt$, 1),
+    (4, 2, 'Ejemplo ejecutable', 'Leer datos y calcular con variables.',
+     $txt$Algoritmo AreaRectangulo
+  Definir base, altura, area Como Real
+  Escribir "Base:"
+  Leer base
+  Escribir "Altura:"
+  Leer altura
+  area <- base * altura
+  Escribir "Area = ", area
+FinAlgoritmo$txt$, 2),
+    (5, 1, 'Qué estudiar', 'Símbolos y convenciones de los diagramas de flujo.',
+     $txt$Un diagrama de flujo representa un algoritmo con figuras conectadas por flechas. Cada figura tiene un significado fijo:
+
+Ovalo: inicio y fin del algoritmo.
+Rectangulo: proceso, por ejemplo una asignación o un cálculo.
+Rombo: decisión, con dos salidas (verdadero y falso).
+Paralelogramo: entrada o salida de datos, equivalente a Leer o Escribir.
+
+Las flechas indican el orden de ejecución. Todo diagrama empieza en el ovalo de inicio y termina en el de fin, y no debe quedar ninguna figura sin camino hacia el fin.
+
+Un diagrama correcto se puede traducir línea por línea a pseudocódigo, y ese es el criterio para saber si está bien hecho.$txt$, 1),
+    (5, 1, 'Ejemplo ejecutable', 'Del diagrama de flujo al pseudocódigo, figura por figura.',
+     $txt$Algoritmo DiagramaASeudocodigo
+  Definir monto, descuento, pago Como Real
+  monto <- 200
+  descuento <- monto * 0.10
+  pago <- monto - descuento
+  Escribir "Pago final: ", pago
+FinAlgoritmo$txt$, 2),
+    (5, 2, 'Reto', 'Participación en clase 2: diagrama de flujo para un problema común.',
+     $txt$Actividad de participación de la sesión 5.
+
+Dibuja el diagrama de flujo de un algoritmo que lea el monto de una compra y muestre el pago final, aplicando 10 por ciento de descuento cuando el monto supera 100.
+
+Después escribe el pseudocódigo equivalente y ejecútalo en el editor con al menos dos entradas distintas: una que aplique descuento y otra que no.
+
+El diagrama y el código deben coincidir: lo que aparece en el rombo debe ser exactamente la condición del Si.$txt$, 2),
+    (6, 1, 'Qué estudiar', 'Repaso integrador de la unidad 1 antes de la evaluación.',
+     $txt$La Práctica Calificada 1 evaluará la unidad de estructura secuencial completa:
+
+Algoritmo: entradas, proceso, salidas y características.
+Lógica proposicional y conectivos.
+Pseudocódigo: reglas, tipos de datos, variables y asignación.
+Diagramas de flujo: símbolos y su traducción a pseudocódigo.
+
+Antes de rendir, verifica que puedes hacer sin ayuda: declarar variables de los cuatro tipos, usar Leer y Escribir, calcular un promedio y explicar por qué una asignación no es una ecuación.
+
+Repasa tus errores de las prácticas anteriores: casi siempre vienen de usar una variable sin asignarle valor o de mezclar tipos.$txt$, 1),
+    (6, 2, 'Reto', 'Práctica Calificada 1: evaluación individual de la unidad 1.',
+     $txt$Práctica Calificada 1, semana 6. Peso: 20 por ciento del promedio final. Es individual.
+
+Indicaciones generales de la evaluación:
+Se trabaja en el editor de la plataforma y se entrega lo que se pide en el enunciado.
+Cada entrega guarda fecha y hora automáticamente.
+Durante la evaluación el tutor está deshabilitado: el examen se resuelve sin asistencia.
+La entrega se califica con la rúbrica publicada por el docente.
+
+Temas incluidos: algoritmo y sus partes, proposiciones y conectivos, pseudocódigo, tipos de datos, variables y diagramas de flujo.$txt$, 2),
+    (7, 1, 'Qué estudiar', 'La estructura condicional simple y los operadores relacionales.',
+     $txt$Una condicional toma una decisión: ejecuta un bloque solo si una condición es verdadera.
+
+Si nota >= 12 Entonces
+  Escribir "Aprobado"
+FinSi
+
+Operadores relacionales: = igual, <> distinto, < menor, > mayor, <= menor o igual, >= mayor o igual. Comparan dos valores y devuelven Verdadero o Falso.
+
+La condición va entre la palabra Si y Entonces, y el bloque termina en FinSi. Si la condición es falsa, el bloque se salta completo y el programa continúa.
+
+Error frecuente: comparar con = como si fuera una asignación. Asignar cambia el valor; comparar solo pregunta.$txt$, 1),
+    (7, 1, 'Ejemplo ejecutable', 'Condicional simple que lee la nota y decide.',
+     $txt$Algoritmo AprobadoDesaprobado
+  Definir nota Como Real
+  Leer nota
+  Si nota >= 12 Entonces
+    Escribir "Aprobado"
+  FinSi
+FinAlgoritmo$txt$, 2),
+    (7, 2, 'Qué estudiar', 'Operadores lógicos dentro de una condición.',
+     $txt$Los conectivos de la unidad 1 vuelven aquí como operadores lógicos:
+
+Y: la condición compuesta es verdadera solo si ambas partes lo son.
+O: es verdadera si al menos una parte lo es.
+NO: invierte la condición.
+
+Ejemplo: Si promedio >= 16 Y ingreso < 1000 Entonces.
+
+Conviene escribir cada parte de la condición por separado y probarla con datos reales antes de unirlas. Una condición larga sin paréntesis es la causa más común de decisiones equivocadas.
+
+Los paréntesis permiten agrupar: Si (nota >= 12 Y asistencia > 70) O recuperacion Entonces.$txt$, 1),
+    (7, 2, 'Ejemplo ejecutable', 'Condicional simple con operadores relacionales y lógicos.',
+     $txt$Algoritmo Becable
+  Definir promedio, ingreso Como Real
+  Leer promedio
+  Leer ingreso
+  Si promedio >= 16 Y ingreso < 1000 Entonces
+    Escribir "Beca completa"
+  FinSi
+  Escribir "Fin del proceso"
+FinAlgoritmo$txt$, 2),
+    (8, 1, 'Qué estudiar', 'La condicional doble: dos caminos posibles.',
+     $txt$La condicional doble elige entre dos bloques: uno cuando la condición es verdadera y otro cuando es falsa.
+
+Si nota >= 12 Entonces
+  Escribir "Aprobado"
+SiNo
+  Escribir "Desaprobado"
+FinSi
+
+El bloque SiNo no lleva condición: se ejecuta exactamente cuando la primera no se cumplió. Solo uno de los dos bloques se ejecuta, nunca los dos.
+
+La doble se usa cuando hay una respuesta para cada caso. Si el caso falso no necesita hacer nada, basta la simple.
+
+En un diagrama de flujo corresponde al rombo con dos flechas: una hacia el bloque verdadero y otra hacia el falso, que se vuelven a unir después del FinSi.$txt$, 1),
+    (8, 2, 'Ejemplo ejecutable', 'Condicional doble con entrada del usuario.',
+     $txt$Algoritmo DescuentoPorMonto
+  Definir monto, pago Como Real
+  Leer monto
+  Si monto > 100 Entonces
+    pago <- monto - monto * 0.10
+    Escribir "Descuento aplicado"
+  SiNo
+    pago <- monto
+    Escribir "Sin descuento"
+  FinSi
+  Escribir "Pago final: ", pago
+FinAlgoritmo$txt$, 2),
+    (9, 1, 'Qué estudiar', 'Condicionales anidadas: decidir dentro de una decisión.',
+     $txt$Una condicional anidada es una condicional dentro de otra. Sirve para clasificar en más de dos casos.
+
+Si nota >= 17 Entonces
+  Escribir "Excelente"
+SiNo
+  Si nota >= 12 Entonces
+    Escribir "Aprobado"
+  SiNo
+    Escribir "Desaprobado"
+  FinSi
+FinSi
+
+Cada FinSi cierra su propio Si. Si se olvida uno, el programa no cierra correctamente.
+
+El orden de las condiciones es parte del razonamiento: se pregunta primero por el caso más exigente y se va bajando. Si se invierte el orden, los casos se solapan y la clasificación es incorrecta.
+
+Alternativa: cuando los rangos son muchos, la condicional múltiple evita el anidamiento profundo.$txt$, 1),
+    (9, 2, 'Ejemplo ejecutable', 'Clasificación por rangos con anidamiento.',
+     $txt$Algoritmo ClasificarNota
+  Definir nota Como Real
+  Leer nota
+  Si nota >= 17 Entonces
+    Escribir "Excelente"
+  SiNo
+    Si nota >= 14 Entonces
+      Escribir "Bueno"
+    SiNo
+      Si nota >= 12 Entonces
+        Escribir "Aprobado"
+      SiNo
+        Escribir "Desaprobado"
+      FinSi
+    FinSi
+  FinSi
+FinAlgoritmo$txt$, 2),
+    (10, 1, 'Qué estudiar', 'La condicional múltiple: varios casos para un mismo valor.',
+     $txt$La condicional múltiple compara una expresión con varios valores posibles y ejecuta el bloque del caso que coincide.
+
+Segun dia Hacer
+  Caso 1:
+    Escribir "Lunes"
+  Caso 2:
+    Escribir "Martes"
+  De Otro Modo:
+    Escribir "Otro dia"
+FinSegun
+
+De Otro Modo es el caso que se ejecuta cuando ninguno coincide; equivale al SiNo de la doble.
+
+Solo un caso se ejecuta. Si dos casos tienen el mismo valor, el programa queda ambiguo: es un error de diseño.
+
+Conviene usarla cuando la decisión depende de un valor discreto (un menú, un código, un día). Si hay rangos, la anidada o una cadena de comparaciones se entiende mejor.$txt$, 1),
+    (10, 2, 'Ejemplo ejecutable', 'Menú con condicional múltiple.',
+     $txt$Algoritmo MenuOperaciones
+  Definir opcion, a, b Como Entero
+  Leer opcion
+  Leer a
+  Leer b
+  Segun opcion Hacer
+    Caso 1:
+      Escribir "Suma: ", a + b
+    Caso 2:
+      Escribir "Resta: ", a - b
+    Caso 3:
+      Escribir "Producto: ", a * b
+    De Otro Modo:
+      Escribir "Opcion no valida"
+  FinSegun
+FinAlgoritmo$txt$, 2),
+    (11, 1, 'Qué estudiar', 'Integrar condicionales con entradas y validaciones.',
+     $txt$Un caso integrador combina lo aprendido: leer datos, validarlos y clasificar.
+
+Estrategia recomendada:
+1. Escribe las entradas que necesitas y léelas.
+2. Valida los datos antes de decidir (por ejemplo, una nota fuera de 0 a 20).
+3. Ordena las condiciones del caso más exigente al más simple.
+4. Prueba con los extremos: el mínimo, el máximo y un valor intermedio.
+
+Validar primero evita decisiones sin sentido: si la nota ingresada es 25, cualquier clasificación es basura aunque el código se ejecute sin error.$txt$, 1),
+    (11, 2, 'Reto', 'Participación en clase 3: estructuras condicionales.',
+     $txt$Actividad de participación de la sesión 11.
+
+Escribe un algoritmo que reciba la nota de un alumno y su porcentaje de asistencia, y muestre su situación final:
+Aprobado: nota mayor o igual a 12 y asistencia mayor o igual a 70.
+Aprobado con observación: nota mayor o igual a 12 pero asistencia menor a 70.
+Desaprobado: nota menor a 12.
+Nota inválida: la nota no está entre 0 y 20.
+
+Valida la nota antes de clasificar y prueba con al menos cuatro entradas distintas. Esta actividad forma parte del promedio de participación en clase.$txt$, 2),
+    (12, 1, 'Qué estudiar', 'Repaso integrador de la unidad 2 antes de la evaluación.',
+     $txt$La Práctica Calificada 2 evaluará las estructuras condicionales:
+
+Condicional simple, doble, anidada y múltiple.
+Operadores relacionales y lógicos.
+Orden correcto de las condiciones.
+Traducción entre diagrama de flujo y pseudocódigo.
+
+Antes de rendir, verifica que puedes resolver sin ayuda una clasificación con al menos tres rangos y que sabes explicar cuándo conviene Segun en lugar de anidar Si.$txt$, 1),
+    (12, 2, 'Reto', 'Práctica Calificada 2: evaluación individual de la unidad 2.',
+     $txt$Práctica Calificada 2, semana 12. Peso: 25 por ciento del promedio final. Es individual.
+
+Indicaciones generales de la evaluación:
+Se resuelve en el editor y se entrega en la plataforma.
+La entrega guarda fecha y hora automáticamente.
+Durante la evaluación el tutor está deshabilitado.
+La entrega se califica con la rúbrica publicada por el docente.
+
+Temas incluidos: condicional simple, doble, anidada y múltiple, operadores relacionales y lógicos, y validación de entradas.$txt$, 2),
+    (13, 1, 'Qué estudiar', 'La estructura repetitiva con contador (Para).',
+     $txt$La estructura Para repite un bloque un número conocido de veces, usando una variable contadora.
+
+Para i <- 1 Hasta 5 Hacer
+  Escribir i
+FinPara
+
+El contador i toma los valores 1, 2, 3, 4 y 5. Al terminar, el programa continúa después del FinPara.
+
+Con Paso cambia el incremento: Para i <- 10 Hasta 1 Con Paso -1 Hacer cuenta hacia atrás.
+
+Se usa cuando se sabe cuántas vueltas hay: recorrer del 1 al 18, calcular la tabla de multiplicar, sumar los primeros n números.
+
+Error frecuente: modificar el contador dentro del bloque. El contador lo controla la estructura, no el cuerpo.$txt$, 1),
+    (13, 2, 'Ejemplo ejecutable', 'Tabla de multiplicar con Para.',
+     $txt$Algoritmo TablaDelTres
+  Definir i Como Entero
+  Para i <- 1 Hasta 5 Hacer
+    Escribir "3 x ", i, " = ", 3 * i
+  FinPara
+FinAlgoritmo$txt$, 2),
+    (14, 1, 'Qué estudiar', 'La estructura repetitiva con condición inicial (Mientras).',
+     $txt$La estructura Mientras repite un bloque mientras una condición sea verdadera. La condición se evalúa antes de cada vuelta.
+
+Mientras contador < 5 Hacer
+  contador <- contador + 1
+  Escribir contador
+FinMientras
+
+Si la condición es falsa al inicio, el bloque no se ejecuta ninguna vez.
+
+Se usa cuando no se sabe cuántas vueltas habrá: sumar hasta que el usuario ingrese 0, procesar entradas hasta que se acaben.
+
+Dos reglas para no colgarse:
+1. Algo dentro del bloque debe cambiar el valor de la condición.
+2. Ese cambio debe acercar la condición a falso.
+
+Un Mientras cuya condición nunca cambia produce un ciclo infinito.$txt$, 1),
+    (14, 2, 'Ejemplo ejecutable', 'Sumar valores hasta que la entrada sea cero.',
+     $txt$Algoritmo SumarHastaCero
+  Definir valor, suma Como Real
+  suma <- 0
+  Leer valor
+  Mientras valor <> 0 Hacer
+    suma <- suma + valor
+    Leer valor
+  FinMientras
+  Escribir "Suma total: ", suma
+FinAlgoritmo$txt$, 2),
+    (15, 1, 'Qué estudiar', 'La estructura repetitiva con condición final (Repetir - Hasta Que).',
+     $txt$La estructura Repetir ejecuta el bloque y recién al final evalúa la condición. Por eso siempre se ejecuta al menos una vez.
+
+Repetir
+  Leer nota
+Hasta Que nota >= 0 Y nota <= 20
+
+Se usa cuando hay que pedir un dato al menos una vez y repetir solo si es inválido. Es la estructura natural para validar entradas.
+
+Diferencia clave con Mientras: Mientras puede ejecutarse cero veces; Repetir, nunca menos de una.
+
+La condición del Hasta Que expresa cuándo detenerse, es decir, la condición válida. Es lo contrario de Mientras, que expresa cuándo continuar: por eso la misma condición se escribe negada.$txt$, 1),
+    (15, 2, 'Ejemplo ejecutable', 'Validar una nota entre 0 y 20 con Repetir.',
+     $txt$Algoritmo ValidarNota
+  Definir nota Como Real
+  Repetir
+    Escribir "Ingresa la nota entre 0 y 20:"
+    Leer nota
+  Hasta Que nota >= 0 Y nota <= 20
+  Escribir "Nota registrada: ", nota
+FinAlgoritmo$txt$, 2),
+    (16, 1, 'Qué estudiar', 'Integrar estructuras repetitivas.',
+     $txt$Un caso integrador combina repetición con condiciones y acumuladores.
+
+Patrones útiles:
+Contador: empieza en 0 y aumenta de uno en uno. Cuenta cuántos casos hubo.
+Acumulador: empieza en 0 y suma valores. Calcula un total.
+Bandera: empieza en Falso y cambia a Verdadero cuando ocurre algo. Recuerda si algo pasó.
+Máximo y mínimo: guardan el mejor valor visto hasta ahora.
+
+Elegir bien la estructura es parte de la solución: Para si sabes cuántas vueltas, Mientras si no lo sabes, Repetir si hay que ejecutar al menos una vez.$txt$, 1),
+    (16, 2, 'Reto', 'Participación en clase 4 y promedio de Participación en clase (PA).',
+     $txt$Actividad de participación de la sesión 16. Junto con las actividades de las sesiones 2, 5 y 11 forma el componente PA, que pesa 25 por ciento del promedio final.
+
+Escribe un algoritmo que lea notas hasta que se ingrese -1 y muestre: cuántas notas válidas se registraron, el promedio de las notas aprobadas y cuántas quedaron desaprobadas.
+
+Condiciones: ignora valores fuera del rango 0 a 20, no cuentes el -1 como nota y controla el caso en que no se registre ninguna nota válida.
+
+Prueba con tres secuencias distintas antes de entregar.$txt$, 2),
+    (17, 1, 'Qué estudiar', 'Repaso general de las tres unidades.',
+     $txt$El taller de repaso cubre todo el curso:
+
+Unidad 1: algoritmo, lógica proposicional, pseudocódigo, tipos de datos, variables y diagramas de flujo.
+Unidad 2: condicional simple, doble, anidada y múltiple.
+Unidad 3: repetitivas Para, Mientras y Repetir.
+
+Antes del examen final, asegúrate de poder resolver sin ayuda: leer entradas, validarlas, clasificar con condicionales y acumular con bucles. Casi todos los ejercicios del examen combinan esas tres cosas.
+
+Repasa también la sintaxis: un bloque sin cerrar es el error más costoso en un examen con tiempo limitado.$txt$, 1),
+    (17, 2, 'Reto', 'Simulacro de examen final.',
+     $txt$Simulacro del examen final.
+
+Escribe un algoritmo que registre las notas de un grupo de alumnos hasta que se ingrese -1 y muestre:
+El promedio del grupo, considerando solo notas válidas entre 0 y 20.
+La cantidad de aprobados y desaprobados, con nota mínima 12.
+La nota más alta, sin usar funciones externas.
+
+Requisitos: valida cada nota antes de acumularla, controla el caso sin datos y cierra todos los bloques.
+
+Ejecútalo con al menos dos secuencias de entrada antes de comparar con la solución del docente.$txt$, 2),
+    (18, 1, 'Qué estudiar', 'Consolidación antes del examen final.',
+     $txt$El Examen Final es individual, pesa 30 por ciento del promedio final y abarca todos los temas del curso.
+
+Qué se evalúa:
+Traducir un enunciado a un algoritmo con entradas, proceso y salidas.
+Elegir la estructura correcta: secuencial, condicional o repetitiva.
+Escribir pseudocódigo sin errores de sintaxis y con bloques cerrados.
+Validar entradas y tratar casos límite.
+
+Estrategia para el examen: primero escribe la lógica en papel, después pasa al editor, ejecuta con un caso simple y recién entonces prueba los extremos. Si no rindes el examen final, existe una única evaluación de rezagado que lo reemplaza.$txt$, 1),
+    (18, 2, 'Reto', 'Examen Final: evaluación individual del curso.',
+     $txt$Examen Final, semana 18. Peso: 30 por ciento del promedio final. Es individual y abarca las tres unidades.
+
+Indicaciones:
+Se resuelve en el editor de la plataforma y se entrega dentro de la ventana del examen.
+La entrega guarda fecha y hora automáticamente.
+Durante el examen el tutor está deshabilitado.
+La entrega se califica con la rúbrica publicada por el docente.
+
+Antes de entregar, ejecuta tu solución con los datos de prueba del enunciado y verifica que el resultado coincida con lo esperado.$txt$, 2)
+) AS m(semana, orden_clase, titulo, resumen, cuerpo, orden)
+  ON m.semana = c.semana_numero AND m.orden_clase = c.orden
+ORDER BY 1, 2, 6;
 
 -- ---------------------------------------------------------------------
 -- Actividades (prácticas, tareas y exámenes)
