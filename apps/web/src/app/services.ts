@@ -6,7 +6,11 @@ import {
   MockSeccionAdapter,
   MockTutorAdapter,
 } from "@algo/adapters-mock";
-import { HttpAuthAdapter, HttpSeccionAdapter } from "@algo/adapters-http";
+import {
+  HttpAuthAdapter,
+  HttpContentAdapter,
+  HttpSeccionAdapter,
+} from "@algo/adapters-http";
 import type {
   AssignmentPort,
   AuthPort,
@@ -43,11 +47,12 @@ export function createServices(): Services {
 
   const config = { baseUrl: backend.replace(/\/+$/, "") };
 
-  // Autenticación y secciones ya hablan con la API real. El resto sigue en
-  // mocks hasta que existan sus endpoints (contenido, tutor, runner, actividades).
+  // Autenticación, secciones y contenido ya hablan con la API real. El tutor,
+  // el runner y las actividades siguen en mocks hasta tener sus endpoints.
   return {
     ...mockServices(),
     auth: new HttpAuthAdapter(config),
     secciones: new HttpSeccionAdapter(config),
+    content: new HttpContentAdapter(config),
   };
 }

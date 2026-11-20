@@ -14,6 +14,7 @@ import {
   type Usuario,
 } from "./repository.js";
 import { seccionesDeSesion } from "./scopes.js";
+import { ID_RE, parsear } from "../validacion.js";
 import {
   enviarCookieSesion,
   exigirSesion,
@@ -99,25 +100,6 @@ const registerSchema = z.object({
     ),
 });
 
-/** Evita ids fuera del rango de `bigint` antes de tocar PostgreSQL. */
-const SECCION_ID_RE = /^\d{1,18}$/;
-
-function parsear<T extends z.ZodType>(
-  schema: T,
-  data: unknown,
-): z.output<T> {
-  const result = schema.safeParse(data);
-  if (!result.success) {
-    throw errores.validacion(
-      result.error.issues.map((issue) => ({
-        campo: issue.path.join("."),
-        mensaje: issue.message,
-      })),
-    );
-  }
-  return result.data;
-}
-
 function normalizarEmail(email: string): string {
   return email.trim().toLowerCase();
 }
@@ -172,7 +154,7 @@ export function registerAuthRoutes(
     const data = parsear(registerSchema, request.body);
 
     if (
-      !SECCION_ID_RE.test(data.seccionId) ||
+      !ID_RE.test(data.seccionId) ||
       !(await seccionExiste(pool, data.seccionId))
     ) {
       throw errores.seccionInvalida();

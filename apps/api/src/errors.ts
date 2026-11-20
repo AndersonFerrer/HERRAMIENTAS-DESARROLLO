@@ -4,6 +4,8 @@ export type CodigoError =
   | "no_autenticado"
   | "email_en_uso"
   | "seccion_invalida"
+  | "no_encontrado"
+  | "no_autorizado"
   | "interno";
 
 export interface ErrorBody {
@@ -59,6 +61,10 @@ export const errores = {
       "seccion_invalida",
       "La sección elegida no existe. Actualiza la lista e inténtalo otra vez.",
     ),
+  noEncontrado: (mensaje = "No encontramos lo que buscas.") =>
+    new AppError(404, "no_encontrado", mensaje),
+  noAutorizado: (mensaje = "No tienes permiso para esta acción.") =>
+    new AppError(403, "no_autorizado", mensaje),
   interno: () =>
     new AppError(500, "interno", "No pudimos procesar la petición."),
 };

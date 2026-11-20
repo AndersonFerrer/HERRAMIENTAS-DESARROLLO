@@ -34,9 +34,10 @@ interface ErrorApi {
 
 async function peticion<T>(
   config: HttpConfig,
-  metodo: "GET" | "POST",
+  metodo: "GET" | "POST" | "PUT",
   ruta: string,
   cuerpo?: unknown,
+  opciones: { nuloEn404?: boolean } = {},
 ): Promise<T> {
   const token = config.getToken?.() ?? null;
   const headers: Record<string, string> = { Accept: "application/json" };
@@ -58,6 +59,7 @@ async function peticion<T>(
   }
 
   if (respuesta.status === 204) return undefined as T;
+  if (respuesta.status === 404 && opciones.nuloEn404) return null as T;
 
   const payload = (await respuesta.json().catch(() => null)) as
     | (ErrorApi & T)
@@ -129,14 +131,35 @@ export class HttpContentAdapter implements ContentPort {
   constructor(config: HttpConfig) {
     this.config = config;
   }
-  async listWeeks(_s: string): Promise<Week[]> {
-    throw notReady(`GET ${this.config.baseUrl}/weeks`);
+
+  listWeeks(seccionId: string): Promise<Week[]> {
+    const query = seccionId
+      ? `?seccionId=${encodeURIComponent(seccionId)}`
+      : "";
+    return peticion<Week[]>(this.config, "GET", `/semanas${query}`);
   }
-  async getClass(_id: string): Promise<CourseClass | null> {
-    throw notReady("getClass");
+
+  getClass(classId: string): Promise<CourseClass | null> {
+    return peticion<CourseClass | null>(
+      this.config,
+      "GET",
+      `/clases/${encodeURIComponent(classId)}`,
+      undefined,
+      { nuloEn404: true },
+    );
   }
-  async updateClassSection(): Promise<ClassSection> {
-    throw notReady("updateClassSection");
+
+  updateClassSection(
+    classId: string,
+    sectionId: string,
+    patch: { titulo?: string; resumen?: string; cuerpo?: string },
+  ): Promise<ClassSection> {
+    return peticion<ClassSection>(
+      this.config,
+      "PUT",
+      `/clases/${encodeURIComponent(classId)}/materiales/${encodeURIComponent(sectionId)}`,
+      patch,
+    );
   }
 }
 
