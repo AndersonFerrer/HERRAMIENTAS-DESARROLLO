@@ -26,12 +26,12 @@ S10. Verificación: tests de integración de contenido (aislamiento por sesión,
 
 ## Tasks
 
-- T1 [S1, S2, S3] Reescribir el contenido del sílabo en `db/02_seed.sql`. — complete; inline; commits 2a8a0b8 + completion unit; SQL rebuild: 18 weeks, 36 classes, 216 materials
+- T1 [S1, S2, S3] Reescribir el contenido del sílabo en `db/02_seed.sql`. — complete; inline; commits 2a8a0b8 + 0ecc394; SQL rebuild: 18 weeks, 36 classes, 216 materials
 - T2 [S4, S5, S6] Endpoints de contenido y aislamiento por sección. — complete; existing implementation 491987f; verified inline/orchestrated; section access and editing tests passed
 - T3 [S9] `HttpContentAdapter` + `services.ts`. — complete; existing implementation 491987f; HTTP adapter selection inspected; API/web builds passed
 - T4 [S7, S8] Intérprete PSeInt y `POST /runner/run`. — complete; existing implementation 08ecd1a; interpreter and limits tests passed
 - T5 [S9] `HttpRunnerAdapter` + `services.ts`. — complete; existing implementation 08ecd1a; HTTP adapter selection inspected; API/web builds passed
-- T6 [S10] Tests, rebuild, builds y verificación. — complete; inline corrections, delegated long checks (output-budget trigger); 81/81 tests, rebuild, both builds passed
+- T6 [S10] Tests, rebuild, builds y verificación. — complete; commit 0ecc394; inline corrections, delegated long checks (output-budget trigger); 81/81 tests, rebuild, both builds passed
 
 ## Log
 
@@ -54,3 +54,5 @@ L7 (RED/GREEN): Original SQL load failed with exit 3 near the missing separator.
 L8 (closure verification): Focused correction check passed 16/16. Final full isolated suite passed 81/81 tests in 17 suites, zero skipped. API and web builds passed. Public rebuild passed against the disposable cluster on 127.0.0.1:55439; 216 materials, zero invalid class/section pairs (two blocks, theory first, example/challenge second). Differential SQL loads preserved 18 weeks, 36 classes, 8 users, 3 sections and 7 activities; only material count changed 132 -> 216. S3 calendar/weights checked against seed. S9 adapter wiring inspected and compiled; browser check not performed (not required by S10). Initial two failing checks are resolved.
 
 L9 (delivery): Completion unit includes inherited seed expansion, corrected SQL separators, seven missing theory blocks, content regression assertions, explicit NotaMaxima sentinel/output fixture and API endpoint documentation. Approximately 430 authored lines is one coherent content completion; no artificial split. Rollback boundary: this completion unit's seed/test/README changes; previous content/runner API commits remain independent. Risk: none. RDD disabled/unmanaged by existing global preference; no review transaction, push or PR. Applying the seed to the user's existing database is deliberately not performed: db/rebuild.sh is destructive and requires a separately chosen data-preservation approach.
+
+L10: Completion committed locally as `0ecc394` (`fix(content): complete syllabus materials and verify runner examples`), 436 insertions + 14 deletions including logbook. Existing branch retained. No remote publishing. Disposable cluster stopped and scratch removed at session closure.
