@@ -180,8 +180,11 @@ export class HttpRunnerAdapter implements PseudocodeRunnerPort {
   constructor(config: HttpConfig) {
     this.config = config;
   }
-  async run(_c: string, _e: string[]): Promise<RunResult> {
-    throw notReady(`POST ${this.config.baseUrl}/runner/run`);
+  run(codigo: string, entradas: string[]): Promise<RunResult> {
+    return peticion<RunResult>(this.config, "POST", "/runner/run", {
+      codigo,
+      entradas,
+    });
   }
 }
 

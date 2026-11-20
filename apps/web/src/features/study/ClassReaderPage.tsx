@@ -54,9 +54,7 @@ export default function ClassReaderPage() {
         <ArrowLeft size={16} aria-hidden="true" /> Índice de semanas
       </Link>
       <h1>{clase.titulo}</h1>
-      <p className="algo-meta">
-        Semana {clase.week} · {clase.id}
-      </p>
+      <p className="algo-meta">Semana {clase.week}</p>
 
       <div className="reader__layout">
         <div className="reader__cols">

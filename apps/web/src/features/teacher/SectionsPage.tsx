@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronDown, ChevronRight, Pencil, Save } from "lucide-react";
 import { Button, Card, Field } from "@algo/ui";
-import type { CourseClass, Week } from "@algo/ports";
+import type { CourseClass, SeccionResumen, Week } from "@algo/ports";
 import { SECTIONS, USERS } from "@algo/mock-data";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
@@ -97,19 +97,23 @@ function EditorSeccion({
 
 export default function SectionsPage() {
   const { user } = useAuth();
-  const { content } = useServices();
+  const { content, secciones: seccionesPort } = useServices();
   const [weeks, setWeeks] = useState<Week[] | null>(null);
-  const [semana, setSemana] = useState(3);
-  const [claseId, setClaseId] = useState("s3-c1");
+  const [listaSecciones, setListaSecciones] = useState<SeccionResumen[] | null>(null);
+  const [semanaPedida, setSemanaPedida] = useState<number | null>(null);
+  const [clasePedida, setClasePedida] = useState<string | null>(null);
   const [clase, setClase] = useState<CourseClass | null>(null);
   const [version, setVersion] = useState(0);
 
   const [editandoSec, setEditandoSec] = useState<string | null>(null);
   const [codigo, setCodigo] = useState("");
 
-  const secciones = SECTIONS.filter((s) => user?.seccionIds.includes(s.id));
-  const alumnosDe = (secId: string) =>
-    USERS.filter((u) => u.rol === "alumno" && u.seccionIds.includes(secId));
+  useEffect(() => {
+    seccionesPort
+      .listarSecciones()
+      .then(setListaSecciones)
+      .catch(() => setListaSecciones([]));
+  }, [seccionesPort]);
 
   useEffect(() => {
     content
@@ -118,11 +122,44 @@ export default function SectionsPage() {
       .catch(() => setWeeks([]));
   }, [content, user?.seccionIds]);
 
+  const misSecciones = (listaSecciones ?? []).filter(
+    (s) => !user?.seccionIds.length || user.seccionIds.includes(s.id),
+  );
+
+  // El listado de alumnos sigue viniendo de los datos mock: la API todavía no
+  // expone matrículas. Se empareja por código para funcionar con ids reales.
+  function alumnosDe(seccion: SeccionResumen) {
+    const mock = SECTIONS.find((x) => x.codigo === seccion.codigo);
+    const ids = new Set(
+      [seccion.id, mock?.id].filter((x): x is string => Boolean(x)),
+    );
+    return USERS.filter(
+      (u) => u.rol === "alumno" && u.seccionIds.some((id) => ids.has(id)),
+    );
+  }
+
+  const semanas = weeks ?? [];
+  const semana =
+    semanas.find((w) => w.numero === semanaPedida) ?? semanas[0] ?? null;
+  const clasesDeSemana = semana?.clases ?? [];
+  const claseId =
+    clasePedida && clasesDeSemana.some((c) => c.id === clasePedida)
+      ? clasePedida
+      : (clasesDeSemana[0]?.id ?? "");
+
   useEffect(() => {
+    if (!claseId) {
+      setClase(null);
+      return;
+    }
+    let vivo = true;
     content
       .getClass(claseId)
-      .then(setClase)
-      .catch(() => setClase(null));
+      .then((c) => vivo && setClase(c))
+      .catch(() => vivo && setClase(null));
+    return () => {
+      vivo = false;
+    };
   }, [content, claseId, version]);
 
   function guardarCodigo(secId: string) {
@@ -137,51 +174,55 @@ export default function SectionsPage() {
       <p className="algo-meta">Grupos y material por semana</p>
 
       <div className="secc__grid">
-        {secciones.map((s) => (
-          <Card key={s.id}>
-            <span className="algo-mono secc__tag">{s.id}</span>
-            {editandoSec === s.id ? (
-              <div className="secc__form">
-                <Field label="Código de sección">
-                  <input
-                    className="algo-input"
-                    value={codigo}
-                    onChange={(e) => setCodigo(e.target.value)}
-                  />
-                </Field>
-                <Button onClick={() => guardarCodigo(s.id)}>Guardar</Button>
-              </div>
-            ) : (
-              <>
-                <h3>
-                  {s.codigo} · {s.horario}
-                </h3>
-                <p>
-                  {alumnosDe(s.id).length} alumno(s):{" "}
-                  {alumnosDe(s.id)
-                    .map((a) => a.nombre)
-                    .join(", ") || "sin alumnos mock"}
-                </p>
-                <p>
-                  <Link to={`/docente/secciones/${s.id}/notas`} className="link-icon">
-                    Registro de notas <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
-                </p>
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setCodigo(s.codigo);
-                    setEditandoSec(s.id);
-                  }}
-                >
-                  <span className="link-icon">
-                    <Pencil size={15} aria-hidden="true" /> Modificar sección
-                  </span>
-                </Button>
-              </>
-            )}
-          </Card>
-        ))}
+        {misSecciones.map((s) => {
+          const alumnos = alumnosDe(s);
+          return (
+            <Card key={s.id}>
+              <span className="algo-mono secc__tag">{s.codigo}</span>
+              {editandoSec === s.id ? (
+                <div className="secc__form">
+                  <Field label="Código de sección">
+                    <input
+                      className="algo-input"
+                      value={codigo}
+                      onChange={(e) => setCodigo(e.target.value)}
+                    />
+                  </Field>
+                  <Button onClick={() => guardarCodigo(s.id)}>Guardar</Button>
+                </div>
+              ) : (
+                <>
+                  <h3>
+                    {s.codigo} · {s.horario}
+                  </h3>
+                  <p>
+                    {alumnos.length} alumno(s):{" "}
+                    {alumnos.map((a) => a.nombre).join(", ") || "sin alumnos registrados"}
+                  </p>
+                  <p>
+                    <Link
+                      to={`/docente/secciones/${s.id}/notas`}
+                      className="link-icon"
+                    >
+                      Registro de notas <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  </p>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setCodigo(s.codigo);
+                      setEditandoSec(s.id);
+                    }}
+                  >
+                    <span className="link-icon">
+                      <Pencil size={15} aria-hidden="true" /> Modificar sección
+                    </span>
+                  </Button>
+                </>
+              )}
+            </Card>
+          );
+        })}
       </div>
 
       <h2>Sesiones de material por semana</h2>
@@ -195,14 +236,13 @@ export default function SectionsPage() {
           <Field label="Semana">
             <select
               className="algo-select"
-              value={semana}
+              value={semana?.numero ?? ""}
               onChange={(e) => {
-                const n = Number(e.target.value);
-                setSemana(n);
-                setClaseId(`s${n}-c1`);
+                setSemanaPedida(Number(e.target.value));
+                setClasePedida(null);
               }}
             >
-              {(weeks ?? []).map((w) => (
+              {semanas.map((w) => (
                 <option key={w.numero} value={w.numero}>
                   {w.titulo}
                 </option>
@@ -213,21 +253,23 @@ export default function SectionsPage() {
             <select
               className="algo-select"
               value={claseId}
-              onChange={(e) => setClaseId(e.target.value)}
+              onChange={(e) => setClasePedida(e.target.value)}
             >
-              {weeks
-                ?.find((w) => w.numero === semana)
-                ?.clases.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.titulo}
-                  </option>
-                ))}
+              {clasesDeSemana.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.titulo}
+                </option>
+              ))}
             </select>
           </Field>
         </Card>
 
         <div>
-          {!clase ? (
+          {!weeks ? (
+            <p>Cargando clases…</p>
+          ) : !claseId ? (
+            <p>Esta semana no tiene clases disponibles.</p>
+          ) : !clase ? (
             <p>Cargando clase…</p>
           ) : (
             clase.secciones.map((s) => (

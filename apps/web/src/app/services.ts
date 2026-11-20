@@ -9,6 +9,7 @@ import {
 import {
   HttpAuthAdapter,
   HttpContentAdapter,
+  HttpRunnerAdapter,
   HttpSeccionAdapter,
 } from "@algo/adapters-http";
 import type {
@@ -47,12 +48,13 @@ export function createServices(): Services {
 
   const config = { baseUrl: backend.replace(/\/+$/, "") };
 
-  // Autenticación, secciones y contenido ya hablan con la API real. El tutor,
-  // el runner y las actividades siguen en mocks hasta tener sus endpoints.
+  // Autenticación, secciones, contenido y runner ya hablan con la API real.
+  // El tutor y las actividades siguen en mocks hasta tener sus endpoints.
   return {
     ...mockServices(),
     auth: new HttpAuthAdapter(config),
     secciones: new HttpSeccionAdapter(config),
     content: new HttpContentAdapter(config),
+    runner: new HttpRunnerAdapter(config),
   };
 }
