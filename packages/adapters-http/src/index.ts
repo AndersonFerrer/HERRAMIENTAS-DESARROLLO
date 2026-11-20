@@ -1,4 +1,5 @@
 import type {
+  AlumnoResumen,
   Assignment,
   AssignmentPort,
   AuthPort,
@@ -34,7 +35,7 @@ interface ErrorApi {
 
 async function peticion<T>(
   config: HttpConfig,
-  metodo: "GET" | "POST" | "PUT",
+  metodo: "GET" | "POST" | "PUT" | "DELETE",
   ruta: string,
   cuerpo?: unknown,
   opciones: { nuloEn404?: boolean } = {},
@@ -123,6 +124,18 @@ export class HttpSeccionAdapter implements SeccionPort {
   listarSecciones(): Promise<SeccionResumen[]> {
     return peticion<SeccionResumen[]>(this.config, "GET", "/secciones");
   }
+
+  listarMias(): Promise<SeccionResumen[]> {
+    return peticion(this.config, "GET", "/secciones/mias");
+  }
+
+  listarAlumnos(seccionId: string): Promise<AlumnoResumen[]> {
+    return peticion(this.config, "GET", `/secciones/${encodeURIComponent(seccionId)}/alumnos`);
+  }
+
+  actualizar(seccionId: string, patch: { codigo?: string; horario?: string }): Promise<SeccionResumen> {
+    return peticion(this.config, "PUT", `/secciones/${encodeURIComponent(seccionId)}`, patch);
+  }
 }
 
 export class HttpContentAdapter implements ContentPort {
@@ -139,11 +152,12 @@ export class HttpContentAdapter implements ContentPort {
     return peticion<Week[]>(this.config, "GET", `/semanas${query}`);
   }
 
-  getClass(classId: string): Promise<CourseClass | null> {
+  getClass(classId: string, seccionId?: string): Promise<CourseClass | null> {
+    const query = seccionId ? `?seccionId=${encodeURIComponent(seccionId)}` : "";
     return peticion<CourseClass | null>(
       this.config,
       "GET",
-      `/clases/${encodeURIComponent(classId)}`,
+      `/clases/${encodeURIComponent(classId)}${query}`,
       undefined,
       { nuloEn404: true },
     );
@@ -194,25 +208,37 @@ export class HttpAssignmentAdapter implements AssignmentPort {
   constructor(config: HttpConfig) {
     this.config = config;
   }
-  async listForAlumno(_id: string): Promise<Assignment[]> {
-    throw notReady("listForAlumno");
+
+  listForAlumno(_alumnoId: string, seccionId?: string): Promise<Assignment[]> {
+    return this.listar(seccionId);
   }
-  async listForDocente(_id: string): Promise<Assignment[]> {
-    throw notReady("listForDocente");
+
+  listForDocente(_docenteId: string, seccionId?: string): Promise<Assignment[]> {
+    return this.listar(seccionId);
   }
-  async create(_i: Omit<Assignment, "id">): Promise<Assignment> {
-    throw notReady("create");
+
+  private listar(seccionId?: string): Promise<Assignment[]> {
+    const query = seccionId ? `?seccionId=${encodeURIComponent(seccionId)}` : "";
+    return peticion(this.config, "GET", `/actividades${query}`);
   }
-  async actualizar(): Promise<Assignment> {
-    throw notReady("actualizar");
+
+  create(input: Omit<Assignment, "id">): Promise<Assignment> {
+    return peticion(this.config, "POST", "/actividades", input);
   }
-  async duplicar(): Promise<Assignment> {
-    throw notReady("duplicar");
+
+  actualizar(id: string, patch: Partial<Omit<Assignment, "id">>): Promise<Assignment> {
+    return peticion(this.config, "PUT", `/actividades/${encodeURIComponent(id)}`, patch);
   }
-  async get(_id: string): Promise<Assignment | null> {
-    throw notReady("get");
+
+  duplicar(id: string, seccionDestinoId: string): Promise<Assignment> {
+    return peticion(this.config, "POST", `/actividades/${encodeURIComponent(id)}/duplicar`, { seccionDestinoId });
   }
-  async eliminar(_id: string): Promise<void> {
-    throw notReady("eliminar");
+
+  get(id: string): Promise<Assignment | null> {
+    return peticion(this.config, "GET", `/actividades/${encodeURIComponent(id)}`, undefined, { nuloEn404: true });
+  }
+
+  eliminar(id: string): Promise<void> {
+    return peticion(this.config, "DELETE", `/actividades/${encodeURIComponent(id)}`);
   }
 }

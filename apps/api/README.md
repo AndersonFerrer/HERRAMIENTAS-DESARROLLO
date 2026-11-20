@@ -45,6 +45,8 @@ Los tests **recrean** `algo_plataforma_test` en cada corrida: no tocan
 | `GET` | `/health` | no | Estado del servicio |
 | `GET` | `/secciones` | no | Secciones para el selector de registro |
 | `GET` | `/secciones/mias` | sí | Secciones visibles para la sesión |
+| `GET` | `/secciones/:id/alumnos` | docente dueño | Alumnos activos con matrícula activa; devuelve solo `id`, `nombre` y `email` |
+| `PUT` | `/secciones/:id` | docente dueño | Actualiza `codigo` y/o `horario`; código duplicado responde 409 |
 | `POST` | `/auth/login` | no | Inicia sesión, setea cookie httpOnly |
 | `POST` | `/auth/register` | no | Crea **alumno** con perfil (`sexo`, `fechaNacimiento`) y lo matricula en una sección |
 | `GET` | `/auth/me` | sí | Usuario de la sesión con sus `seccionIds` |
@@ -53,15 +55,46 @@ Los tests **recrean** `algo_plataforma_test` en cada corrida: no tocan
 | `GET` | `/clases/:claseId` | sí | Clase con materiales de las secciones visibles |
 | `PUT` | `/clases/:claseId/materiales/:materialId` | docente dueño | Actualiza `titulo`, `resumen` y/o `cuerpo` del bloque |
 | `POST` | `/runner/run` | sí | Ejecuta `{ codigo, entradas }` y devuelve `{ salidas, errores, exitCode }` |
+| `GET` | `/actividades?seccionId=` | sí | Actividades de secciones visibles; alumnos no ven borradores |
+| `GET` | `/actividades/:id` | sí | Actividad visible con rúbrica; invisible o inexistente responde 404 |
+| `POST` | `/actividades` | docente dueño | Crea actividad y criterios en una transacción; responde 201 |
+| `PUT` | `/actividades/:id` | docente dueño | Edición parcial, validada contra la actividad completa |
+| `POST` | `/actividades/:id/duplicar` | docente dueño | `{ seccionDestinoId }`; copia con nuevos IDs y estado borrador; responde 201 |
+| `DELETE` | `/actividades/:id` | docente dueño | Elimina si no tiene entregas; responde 204 o 409 si existen |
 
 El runner interpreta el subconjunto PSeInt del curso, no la aplicación PSeInt completa.
 Límites: código de 8 KB, 20 entradas de hasta 200 caracteres, 500 líneas de salida
 y 100 000 pasos. Los errores de ejecución se devuelven en `errores` con `exitCode: 1`;
 los errores de validación HTTP conservan el formato de error de la API.
 
-El frontend usa contenido y runner HTTP cuando `VITE_BACKEND_URL` está definido.
-El tutor y las actividades/entregas siguen usando adaptadores mock; no se persisten
-por estos endpoints.
+El frontend usa autenticación, secciones, contenido, actividades y runner HTTP cuando
+`VITE_BACKEND_URL` está definido. El tutor y la persistencia de entregas/notas todavía
+no tienen endpoints en este avance. No mezclar entregas locales de demostración con
+actividades reales para calcular pendientes o notas.
+
+### Actividades y aislamiento por sección
+
+La sesión determina el docente o alumno; los IDs de usuario enviados por el cliente
+no otorgan permisos. `seccionId` filtra las secciones autorizadas, no cambia el dueño.
+El docente crea en una sección propia y el alumno consulta solo sus matrículas activas.
+Una actividad publicada o cerrada es visible al alumno, un borrador nunca lo es.
+
+El cuerpo de creación usa `tipo`, `estado`, `titulo`, `seccionId`, `instrucciones`,
+`ventanaInicio`, `ventanaFin`, `duracionMin` opcional y `rubrica`. Cada criterio lleva
+`nombre`, `maxPuntos` y `descripcion` opcional; los IDs definitivos los asigna la base.
+Las fechas son ISO 8601 con zona; el fin debe ser posterior al inicio. Una rúbrica
+suma como máximo 20 puntos y no admite nombres repetidos. La duración va de 5 a 480
+minutos; `null` en una edición quita el límite.
+
+Una edición inválida revierte por completo. Las operaciones sobre una actividad se
+serializan bloqueando su fila dentro de la transacción. Si ya tiene entregas, no se
+puede eliminar ni mover a otra sección. Si sus criterios ya se utilizaron para
+calificar, no se puede reemplazar la rúbrica: responde 409 sin cambios parciales.
+Enviar la misma rúbrica al editar otros campos conserva sus IDs y calificaciones.
+La duplicación comprueba origen y destino y siempre produce un borrador independiente.
+
+No se requieren migraciones ni reconstruir la base para estas rutas: se reutilizan
+las tablas existentes. **No ejecutar `db/rebuild.sh` para activar esta funcionalidad.**
 
 Errores siempre con la forma `{ "error": { "codigo", "mensaje" } }`.
 

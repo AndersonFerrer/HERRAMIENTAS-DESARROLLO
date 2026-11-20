@@ -1,4 +1,5 @@
 import type {
+  AlumnoResumen,
   AppMode,
   Assignment,
   AssignmentPort,
@@ -126,6 +127,31 @@ export class MockSeccionAdapter implements SeccionPort {
         USERS.find((u) => u.id === s.docenteId)?.nombre ?? "Docente de sección",
     }));
   }
+
+  async listarMias(): Promise<SeccionResumen[]> {
+    const user = await new MockAuthAdapter().me();
+    return (await this.listarSecciones()).filter((s) => user?.seccionIds.includes(s.id));
+  }
+
+  async listarAlumnos(seccionId: string): Promise<AlumnoResumen[]> {
+    if (!(await this.listarMias()).some((s) => s.id === seccionId)) {
+      throw new Error("No puedes consultar esta sección.");
+    }
+    return [...USERS, ...extraUsers()]
+      .filter((u) => u.rol === "alumno" && u.seccionIds.includes(seccionId))
+      .map(({ id, nombre, email }) => ({ id, nombre, email }));
+  }
+
+  async actualizar(seccionId: string, patch: { codigo?: string; horario?: string }): Promise<SeccionResumen> {
+    const user = await new MockAuthAdapter().me();
+    if (user?.rol !== "docente" || !user.seccionIds.includes(seccionId)) {
+      throw new Error("No puedes modificar esta sección.");
+    }
+    const section = SECTIONS.find((s) => s.id === seccionId);
+    if (!section) throw new Error("Sección no encontrada.");
+    Object.assign(section, patch);
+    return (await this.listarSecciones()).find((s) => s.id === seccionId)!;
+  }
 }
 
 export class MockContentAdapter implements ContentPort {
@@ -136,7 +162,7 @@ export class MockContentAdapter implements ContentPort {
     return this.weeks;
   }
 
-  async getClass(classId: string): Promise<CourseClass | null> {
+  async getClass(classId: string, _seccionId?: string): Promise<CourseClass | null> {
     await delay(200);
     for (const w of this.weeks) {
       const c = w.clases.find((k) => k.id === classId);
@@ -288,19 +314,19 @@ export class MockAssignmentAdapter implements AssignmentPort {
     return [...ASSIGNMENTS, ...this.creadas];
   }
 
-  async listForAlumno(alumnoId: string): Promise<Assignment[]> {
+  async listForAlumno(alumnoId: string, seccionId?: string): Promise<Assignment[]> {
     await delay(200);
     const user = USERS.find((u) => u.id === alumnoId);
     if (!user) return [];
     return this.todas().filter(
-      (a) => user.seccionIds.includes(a.seccionId) && a.estado !== "borrador",
+      (a) => user.seccionIds.includes(a.seccionId) && a.estado !== "borrador" && (!seccionId || a.seccionId === seccionId),
     );
   }
 
-  async listForDocente(docenteId: string): Promise<Assignment[]> {
+  async listForDocente(docenteId: string, seccionId?: string): Promise<Assignment[]> {
     await delay(200);
     const secciones = USERS.find((u) => u.id === docenteId)?.seccionIds ?? [];
-    return this.todas().filter((a) => secciones.includes(a.seccionId));
+    return this.todas().filter((a) => secciones.includes(a.seccionId) && (!seccionId || a.seccionId === seccionId));
   }
 
   async create(input: Omit<Assignment, "id">): Promise<Assignment> {

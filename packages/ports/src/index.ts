@@ -17,6 +17,12 @@ export interface SeccionResumen {
   docente: string;
 }
 
+export interface AlumnoResumen {
+  id: string;
+  nombre: string;
+  email: string;
+}
+
 export interface RegistroInput {
   nombre: string;
   email: string;
@@ -145,11 +151,14 @@ export interface AuthPort {
 
 export interface SeccionPort {
   listarSecciones(): Promise<SeccionResumen[]>;
+  listarMias(): Promise<SeccionResumen[]>;
+  listarAlumnos(seccionId: string): Promise<AlumnoResumen[]>;
+  actualizar(seccionId: string, patch: { codigo?: string; horario?: string }): Promise<SeccionResumen>;
 }
 
 export interface ContentPort {
   listWeeks(seccionId: string): Promise<Week[]>;
-  getClass(classId: string): Promise<CourseClass | null>;
+  getClass(classId: string, seccionId?: string): Promise<CourseClass | null>;
   /** Solo docente: modifica una sección de material de su sección. */
   updateClassSection(
     classId: string,
@@ -171,8 +180,8 @@ export interface PseudocodeRunnerPort {
 }
 
 export interface AssignmentPort {
-  listForAlumno(alumnoId: string): Promise<Assignment[]>;
-  listForDocente(docenteId: string): Promise<Assignment[]>;
+  listForAlumno(alumnoId: string, seccionId?: string): Promise<Assignment[]>;
+  listForDocente(docenteId: string, seccionId?: string): Promise<Assignment[]>;
   create(input: Omit<Assignment, "id">): Promise<Assignment>;
   /** Solo docente: edita cualquier campo programable de su actividad. */
   actualizar(id: string, patch: Partial<Omit<Assignment, "id">>): Promise<Assignment>;
