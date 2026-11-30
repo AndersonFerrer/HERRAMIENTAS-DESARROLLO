@@ -64,12 +64,15 @@ function aMaterial(fila: FilaMaterial): MaterialRecuperado {
 
 /**
  * Búsqueda de texto completo en español acotada por sección (y por clase, si
- * viene): `plainto_tsquery` contra título, resumen y cuerpo, `ts_rank`
- * descendente y empate por `clase.orden`, `material.orden`. Tope 3.
+ * viene). El tsquery es el **OR** de los lexemas de la pregunta: con
+ * `plainto_tsquery` (AND) una sola palabra que el material no usa — «usan» en
+ * «¿cómo se declaran y usan las variables?» — anulaba toda la búsqueda y el
+ * tutor caía al fallback aunque la semana 4 tuviera el tema. `ts_rank`
+ * descendente y tope 3.
  *
- * Si no hay coincidencia léxica devuelve los primeros materiales de la sección
- * en orden de lectura y lo señala con `sinCoincidencia`, para que la respuesta
- * no aparente una fuente que no existe.
+ * Si ningún lexema aparece en la sección devuelve los primeros materiales en
+ * orden de lectura y lo señala con `sinCoincidencia`, para que la respuesta no
+ * aparente una fuente que no existe.
  */
 export async function recuperarMateriales(
   pool: Pool,
@@ -79,16 +82,25 @@ export async function recuperarMateriales(
   const claseId = params.classId ?? null;
 
   const { rows } = await pool.query<FilaMaterial>(
-    `select ${CAMPOS}
-       from materiales_clase m
-       join clases c on c.id = m.clase_id
-      where m.seccion_id = $1
-        and ($2::bigint is null or m.clase_id = $2)
-        and to_tsvector('spanish', ${TEXTO_BUSCABLE})
-            @@ plainto_tsquery('spanish', $3)
-      order by ts_rank(to_tsvector('spanish', ${TEXTO_BUSCABLE}),
-                       plainto_tsquery('spanish', $3)) desc,
-               c.orden, m.orden, c.semana_numero, m.id
+    `with consulta as (
+       select coalesce(
+         (select string_agg(lexema, ' | ')::tsquery
+            from unnest(tsvector_to_array(to_tsvector('spanish', $3))) as lexema),
+         ''::tsquery
+       ) as q
+     ), candidatos as (
+       select ${CAMPOS}, to_tsvector('spanish', ${TEXTO_BUSCABLE}) as documento
+         from materiales_clase m
+         join clases c on c.id = m.clase_id
+        where m.seccion_id = $1
+          and ($2::bigint is null or m.clase_id = $2)
+     )
+     select "materialId", "claseId", semana, "claseOrden", titulo, resumen, cuerpo
+       from candidatos, consulta
+      where consulta.q <> ''::tsquery
+        and documento @@ consulta.q
+      order by ts_rank(documento, consulta.q) desc,
+               "semana", "claseOrden", "materialId"
       limit $4`,
     [seccionId, claseId, pregunta, LIMITE_MATERIALES],
   );
