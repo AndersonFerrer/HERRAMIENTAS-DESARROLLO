@@ -17,7 +17,7 @@ shell o usa `node --env-file=.env dist/index.js`.
 
 | Variable | Default | Descripción |
 |---|---|---|
-| `PORT` | `3001` | Puerto HTTP |
+| `PORT` | `3000` | Puerto HTTP |
 | `DATABASE_URL` | `postgresql://localhost:5432/algo_plataforma` | Conexión a PostgreSQL |
 | `CORS_ORIGIN` | `http://localhost:5173` | Origen permitido (Vite) |
 | `SESSION_TTL_HOURS` | `8` | Vida de la sesión |

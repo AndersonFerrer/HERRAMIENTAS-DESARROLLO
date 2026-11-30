@@ -13,11 +13,11 @@ const DEFAULT_DATABASE_URL = "postgresql://localhost:5432/algo_plataforma";
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const nodeEnv = env.NODE_ENV ?? "development";
   const ttl = Number(env.SESSION_TTL_HOURS ?? 8);
-  const port = Number(env.PORT ?? 3001);
+  const port = Number(env.PORT ?? 3000);
 
   return {
     nodeEnv,
-    port: Number.isInteger(port) && port > 0 ? port : 3001,
+    port: Number.isInteger(port) && port > 0 ? port : 3000,
     databaseUrl: env.DATABASE_URL || DEFAULT_DATABASE_URL,
     corsOrigin: env.CORS_ORIGIN || "http://localhost:5173",
     sessionTtlHours: Number.isFinite(ttl) && ttl > 0 ? ttl : 8,
