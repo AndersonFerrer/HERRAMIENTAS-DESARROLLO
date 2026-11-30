@@ -6,6 +6,11 @@ import type {
   ClassSection,
   ContentPort,
   CourseClass,
+  EntregaDetalle,
+  EntregaPort,
+  EntregaResumen,
+  IncidenciaEntrada,
+  NotaEntrada,
   PseudocodeRunnerPort,
   RegistroInput,
   RunResult,
@@ -240,5 +245,48 @@ export class HttpAssignmentAdapter implements AssignmentPort {
 
   eliminar(id: string): Promise<void> {
     return peticion(this.config, "DELETE", `/actividades/${encodeURIComponent(id)}`);
+  }
+}
+
+export class HttpEntregaAdapter implements EntregaPort {
+  private readonly config: HttpConfig;
+
+  constructor(config: HttpConfig) {
+    this.config = config;
+  }
+
+  registrarEntrega(input: {
+    assignmentId: string;
+    codigo: string;
+    incidencias?: IncidenciaEntrada[];
+  }): Promise<EntregaResumen> {
+    return peticion(this.config, "POST", "/entregas", input);
+  }
+
+  listarEntregas(): Promise<EntregaResumen[]> {
+    return peticion(this.config, "GET", "/entregas/mias");
+  }
+
+  listarEntregasPorSeccion(seccionId: string): Promise<EntregaResumen[]> {
+    return peticion(
+      this.config,
+      "GET",
+      `/entregas?seccionId=${encodeURIComponent(seccionId)}`,
+    );
+  }
+
+  obtenerEntrega(id: string): Promise<EntregaDetalle | null> {
+    return peticion(this.config, "GET", `/entregas/${encodeURIComponent(id)}`, undefined, {
+      nuloEn404: true,
+    });
+  }
+
+  calificarEntrega(id: string, nota: NotaEntrada): Promise<EntregaDetalle> {
+    return peticion(
+      this.config,
+      "PUT",
+      `/entregas/${encodeURIComponent(id)}/calificacion`,
+      nota,
+    );
   }
 }

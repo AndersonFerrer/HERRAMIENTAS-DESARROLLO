@@ -2,6 +2,7 @@ import {
   MockAssignmentAdapter,
   MockAuthAdapter,
   MockContentAdapter,
+  MockEntregaAdapter,
   MockRunnerAdapter,
   MockSeccionAdapter,
   MockTutorAdapter,
@@ -10,6 +11,7 @@ import {
   HttpAssignmentAdapter,
   HttpAuthAdapter,
   HttpContentAdapter,
+  HttpEntregaAdapter,
   HttpRunnerAdapter,
   HttpSeccionAdapter,
 } from "@algo/adapters-http";
@@ -17,6 +19,7 @@ import type {
   AssignmentPort,
   AuthPort,
   ContentPort,
+  EntregaPort,
   PseudocodeRunnerPort,
   SeccionPort,
   TutorRagPort,
@@ -30,6 +33,7 @@ export interface Services {
   tutor: TutorRagPort;
   runner: PseudocodeRunnerPort;
   assignments: AssignmentPort;
+  entregas: EntregaPort;
 }
 
 function mockServices(): Services {
@@ -41,6 +45,7 @@ function mockServices(): Services {
     tutor: new MockTutorAdapter(),
     runner: new MockRunnerAdapter(),
     assignments: new MockAssignmentAdapter(),
+    entregas: new MockEntregaAdapter(),
   };
 }
 
@@ -51,8 +56,8 @@ export function createServices(): Services {
 
   const config = { baseUrl: backend.replace(/\/+$/, "") };
 
-  // Autenticación, secciones, contenido y runner ya hablan con la API real.
-  // El tutor sigue en mock; las entregas/notas aún son locales.
+  // Autenticación, secciones, contenido, runner, actividades y entregas ya
+  // hablan con la API real. El tutor sigue en mock.
   return {
     ...mockServices(),
     backend: "http",
@@ -61,5 +66,6 @@ export function createServices(): Services {
     secciones: new HttpSeccionAdapter(config),
     content: new HttpContentAdapter(config),
     runner: new HttpRunnerAdapter(config),
+    entregas: new HttpEntregaAdapter(config),
   };
 }

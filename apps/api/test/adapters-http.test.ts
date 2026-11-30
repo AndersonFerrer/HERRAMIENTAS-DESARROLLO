@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, beforeEach, describe, it } from "node:test";
-import { HttpAuthAdapter, HttpContentAdapter, HttpRunnerAdapter, HttpSeccionAdapter, HttpAssignmentAdapter } from "../../../packages/adapters-http/src/index.ts";
+import { HttpAuthAdapter, HttpContentAdapter, HttpEntregaAdapter, HttpRunnerAdapter, HttpSeccionAdapter, HttpAssignmentAdapter } from "../../../packages/adapters-http/src/index.ts";
 
 const originalFetch = globalThis.fetch;
 const calls: Array<{ url: string; options: RequestInit }> = [];
@@ -71,6 +71,51 @@ describe("HTTP section and activity adapters", () => {
     await adapter.getClass("5", "2");
     assert.equal(calls[0].url, "http://adapter.test/clases/5");
     assert.equal(calls[1].url, "http://adapter.test/clases/5?seccionId=2");
+  });
+
+  it("submits code with visibility incidents and reads deliveries under session scope", async () => {
+    const adapter = new HttpEntregaAdapter(config);
+    await adapter.registrarEntrega({
+      assignmentId: "3",
+      codigo: "Algoritmo A\nFinAlgoritmo",
+      incidencias: [{ tipo: "tab-hide", en: "2026-11-20T10:00:00Z" }],
+    });
+    await adapter.listarEntregas();
+    await adapter.listarEntregasPorSeccion("2");
+    assert.deepEqual(calls.map((c) => [c.url, c.options.method]), [
+      ["http://adapter.test/entregas", "POST"],
+      ["http://adapter.test/entregas/mias", "GET"],
+      ["http://adapter.test/entregas?seccionId=2", "GET"],
+    ]);
+    assert.deepEqual(JSON.parse(calls[0].options.body as string), {
+      assignmentId: "3",
+      codigo: "Algoritmo A\nFinAlgoritmo",
+      incidencias: [{ tipo: "tab-hide", en: "2026-11-20T10:00:00Z" }],
+    });
+    assert.equal((calls[1].options.headers as Record<string, string>).Authorization, "Bearer test-token");
+  });
+
+  it("grades with a direct note or a full rubric and keeps null-on-404 detail reads", async () => {
+    const adapter = new HttpEntregaAdapter(config);
+    await adapter.calificarEntrega("12", { notaManual: 15.5, feedback: "Bien resuelto" });
+    await adapter.calificarEntrega("13", { detalleRubrica: [{ criterioId: "4", puntaje: 6 }] });
+    assert.deepEqual(calls.map((c) => [c.url, c.options.method]), [
+      ["http://adapter.test/entregas/12/calificacion", "PUT"],
+      ["http://adapter.test/entregas/13/calificacion", "PUT"],
+    ]);
+    assert.deepEqual(JSON.parse(calls[0].options.body as string), { notaManual: 15.5, feedback: "Bien resuelto" });
+    assert.deepEqual(JSON.parse(calls[1].options.body as string), {
+      detalleRubrica: [{ criterioId: "4", puntaje: 6 }],
+    });
+
+    responseStatus = 404;
+    assert.equal(await adapter.obtenerEntrega("unknown"), null);
+    responseStatus = 409;
+    payload = { error: { codigo: "conflicto", mensaje: "La entrega ya fue calificada." } };
+    await assert.rejects(
+      adapter.registrarEntrega({ assignmentId: "3", codigo: "Algoritmo A\nFinAlgoritmo" }),
+      /ya fue calificada/,
+    );
   });
 
   it("preserves existing auth, public section, content and runner requests", async () => {

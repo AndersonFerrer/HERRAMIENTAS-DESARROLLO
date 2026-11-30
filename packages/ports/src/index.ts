@@ -191,3 +191,61 @@ export interface AssignmentPort {
   /** Solo docente: elimina una actividad de su sección. */
   eliminar(id: string): Promise<void>;
 }
+
+export interface IncidenciaEntrada {
+  tipo: VisibilityIncident["tipo"];
+  en: string;
+}
+
+/** Fila de entrega lista para listar: incluye actividad y alumno resueltos. */
+export interface EntregaResumen {
+  id: string;
+  assignmentId: string;
+  assignmentTitulo: string;
+  assignmentTipo: AssignmentType;
+  seccionId: string;
+  alumnoId: string;
+  alumnoNombre: string;
+  alumnoEmail: string;
+  codigo: string;
+  entregadoEn: string;
+  notaManual?: number;
+  /** Nota publicada: manual, o suma de la rúbrica cuando la actividad tiene criterios. */
+  notaFinal?: number;
+  feedback?: string;
+  detalleRubrica?: DetalleRubrica[];
+  calificada: boolean;
+  incidencias: number;
+}
+
+export interface EntregaDetalle extends EntregaResumen {
+  /** Criterios vigentes de la actividad que el docente debe calificar. */
+  rubrica: RubricaCriterio[];
+  ventanaFin: string;
+  esTardia: boolean;
+  incidenciaDetalle: VisibilityIncident[];
+}
+
+export interface NotaEntrada {
+  /** Nota directa 0–20: obligatoria solo cuando la actividad no tiene rúbrica. */
+  notaManual?: number;
+  feedback?: string;
+  /** Rúbrica completa: un puntaje por cada criterio de la actividad. */
+  detalleRubrica?: Array<{ criterioId: string; puntaje: number }>;
+}
+
+export interface EntregaPort {
+  /** Alumno: entrega el código, o lo reemplaza mientras no esté calificado. */
+  registrarEntrega(input: {
+    assignmentId: string;
+    codigo: string;
+    incidencias?: IncidenciaEntrada[];
+  }): Promise<EntregaResumen>;
+  /** Alumno: sus propias entregas, más recientes primero. */
+  listarEntregas(): Promise<EntregaResumen[]>;
+  /** Docente: entregas de una sección que le pertenece. */
+  listarEntregasPorSeccion(seccionId: string): Promise<EntregaResumen[]>;
+  obtenerEntrega(id: string): Promise<EntregaDetalle | null>;
+  /** Docente dueño de la sección: nota directa o rúbrica completa. */
+  calificarEntrega(id: string, nota: NotaEntrada): Promise<EntregaDetalle>;
+}

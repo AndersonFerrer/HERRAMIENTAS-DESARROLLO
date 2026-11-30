@@ -6,6 +6,12 @@ import type {
   AuthPort,
   ContentPort,
   CourseClass,
+  DetalleRubrica,
+  EntregaDetalle,
+  EntregaPort,
+  EntregaResumen,
+  IncidenciaEntrada,
+  NotaEntrada,
   PseudocodeRunnerPort,
   RegistroInput,
   RunResult,
@@ -15,6 +21,7 @@ import type {
   TutorAnswer,
   TutorRagPort,
   User,
+  VisibilityIncident,
   Week,
 } from "@algo/ports";
 import { ASSIGNMENTS, SECTIONS, USERS, WEEKS } from "@algo/mock-data";
@@ -376,6 +383,251 @@ export class MockAssignmentAdapter implements AssignmentPort {
 
   async get(id: string): Promise<Assignment | null> {
     return this.todas().find((a) => a.id === id) ?? null;
+  }
+}
+
+const SUB_KEY = "algo.submissions.v1";
+const INC_KEY = "algo.incidents.v1";
+
+interface EntregaLocal {
+  id: string;
+  assignmentId: string;
+  alumnoId: string;
+  codigo: string;
+  entregadoEn: string;
+  notaManual?: number;
+  feedback?: string;
+  detalleRubrica?: DetalleRubrica[];
+}
+
+function leerLista<T>(key: string): T[] {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as T[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Entregas, notas e incidencias en modo local.
+ * Conserva las claves `algo.submissions.v1` / `algo.incidents.v1` que ya usaba
+ * la app, para no perder los datos locales de los usuarios.
+ */
+export class MockEntregaAdapter implements EntregaPort {
+  private usuario(): User | null {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      return (JSON.parse(raw) as Session).user;
+    } catch {
+      return null;
+    }
+  }
+
+  private usuarios(): MockUser[] {
+    return [...USERS, ...extraUsers()];
+  }
+
+  private actividad(assignmentId: string): Assignment | undefined {
+    return ASSIGNMENTS.find((a) => a.id === assignmentId);
+  }
+
+  private incidencias(): VisibilityIncident[] {
+    return leerLista<VisibilityIncident>(INC_KEY);
+  }
+
+  private resumen(e: EntregaLocal): EntregaResumen {
+    const actividad = this.actividad(e.assignmentId);
+    const alumno = this.usuarios().find((u) => u.id === e.alumnoId);
+    const detalle = e.detalleRubrica ?? [];
+    const incidencias = this.incidencias().filter((i) => i.submissionId === e.id);
+    const notaRubrica = detalle.length
+      ? detalle.reduce((total, criterio) => total + criterio.puntaje, 0)
+      : undefined;
+    const notaFinal = e.notaManual ?? notaRubrica;
+    return {
+      id: e.id,
+      assignmentId: e.assignmentId,
+      assignmentTitulo: actividad?.titulo ?? "Actividad",
+      assignmentTipo: actividad?.tipo ?? "tarea",
+      seccionId: actividad?.seccionId ?? "",
+      alumnoId: e.alumnoId,
+      alumnoNombre: alumno?.nombre ?? "Alumno",
+      alumnoEmail: alumno?.email ?? "",
+      codigo: e.codigo,
+      entregadoEn: e.entregadoEn,
+      ...(e.notaManual === undefined ? {} : { notaManual: e.notaManual }),
+      ...(notaFinal === undefined ? {} : { notaFinal }),
+      ...(e.feedback === undefined ? {} : { feedback: e.feedback }),
+      ...(detalle.length === 0 ? {} : { detalleRubrica: detalle }),
+      calificada: e.notaManual !== undefined || detalle.length > 0,
+      incidencias: incidencias.length,
+    };
+  }
+
+  private detalle(e: EntregaLocal): EntregaDetalle {
+    const actividad = this.actividad(e.assignmentId);
+    const incidencias = this.incidencias().filter((i) => i.submissionId === e.id);
+    const fin = actividad ? new Date(actividad.ventanaFin).getTime() : null;
+    return {
+      ...this.resumen(e),
+      rubrica: actividad?.rubrica ?? [],
+      ventanaFin: actividad?.ventanaFin ?? "",
+      esTardia: fin !== null && new Date(e.entregadoEn).getTime() > fin,
+      incidenciaDetalle: incidencias,
+    };
+  }
+
+  async registrarEntrega(input: {
+    assignmentId: string;
+    codigo: string;
+    incidencias?: IncidenciaEntrada[];
+  }): Promise<EntregaResumen> {
+    await delay(250);
+    const user = this.usuario();
+    if (!user) throw new Error("Inicia sesión para entregar.");
+    if (user.rol !== "alumno") throw new Error("Solo un alumno puede entregar.");
+    if (!this.actividad(input.assignmentId)) throw new Error("La actividad no existe.");
+
+    const entregas = leerLista<EntregaLocal>(SUB_KEY);
+    const previa = entregas.find(
+      (e) => e.assignmentId === input.assignmentId && e.alumnoId === user.id,
+    );
+    if (previa && (previa.notaManual !== undefined || (previa.detalleRubrica ?? []).length > 0)) {
+      throw new Error("La entrega ya fue calificada; no admite re-entrega.");
+    }
+
+    const registro: EntregaLocal = {
+      id: previa?.id ?? `sub-${Date.now()}`,
+      assignmentId: input.assignmentId,
+      alumnoId: user.id,
+      codigo: input.codigo,
+      entregadoEn: new Date().toISOString(),
+    };
+    const indice = entregas.findIndex((e) => e.id === registro.id);
+    if (indice >= 0) entregas[indice] = registro;
+    else entregas.push(registro);
+    localStorage.setItem(SUB_KEY, JSON.stringify(entregas));
+
+    const otras = this.incidencias().filter((i) => i.submissionId !== registro.id);
+    const nuevas: VisibilityIncident[] = (input.incidencias ?? []).map((i, n) => ({
+      id: `inc-${Date.now()}-${n}`,
+      submissionId: registro.id,
+      tipo: i.tipo,
+      en: i.en,
+    }));
+    localStorage.setItem(INC_KEY, JSON.stringify([...otras, ...nuevas]));
+
+    return this.resumen(registro);
+  }
+
+  async listarEntregas(): Promise<EntregaResumen[]> {
+    await delay(150);
+    const user = this.usuario();
+    if (!user) return [];
+    return leerLista<EntregaLocal>(SUB_KEY)
+      .filter((e) => e.alumnoId === user.id)
+      .sort((a, b) => b.entregadoEn.localeCompare(a.entregadoEn))
+      .map((e) => this.resumen(e));
+  }
+
+  async listarEntregasPorSeccion(seccionId: string): Promise<EntregaResumen[]> {
+    await delay(150);
+    const user = this.usuario();
+    if (!user || user.rol !== "docente") {
+      throw new Error("Solo el docente ve las entregas de su sección.");
+    }
+    if (!user.seccionIds.includes(seccionId)) {
+      throw new Error("No tienes acceso a esa sección.");
+    }
+    return leerLista<EntregaLocal>(SUB_KEY)
+      .filter((e) => this.actividad(e.assignmentId)?.seccionId === seccionId)
+      .sort((a, b) => b.entregadoEn.localeCompare(a.entregadoEn))
+      .map((e) => this.resumen(e));
+  }
+
+  async obtenerEntrega(id: string): Promise<EntregaDetalle | null> {
+    await delay(150);
+    const user = this.usuario();
+    if (!user) return null;
+    const entrega = leerLista<EntregaLocal>(SUB_KEY).find((e) => e.id === id);
+    if (!entrega) return null;
+    const actividad = this.actividad(entrega.assignmentId);
+    if (!actividad) return null;
+    const esDocente =
+      user.rol === "docente" && user.seccionIds.includes(actividad.seccionId);
+    if (!esDocente && user.id !== entrega.alumnoId) {
+      throw new Error("No tienes acceso a esa entrega.");
+    }
+    return this.detalle(entrega);
+  }
+
+  async calificarEntrega(id: string, nota: NotaEntrada): Promise<EntregaDetalle> {
+    await delay(250);
+    const user = this.usuario();
+    if (!user || user.rol !== "docente") {
+      throw new Error("Solo el docente califica.");
+    }
+    const entregas = leerLista<EntregaLocal>(SUB_KEY);
+    const indice = entregas.findIndex((e) => e.id === id);
+    if (indice < 0) throw new Error("La entrega no existe.");
+    const actividad = this.actividad(entregas[indice].assignmentId);
+    if (!actividad || !user.seccionIds.includes(actividad.seccionId)) {
+      throw new Error("No tienes acceso a esa sección.");
+    }
+
+    const criterios = actividad.rubrica ?? [];
+    if (criterios.length > 0) {
+      const detalle = nota.detalleRubrica ?? [];
+      const completa = criterios.every((criterio) =>
+        detalle.some((fila) => fila.criterioId === criterio.id),
+      );
+      if (!completa || detalle.length !== criterios.length) {
+        throw new Error("Debes calificar todos los criterios de la rúbrica.");
+      }
+      const filas: DetalleRubrica[] = criterios.map((criterio) => {
+        const fila = detalle.find((d) => d.criterioId === criterio.id)!;
+        if (!Number.isFinite(fila.puntaje) || fila.puntaje < 0 || fila.puntaje > criterio.maxPuntos) {
+          throw new Error(
+            `El puntaje de "${criterio.nombre}" debe estar entre 0 y ${criterio.maxPuntos}.`,
+          );
+        }
+        return {
+          criterioId: criterio.id,
+          nombre: criterio.nombre,
+          puntaje: fila.puntaje,
+          max: criterio.maxPuntos,
+        };
+      });
+      entregas[indice] = {
+        id: entregas[indice].id,
+        assignmentId: entregas[indice].assignmentId,
+        alumnoId: entregas[indice].alumnoId,
+        codigo: entregas[indice].codigo,
+        entregadoEn: entregas[indice].entregadoEn,
+        ...(nota.feedback === undefined ? {} : { feedback: nota.feedback }),
+        detalleRubrica: filas,
+      };
+    } else {
+      const valor = nota.notaManual;
+      if (valor === undefined || !Number.isFinite(valor) || valor < 0 || valor > 20) {
+        throw new Error("La nota debe estar entre 0 y 20.");
+      }
+      entregas[indice] = {
+        id: entregas[indice].id,
+        assignmentId: entregas[indice].assignmentId,
+        alumnoId: entregas[indice].alumnoId,
+        codigo: entregas[indice].codigo,
+        entregadoEn: entregas[indice].entregadoEn,
+        notaManual: valor,
+        ...(nota.feedback === undefined ? {} : { feedback: nota.feedback }),
+      };
+    }
+    localStorage.setItem(SUB_KEY, JSON.stringify(entregas));
+    return this.detalle(entregas[indice]);
   }
 }
 
