@@ -6,6 +6,7 @@ export type CodigoError =
   | "seccion_invalida"
   | "no_encontrado"
   | "no_autorizado"
+  | "servicio_no_disponible"
   | "interno";
 
 export interface ErrorBody {
@@ -65,6 +66,8 @@ export const errores = {
     new AppError(404, "no_encontrado", mensaje),
   noAutorizado: (mensaje = "No tienes permiso para esta acción.") =>
     new AppError(403, "no_autorizado", mensaje),
+  servicioNoDisponible: (mensaje: string) =>
+    new AppError(503, "servicio_no_disponible", mensaje),
   interno: () =>
     new AppError(500, "interno", "No pudimos procesar la petición."),
 };

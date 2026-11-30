@@ -10,15 +10,20 @@ import { registerContenidoRoutes } from "./contenido/routes.js";
 import { registerRunnerRoutes } from "./runner/routes.js";
 import { registerActividadesRoutes } from "./actividades/routes.js";
 import { registerEntregasRoutes } from "./entregas/routes.js";
+import { registerTutorRoutes } from "./tutor/routes.js";
+import type { TutorProvider } from "./tutor/provider.js";
 
 export interface BuildServerOptions {
   config: Config;
   pool: Pool;
+  /** Proveedor del tutor inyectable: los tests usan un doble y nunca la red. */
+  tutor?: TutorProvider;
 }
 
 export async function buildServer({
   config,
   pool,
+  tutor,
 }: BuildServerOptions): Promise<FastifyInstance> {
   const app = Fastify({
     logger:
@@ -59,6 +64,7 @@ export async function buildServer({
   registerRunnerRoutes(app, { config, pool });
   registerActividadesRoutes(app, { config, pool });
   registerEntregasRoutes(app, { config, pool });
+  registerTutorRoutes(app, { config, pool, tutor });
 
   return app;
 }

@@ -6,14 +6,29 @@ export interface Config {
   sessionTtlHours: number;
   cookieName: string;
   cookieSecure: boolean;
+  /**
+   * Clave del proveedor del tutor. Opcional para que los `loadConfig({...})` de
+   * los tests no cambien: sin ella, `POST /tutor/ask` responde 503 y el resto de
+   * la API sigue igual. Nunca se registra en logs ni se envía al navegador.
+   */
+  openaiApiKey?: string;
+  /** Identificador de modelo (`OPENAI_MODEL`); no se cablea en el código. */
+  openaiModel?: string;
+  openaiBaseUrl: string;
+  openaiTimeoutMs: number;
 }
 
 const DEFAULT_DATABASE_URL = "postgresql://localhost:5432/algo_plataforma";
+const DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1";
+const DEFAULT_OPENAI_TIMEOUT_MS = 20_000;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const nodeEnv = env.NODE_ENV ?? "development";
   const ttl = Number(env.SESSION_TTL_HOURS ?? 8);
   const port = Number(env.PORT ?? 3000);
+  const timeout = Number(env.OPENAI_TIMEOUT_MS ?? DEFAULT_OPENAI_TIMEOUT_MS);
+  const apiKey = env.OPENAI_API_KEY?.trim();
+  const model = env.OPENAI_MODEL?.trim();
 
   return {
     nodeEnv,
@@ -24,5 +39,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     cookieName: env.COOKIE_NAME || "algo_session",
     cookieSecure:
       (env.COOKIE_SECURE ?? String(nodeEnv === "production")) === "true",
+    ...(apiKey ? { openaiApiKey: apiKey } : {}),
+    ...(model ? { openaiModel: model } : {}),
+    openaiBaseUrl: (env.OPENAI_BASE_URL || DEFAULT_OPENAI_BASE_URL).replace(
+      /\/+$/,
+      "",
+    ),
+    openaiTimeoutMs:
+      Number.isFinite(timeout) && timeout > 0
+        ? timeout
+        : DEFAULT_OPENAI_TIMEOUT_MS,
   };
 }

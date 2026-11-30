@@ -64,6 +64,7 @@ Reglas:
 | Versión | Cambio |
 |---|---|
 | `0001_usuarios_perfil` | `usuarios.sexo` (`masculino`/`femenino`/`otro`, nullable) y `usuarios.fecha_nacimiento` (`date`, nullable). Trigger `trg_usuarios_edad` rechaza menores de 17 años con `ERRCODE 23514`; no puede ser `CHECK` porque `CURRENT_DATE` no es `IMMUTABLE`. Las cuentas previas quedan con `NULL`. |
+| `0002_tutor_busqueda` | Índice GIN `idx_materiales_busqueda_es` sobre `to_tsvector('spanish', titulo || ' ' || resumen || ' ' || cuerpo)` de `materiales_clase`, para la recuperación del tutor RAG. Sin cambios de columnas ni de datos; la expresión debe coincidir con `apps/api/src/tutor/retrieval.ts`. |
 
 
 ## Demostración

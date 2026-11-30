@@ -24,6 +24,10 @@ shell o usa `node --env-file=.env dist/index.js`.
 | `COOKIE_NAME` | `algo_session` | Cookie httpOnly de sesión |
 | `COOKIE_SECURE` | `false` (`true` en producción) | Requiere HTTPS |
 | `LOG_LEVEL` | `info` | Nivel de logs de Fastify |
+| `OPENAI_API_KEY` | — (sin valor) | Clave del proveedor del tutor. Sin ella, `POST /tutor/ask` responde 503; el resto de la API funciona igual. Nunca se registra ni se envía al navegador |
+| `OPENAI_MODEL` | — (sin valor) | Identificador de modelo del proveedor. No está cableado en el código: cambiarlo no requiere recompilar |
+| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | Endpoint compatible con Chat Completions |
+| `OPENAI_TIMEOUT_MS` | `20000` | Timeout de la llamada al proveedor (`AbortSignal.timeout`); no hay reintento automático |
 
 ## Comandos
 
@@ -66,6 +70,7 @@ Los tests **recrean** `algo_plataforma_test` en cada corrida: no tocan
 | `GET` | `/entregas?seccionId=` | docente dueño | Entregas de una sección propia; sin parámetro responde 400 |
 | `GET` | `/entregas/:id` | alumno dueño o docente dueño | Detalle con rúbrica, incidencias y tardanza; ajeno responde 404 |
 | `PUT` | `/entregas/:id/calificacion` | docente dueño | Nota directa 0–20 o rúbrica completa; recalificar reemplaza la nota |
+| `POST` | `/tutor/ask` | alumno | Pregunta al tutor RAG: recupera material de su sección y responde con citas |
 
 El runner interpreta el subconjunto PSeInt del curso, no la aplicación PSeInt completa.
 Límites: código de 8 KB, 20 entradas de hasta 200 caracteres, 500 líneas de salida
@@ -73,8 +78,8 @@ y 100 000 pasos. Los errores de ejecución se devuelven en `errores` con `exitCo
 los errores de validación HTTP conservan el formato de error de la API.
 
 El frontend usa autenticación, secciones, contenido, actividades, runner y entregas HTTP
-cuando `VITE_BACKEND_URL` está definido. El tutor sigue en mock: su adapter HTTP todavía
-no tiene backend.
+cuando `VITE_BACKEND_URL` está definido. El tutor ya tiene backend real (`POST /tutor/ask`);
+el panel web sigue en mock hasta que su adapter HTTP lo consuma.
 
 ### Actividades y aislamiento por sección
 
@@ -130,6 +135,38 @@ orden, para serializar entregas simultáneas y evitar carreras con la edición d
 actividad.
 
 Errores siempre con la forma `{ "error": { "codigo", "mensaje" } }`.
+
+### Tutor RAG (OpenAI)
+
+`POST /tutor/ask` recibe `{ pregunta, seccionId?, classId?, modo }`: `pregunta` de 4 a 500
+caracteres, `seccionId` y `classId` numéricos, `modo` solo `estudio` o `practica`.
+Responde `{ respuesta, citas: [{ week, classId, seccion, etiqueta }] }`. La sesión debe
+ser de un alumno: `consultas_tutor` solo admite filas de alumnos (`fk_consultas_alumno`
++ `ck_consultas_rol`), así que un docente recibe 403. Sin `seccionId` se usa la primera
+sección visible de la sesión, igual que `/semanas`; una sección ajena responde 403 y un
+`classId` sin material en esa sección responde 404. `modo: "evaluacion"` responde 400
+antes de tocar al proveedor: el tutor no existe en la sala de examen.
+
+La recuperación es búsqueda de texto completo en español, sin embeddings ni pgvector:
+`plainto_tsquery('spanish', pregunta)` contra `titulo || ' ' || resumen || ' ' || cuerpo`
+de `materiales_clase`, acotada a la sección de la sesión (y a la clase, si viene),
+ordenada por `ts_rank` descendente con empate por `clase.orden` y `material.orden`, tope
+3 materiales. Si no hay coincidencia léxica se envían los primeros materiales de la
+sección y la respuesta lo declara. El índice GIN que respalda la consulta lo crea
+`db/migrations/0002_tutor_busqueda.sql` (`pnpm --filter api db:migrate`, idempotente).
+
+El prompt es en español y prohíbe inventar fuentes: los materiales listados son el único
+contexto permitido. Las citas son los materiales efectivamente enviados como contexto
+(agrupados por clase, porque `citas_tutor` tiene `UNIQUE (consulta_id, semana_numero,
+clase_id, seccion_id)`), nunca una paráfrasis del modelo. La consulta y sus citas se
+guardan en una sola transacción en `consultas_tutor` y `citas_tutor`.
+
+`OPENAI_API_KEY` se usa solo en la cabecera de la petición al proveedor. Cualquier error
+que se propague pasa por un saneador que borra la clave y descarta las cabeceras: la
+respuesta 503 lleva solo el estado y el código o mensaje del proveedor. Sin
+`OPENAI_API_KEY` u `OPENAI_MODEL` el endpoint responde 503 `servicio_no_disponible` con
+un mensaje accionable y el resto de la API sigue funcionando. En tests el proveedor se
+inyecta con `buildServer({ tutor })`; la suite nunca llama a la red.
 
 ## Reglas de acceso
 
