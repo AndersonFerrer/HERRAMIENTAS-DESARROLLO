@@ -85,10 +85,11 @@ export default function TeacherDashboard() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="m-0 text-[2rem] leading-[1.1] font-extrabold tracking-[-0.025em] text-ink">
-            Panel de {section?.codigo ?? "la sección"}
+            Panel
           </h1>
           <p className="mt-2 font-mono text-[0.75rem] text-slate">
-            {section?.horario ?? "—"} · {user?.nombre ?? "Docente"}
+            {section?.codigo ?? "Sin sección"} · {section?.horario ?? "—"} ·{" "}
+            {user?.nombre ?? "Docente"}
             {porCalificar.length > 0
               ? ` · ${porCalificar.length} ${porCalificar.length === 1 ? "entrega espera" : "entregas esperan"} tu nota`
               : " · sin entregas pendientes"}

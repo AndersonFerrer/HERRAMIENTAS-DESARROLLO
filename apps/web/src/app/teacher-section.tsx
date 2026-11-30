@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { SeccionResumen } from "@algo/ports";
-import { Button, Field } from "@algo/ui";
 import { useServices } from "./service-context";
 import { resolveSectionId } from "./section-selection";
 
@@ -68,23 +67,6 @@ export function useTeacherSection(): TeacherSectionState {
   const state = useContext(Context);
   if (!state) throw new Error("Teacher section context is unavailable.");
   return state;
-}
-
-export function TeacherSectionSelector() {
-  const { sections, sectionId, loading, error, selectSection, reloadSections } = useTeacherSection();
-  return (
-    <div className="shell__section">
-      <Field label="Sección activa">
-        <select className="algo-select" value={sectionId} disabled={loading || sections.length === 0}
-          onChange={(event) => selectSection(event.target.value)}>
-          {loading ? <option value="">Cargando secciones…</option> : sections.length === 0
-            ? <option value="">Sin secciones asignadas</option>
-            : sections.map((section) => <option key={section.id} value={section.id}>{section.codigo}</option>)}
-        </select>
-      </Field>
-      {error && <><p role="alert">{error}</p><Button variant="ghost" onClick={() => void reloadSections()}>Reintentar</Button></>}
-    </div>
-  );
 }
 
 export function TeacherSectionContent({ children }: { children: ReactNode }) {

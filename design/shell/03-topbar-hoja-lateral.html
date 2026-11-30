@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440" />
+<title>03 · Barra superior + hoja lateral</title>
+<style>
+  :root{
+    --canvas:#f9fafb;--surface:#fff;--ink:#18181b;--steel:#4b5563;--slate:#6b7280;
+    --border:rgba(15,23,42,.1);--shadow:0 12px 28px -18px rgba(15,23,42,.25);
+    --accent:#3b82f6;--accent-strong:#1d4ed8;--accent-soft:rgba(59,130,246,.1);
+    --rose:#e11d48;--amber-strong:#b45309;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:14px;-webkit-font-smoothing:antialiased}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 32px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2}
+  .left{display:flex;align-items:center;gap:14px}
+  .menu{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;cursor:pointer}
+  .menu svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2}
+  .brand{display:grid;line-height:1.1}
+  .brand b{font-size:14px;letter-spacing:-.01em}
+  .brand span{font-family:var(--mono);font-size:10px;color:var(--slate)}
+  .mid{display:flex;align-items:center;gap:10px}
+  .seg{display:flex;gap:3px;padding:3px;border:1px solid var(--border);border-radius:10px;background:var(--canvas)}
+  .seg button{min-height:30px;padding:0 11px;border-radius:7px;border:0;background:transparent;font-family:var(--mono);font-size:12px;color:var(--steel);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+  .right{display:flex;align-items:center;gap:12px}
+  .cta{min-height:38px;padding:0 15px;border-radius:9px;border:0;background:var(--accent-strong);color:#fff;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+  .avatar{width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:700;border:0;cursor:pointer}
+  .frame{display:grid;grid-template-columns:286px minmax(0,1fr);min-height:846px}
+  .sheet{background:var(--surface);border-right:1px solid var(--border);padding:18px 16px;display:grid;grid-template-rows:auto auto 1fr auto;gap:16px;box-shadow:18px 0 32px -30px rgba(15,23,42,.5)}
+  .sheet__head{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+  .sheet__head span{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}
+  .close{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--steel);font-size:14px;line-height:1}
+  .sections{display:grid;gap:4px}
+  .sections button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:0 11px;border-radius:10px;border:1px solid transparent;background:transparent;font:inherit;font-size:13px;color:var(--steel);cursor:pointer;text-align:left}
+  .sections button[aria-pressed="true"]{border-color:rgba(59,130,246,.35);background:var(--accent-soft);color:var(--accent-strong);font-weight:650}
+  .sections small{font-family:var(--mono);font-size:10px;color:var(--slate)}
+  .nav{display:grid;gap:2px;align-content:start;border-top:1px solid var(--border);padding-top:14px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;color:var(--steel);text-decoration:none}
+  .nav a svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
+  .nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-strong);font-weight:650}
+  .nav .count{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--rose)}
+  .sheet__user{border-top:1px solid var(--border);padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .sheet__user b{font-size:12px;display:block}
+  .sheet__user span{font-family:var(--mono);font-size:10px;color:var(--slate)}
+  .sheet__user button{min-height:34px;padding:0 11px;border-radius:8px;border:1px solid var(--border);background:transparent;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+  .main{padding:26px 32px 40px;display:grid;gap:20px;align-content:start;max-width:1440px}
+  h1{margin:0;font-size:30px;letter-spacing:-.025em;line-height:1.1;font-weight:800}
+  .meta{font-family:var(--mono);font-size:11px;color:var(--slate);margin:7px 0 0}
+  .figures{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+  .fig{padding:15px 18px;display:grid;gap:3px;border-left:1px solid var(--border)}
+  .fig:first-child{border-left:0}
+  .fig .n{font-family:var(--mono);font-size:26px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .fig .n.bad{color:var(--rose)}
+  .fig .l{font-size:11px;color:var(--steel)}
+  .panel{border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+  .panel__head{display:flex;justify-content:space-between;align-items:baseline;padding:15px 20px 0}
+  .panel__head h2{margin:0;font-size:14px}
+  .panel__head a{font-family:var(--mono);font-size:11px;color:var(--accent-strong);text-decoration:none}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th{text-align:left;padding:0 20px 7px;font-family:var(--mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--slate);font-weight:600}
+  td{padding:10px 20px;border-top:1px solid var(--border);font-size:13px}
+  td .who b{display:block;font-size:13px}
+  td .who span{font-family:var(--mono);font-size:10px;color:var(--slate)}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11px;color:var(--steel)}
+  .pill{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid var(--border);color:var(--steel)}
+  .pill--warn{color:var(--amber-strong);border-color:rgba(180,83,9,.32);background:rgba(217,119,6,.07)}
+  .act{font-size:11px;font-weight:650;color:var(--accent-strong);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .chat{position:fixed;right:26px;bottom:26px;display:flex;align-items:center;gap:9px;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--border);background:var(--surface);box-shadow:0 16px 32px -18px rgba(15,23,42,.35);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+  .chat .dot{width:8px;height:8px;border-radius:50%;background:var(--accent-strong)}
+  .note{position:fixed;left:330px;bottom:14px;font-family:var(--mono);font-size:10px;color:var(--slate)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="left">
+    <button class="menu" type="button" aria-expanded="true" aria-label="Cerrar menú de navegación">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <span class="brand"><b>Algo Plataforma</b><span>docente · A1</span></span>
+  </div>
+  <div class="mid">
+    <div class="seg" role="group" aria-label="Sección activa">
+      <button type="button" aria-pressed="true">A1</button>
+      <button type="button" aria-pressed="false">B2</button>
+    </div>
+    <button class="cta" type="button">Nueva actividad</button>
+  </div>
+  <div class="right">
+    <button class="avatar" type="button" aria-label="Cuenta de Prof. Anderson Ferrer">AF</button>
+  </div>
+</header>
+
+<div class="frame">
+  <aside class="sheet" aria-label="Navegación y secciones">
+    <div class="sheet__head"><span>Secciones</span><button class="close" type="button" aria-label="Cerrar">✕</button></div>
+    <div class="sections" role="group" aria-label="Secciones a tu cargo">
+      <button type="button" aria-pressed="true">A1 <small>3 alumnos</small></button>
+      <button type="button" aria-pressed="false">B2 <small>4 alumnos</small></button>
+    </div>
+    <nav class="nav" aria-label="Panel docente">
+      <a href="#main" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Panel</a>
+      <a href="#main"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Secciones</a>
+      <a href="#main"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M12 11v4M10 13h4"/></svg>Actividades</a>
+      <a href="#main"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Revisión <span class="count">4</span></a>
+    </nav>
+    <div class="sheet__user">
+      <span><b>Prof. Anderson Ferrer</b><span>docente@utp.edu</span></span>
+      <button type="button">Salir</button>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div><h1>Panel de A1</h1><p class="meta">Lun/Mié 08:00 · 3 alumnos · 4 entregas esperan tu nota</p></div>
+
+    <section class="figures" aria-label="Cifras de la sección">
+      <div class="fig"><span class="n">3</span><span class="l">Alumnos matriculados</span></div>
+      <div class="fig"><span class="n">3</span><span class="l">Actividades publicadas</span></div>
+      <div class="fig"><span class="n bad">4</span><span class="l">Entregas por calificar</span></div>
+      <div class="fig"><span class="n">11.4</span><span class="l">Promedio de la sección</span></div>
+    </section>
+
+    <section class="panel" aria-labelledby="cola3">
+      <div class="panel__head"><h2 id="cola3">Cola de calificación</h2><a href="#main">Ver todas</a></div>
+      <table>
+        <thead><tr><th>Alumno</th><th>Actividad</th><th>Entregado</th><th>Incid.</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="who"><b>Valeria Quispe</b><span>valeria.quispe@utp.edu</span></span></td>
+            <td>Práctica 2: condicionales</td><td class="mono">30 nov, 17:02</td>
+            <td><span class="pill">0</span></td><td><button class="act">Calificar</button></td>
+          </tr>
+          <tr>
+            <td><span class="who"><b>Diego Huamán</b><span>diego.huaman@utp.edu</span></span></td>
+            <td>Tarea 1: condicionales</td><td class="mono">29 nov, 20:14</td>
+            <td><span class="pill pill--warn">3</span></td><td><button class="act">Calificar</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<button class="chat" type="button"><span class="dot" aria-hidden="true"></span>Tutor</button>
+<p class="note">Sin rail permanente: hoja lateral contextual (abierta) · en móvil es el mismo cajón, a pantalla completa</p>
+</body>
+</html>

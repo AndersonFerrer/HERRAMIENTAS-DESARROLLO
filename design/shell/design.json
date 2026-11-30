@@ -1,0 +1,28 @@
+{
+  "title": "Shell de la aplicación",
+  "brief": "Shell compartido por alumno y docente: navegación por rol, selector de sección para el docente, pie de sesión y lugar para el chat flotante del tutor. Continúa el lenguaje del panel del docente (mono para cifras, divisores de 1px, un solo acento).",
+  "feature": "odd/tasks/rediseno-ui.md",
+  "artboards": [
+    {
+      "file": "01-rail-persistente.html",
+      "title": "Rail persistente afinado",
+      "tradeoff": "Conserva el modelo actual (rail 248px) y lo afina: el selector de sección es un control real, la navegación lleva conteos y el pie de sesión se ordena. En móvil pasa a cajón con barra superior fija.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-rail-iconos-topbar.html",
+      "title": "Rail de iconos + barra contextual",
+      "tradeoff": "Rail de 72px con tooltip deja 200px más de contenido y el contexto (sección, ruta, acción) sube a la barra superior. En móvil se convierte en barra inferior de cinco pestañas.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-topbar-hoja-lateral.html",
+      "title": "Barra superior + hoja lateral",
+      "tradeoff": "Sin rail permanente: el contenido ocupa todo el ancho y la navegación vive en una hoja que se abre. Máximo espacio de trabajo, pero la navegación deja de estar siempre a la vista.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
