@@ -86,6 +86,20 @@ que un término exacto del curso nunca ceda su lugar a un vecino semántico.
 - Cambiar de modelo de embeddings obliga a re-embebr todo: el vector de otro modelo se
   ignora. Si el modelo nuevo no tiene 1536 dimensiones, hace falta una migración.
 
+## Qué sabe del alumno
+
+Cada consulta arma un expediente con los datos del alumno en sesión: actividades
+**pendientes** (con vencimiento y marca de vencida), sus **entregas** con `notaFinal`
+y estado de revisión, y el estado de cada **práctica**. Viaja como bloque
+`SITUACIÓN DEL ALUMNO` dentro del prompt, con topes de 10 filas por lista y totales
+reales en el resumen; el bloque rotula el recorte cuando lo hay.
+
+- Sólo datos propios: el alumno sale del token, las secciones de sus matrículas activas,
+  y ningún campo del cuerpo puede cambiarlos.
+- Nunca se devuelve al cliente: la respuesta sigue siendo `{ respuesta, citas }`.
+- Si el expediente falla, la consulta responde igual, sin el bloque.
+- **Sin memoria**: cada pregunta es independiente; no se envían turnos anteriores.
+
 ## Verificación automatizada
 
 ```bash

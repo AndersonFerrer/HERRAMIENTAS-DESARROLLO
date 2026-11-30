@@ -33,10 +33,10 @@ Contract (fixed seam):
 
 ## Tasks
 
-- T1 [S1,S4,S5,S6] `expediente.ts` con las tres consultas acotadas y el resumen.
-- T2 [S1,S5,S7] Bloque en el prompt + regla de honestidad numérica + wiring en la ruta con degradación.
-- T3 [S1,S4,S5,S8] Pruebas `apps/api/test/tutor-expediente.test.ts` con proveedor falso: datos propios, nada de otro alumno, topes, datos ausentes, rechazos sin expediente.
-- T4 [S1-S8] Suite, builds, verificador independiente (privacidad y autoridad), docs y commits.
+- T1 [S1,S4,S5,S6] `expediente.ts` con las tres consultas acotadas y el resumen. Verified: topes y totales reales por `count(*) over ()`. Commit: `3346808`.
+- T2 [S1,S5,S7] Bloque en el prompt + reglas 9 y 10 + wiring con degradación. Verified: sin expediente el mensaje conserva su formato (diferencial del worker). Commit: `3346808`.
+- T3 [S1,S4,S5,S8] Pruebas `apps/api/test/tutor-expediente.test.ts` con proveedor falso. Verified: 12/12. Commit: `3346808`.
+- T4 [S1-S8] Suite, builds, verificador independiente, docs y commits. Verified: 185/185, builds OK, 48 sondas del verificador sin bloqueadores. Commit: `3346808`.
 
 ## Log
 
@@ -45,3 +45,5 @@ L1 (user request, verbatim): "lo que me gustaria agregar es un chat con una vent
 L2 (decision, verbatim): "Datos del chat ahora, ventana en el rediseño".
 
 L3: Decisión de arquitectura: snapshot determinista en el prompt en lugar de tool-calling, porque son tres consultas fijas sobre datos chicos y así el comportamiento es auditable y testeable sin red. El runner (auditado antes de empezar) no ejecuta arreglos ni subalgoritmos, así que el expediente **no** puede basarse en resultados de ejecución: describe estado de entrega y nota, no corrección de código. Sin cambios de fuente antes de este logbook.
+
+L4 (verificación independiente y cierre): el verificador `gentle-ai-verify` corrió 48 sondas propias sobre bases desechables: dos alumnos de la misma sección (uno con 4 entregas y 3 notas, otro sin nada) no se ven entre sí; forzar `alumnoId`/`usuarioId` en el payload devuelve 200 usando el alumno de la sesión (zod descarta las claves); sección con matrícula retirada y sección ajena no entran; los cuerpos de respuesta tienen exactamente las llaves `citas`/`respuesta` y los errores sólo `error`; la degradación forzada de las tres consultas responde 200 sin bloque; no se lee historial (`grep consultas_tutor` sólo encuentra el insert); `notaFinal` coincide con `v_notas_entregas`, una nota 0 no se informa como "por calificar" y una actividad entregada no aparece como pendiente. Advisory aplicado: las listas vienen recortadas a 10 pero el resumen cuenta 12, así que el bloque ahora rotula «(12, se listan 10)» y la regla 10 prohíbe contar guiones. Advisory aceptado sin cambio: `pendientes` incluye actividades cuya ventana aún no abre, porque el contrato las define así. Suite final 185/185; build de API sin errores. Siguiente paso: la ventana flotante, dentro del rediseño.
