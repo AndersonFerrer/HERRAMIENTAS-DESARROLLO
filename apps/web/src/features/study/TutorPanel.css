@@ -24,3 +24,43 @@
 }
 .tutor__vacio { color: var(--steel); font-size: 0.9rem; line-height: 1.6; margin: 0; }
 .tutor__skel { display: grid; gap: 0.6rem; }
+
+/* Respuesta del tutor: se renderiza Markdown, así que se espacian sus bloques. */
+.tutor__markdown {
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.tutor__markdown > *:first-child { margin-top: 0; }
+.tutor__markdown > *:last-child { margin-bottom: 0; }
+.tutor__markdown p { margin: 0 0 0.6rem; }
+.tutor__markdown ul,
+.tutor__markdown ol {
+  margin: 0 0 0.6rem;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.tutor__markdown strong { color: var(--ink-strong, var(--ink, inherit)); }
+.tutor__markdown code {
+  background: rgba(15, 23, 42, 0.07);
+  border-radius: 0.3rem;
+  padding: 0.05rem 0.3rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+}
+.tutor__markdown pre {
+  background: rgba(15, 23, 42, 0.07);
+  border-radius: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  overflow-x: auto;
+  margin: 0 0 0.6rem;
+}
+.tutor__markdown pre code { background: none; padding: 0; font-size: 0.85rem; }
+.tutor__markdown h1,
+.tutor__markdown h2,
+.tutor__markdown h3 { font-size: 1rem; margin: 0 0 0.4rem; }
+.tutor__cita-link {
+  color: var(--accent-strong);
+  text-decoration: none;
+}
+.tutor__cita-link:hover { text-decoration: underline; }

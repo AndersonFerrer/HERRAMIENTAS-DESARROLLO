@@ -37,8 +37,10 @@ app (login, contenido, actividades, entregas) sigue funcionando igual.
    **Estudio**.
 4. Pregunta algo que el material de esa sección sí trate, por ejemplo
    `¿cómo valido la entrada antes del Si?`.
-5. Debe responder en español con un párrafo y una lista **Fuentes** con chips
-   `S{n}-C{m}`, semana y título del material. Si la consulta no encuentra coincidencias
+5. Debe responder en español, con tono cercano y formato Markdown (negritas, listas y
+   bloques de pseudocódigo se ven formateados, no como `**`). Debajo aparece **Fuentes**
+   con chips `S{n}-C{m}`, semana y título del material, y cada fuente es un enlace que
+   abre esa clase en el lector de estudio. Si la consulta no encuentra coincidencias
    léxicas, la respuesta se apoya en los primeros materiales de la sección.
 6. Repite desde **Práctica**: el panel se titula "Pide una pista al tutor".
 7. Comprueba la persistencia en la base:

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { Link } from "react-router-dom";
+import Markdown from "react-markdown";
 import { Send } from "lucide-react";
 import { Button, Card } from "@algo/ui";
 import type { AppMode, TutorAnswer } from "@algo/ports";
@@ -81,7 +83,10 @@ export default function TutorPanel({
 
       {resp && !cargando && (
         <div className="tutor__resp">
-          <p>{resp.respuesta}</p>
+          {/* react-markdown escapa el HTML: el texto del modelo nunca se inyecta. */}
+          <div className="tutor__markdown">
+            <Markdown>{resp.respuesta}</Markdown>
+          </div>
           {resp.citas.length > 0 && (
             <>
               <p className="algo-mono tutor__fuentes">Fuentes</p>
@@ -89,9 +94,12 @@ export default function TutorPanel({
                 {resp.citas.map((c, indice) => (
                   <li key={`${c.classId}-${c.seccion}-${indice}`}>
                     <span className="tutor__chip algo-mono">{c.etiqueta}</span>
-                    <span>
+                    <Link
+                      className="tutor__cita-link"
+                      to={`/estudio/clase/${c.classId}`}
+                    >
                       Semana {c.week} · {c.seccion}
-                    </span>
+                    </Link>
                   </li>
                 ))}
               </ul>

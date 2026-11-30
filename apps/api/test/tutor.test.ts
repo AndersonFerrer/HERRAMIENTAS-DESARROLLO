@@ -571,6 +571,16 @@ describe("proveedor OpenAI — la clave nunca se filtra", () => {
         /No inventes fuentes/i,
         "el prompt prohíbe inventar fuentes",
       );
+      assert.match(
+        capturado.body,
+        /tutor cercano/i,
+        "el prompt pide un tono cercano",
+      );
+      assert.match(
+        capturado.body,
+        /Markdown/i,
+        "el prompt pide formato Markdown acotado",
+      );
       assert.ok(senal instanceof AbortSignal, "usa AbortSignal.timeout");
     } finally {
       globalThis.fetch = original;
