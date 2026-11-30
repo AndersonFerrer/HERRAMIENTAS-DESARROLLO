@@ -1,0 +1,28 @@
+{
+  "title": "Estudio: lector de clase y tutor",
+  "brief": "Pantallas de estudio: leer el material de la sección y preguntar al tutor sin perder el texto. Continúa el shell aprobado (rail 72px) y el lenguaje del panel (mono para datos, divisores de 1px, un solo acento). El índice de 18 semanas reutiliza esta misma dirección.",
+  "feature": "odd/tasks/rediseno-ui.md",
+  "artboards": [
+    {
+      "file": "01-lector-rail-semanas.html",
+      "title": "Lector con rail de semanas",
+      "tradeoff": "Tres columnas: índice, lectura y tutor siempre visible. Nada queda a un clic, pero en 1440 el texto compite con dos columnas fijas.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-lector-muelle-tutor.html",
+      "title": "Lector a una columna con muelle del tutor",
+      "tradeoff": "Lectura a 65 caracteres con el tutor en un muelle inferior que se oculta. Máxima legibilidad; la respuesta del tutor queda lejos del párrafo que la motivó.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-modo-cuaderno.html",
+      "title": "Modo cuaderno",
+      "tradeoff": "Mitad material, mitad conversación, con notas propias y «llevar al editor». Estudiar y preguntar al mismo nivel; el texto largo pierde ancho.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
