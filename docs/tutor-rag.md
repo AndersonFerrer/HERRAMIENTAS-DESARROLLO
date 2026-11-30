@@ -64,6 +64,28 @@ select consulta_id, semana_numero, clase_id, seccion_id, etiqueta
 - **Sin inventar fuentes**: las citas son los materiales enviados como contexto (máximo 3),
   nunca lo que el modelo escriba en su texto.
 
+## Búsqueda híbrida (pgvector)
+
+El tutor combina dos recuperaciones sobre el material de la sección: la léxica de
+siempre (índice GIN, buena para términos exactos como `Definir`, `Como Real` o `<-`)
+y la vectorial con pgvector (buena para sinónimos y paráfrasis). La fusión es
+**léxico primero**: se envían los aciertos léxicos y el vector completa hasta 3, para
+que un término exacto del curso nunca ceda su lugar a un vecino semántico.
+
+- La migración `0003` agrega la extensión `vector`, la columna `embedding` y su índice
+  HNSW. Es aditiva: no toca columnas ni datos existentes.
+- Los vectores se calculan con `OPENAI_EMBEDDING_MODEL` (default
+  `text-embedding-3-small`, 1536 dimensiones) usando la misma `OPENAI_API_KEY`.
+- Backfill inicial y reparación manual: `pnpm --filter api embeddings:backfill`.
+  Recorre los materiales sin vector o embebidos con otro modelo e imprime cuántos procesó.
+- **Auto-curación**: al abrir el tutor, la API re-embebe hasta 10 materiales pendientes de
+  la sección. Si un docente edita un material, su vector se invalida en el mismo guardado
+  (nunca se llama al proveedor desde esa ruta) y se recalcula en la siguiente consulta.
+- **Degradación**: sin clave, sin modelo o si el proveedor falla, el tutor responde con la
+  búsqueda léxica. Nunca devuelve 500 por culpa de los embeddings.
+- Cambiar de modelo de embeddings obliga a re-embebr todo: el vector de otro modelo se
+  ignora. Si el modelo nuevo no tiene 1536 dimensiones, hace falta una migración.
+
 ## Verificación automatizada
 
 ```bash

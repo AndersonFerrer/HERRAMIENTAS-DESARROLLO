@@ -28,6 +28,7 @@ nunca se commitea, y el proceso no lo expone al frontend.
 | `LOG_LEVEL` | `info` | Nivel de logs de Fastify |
 | `OPENAI_API_KEY` | — (sin valor) | Clave del proveedor del tutor. Sin ella, `POST /tutor/ask` responde 503; el resto de la API funciona igual. Nunca se registra ni se envía al navegador |
 | `OPENAI_MODEL` | — (sin valor) | Identificador de modelo del proveedor. No está cableado en el código: cambiarlo no requiere recompilar |
+| `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-small` | Modelo de embeddings del tutor híbrido. La columna `vector(1536)` es fija: un modelo con otra dimensión exige migración y re-embebido (ver «Búsqueda híbrida») |
 | `OPENAI_BASE_URL` | `https://api.openai.com/v1` | Base de la API de OpenAI; el tutor usa la Responses API (`/responses`) |
 | `OPENAI_TIMEOUT_MS` | `20000` | Timeout de la llamada al proveedor (`AbortSignal.timeout`); no hay reintento automático |
 
@@ -39,6 +40,7 @@ pnpm --filter api build      # compila a dist/
 pnpm --filter api start      # ejecuta dist/index.js
 pnpm --filter api test       # tests de integración (base algo_plataforma_test)
 pnpm --filter api db:migrate # bootstrap + migraciones pendientes
+pnpm --filter api embeddings:backfill # re-embebe lo pendiente (idempotente)
 ```
 
 Los tests **recrean** `algo_plataforma_test` en cada corrida: no tocan
@@ -149,13 +151,23 @@ sección visible de la sesión, igual que `/semanas`; una sección ajena respond
 `classId` sin material en esa sección responde 404. `modo: "evaluacion"` responde 400
 antes de tocar al proveedor: el tutor no existe en la sala de examen.
 
-La recuperación es búsqueda de texto completo en español, sin embeddings ni pgvector:
-`plainto_tsquery('spanish', pregunta)` contra `titulo || ' ' || resumen || ' ' || cuerpo`
-de `materiales_clase`, acotada a la sección de la sesión (y a la clase, si viene),
-ordenada por `ts_rank` descendente con empate por `clase.orden` y `material.orden`, tope
-3 materiales. Si no hay coincidencia léxica se envían los primeros materiales de la
-sección y la respuesta lo declara. El índice GIN que respalda la consulta lo crea
-`db/migrations/0002_tutor_busqueda.sql` (`pnpm --filter api db:migrate`, idempotente).
+La recuperación es híbrida: búsqueda de texto completo en español **más** similitud
+vectorial, sin que una reemplace a la otra. El camino léxico es el de siempre
+(`tsquery` con el **OR** de los lexemas de la pregunta —con `plainto_tsquery` una
+sola palabra ausente anulaba la búsqueda— contra `titulo || ' ' || resumen || ' '
+|| cuerpo` de `materiales_clase`, acotado a la sección de la sesión y a la clase si
+viene, ordenado por `ts_rank` descendente) y lo respalda el índice GIN de
+`db/migrations/0002_tutor_busqueda.sql`. El camino vectorial ordena por distancia
+coseno (`embedding <=> $vector`) los materiales que ya tienen vector del modelo
+configurado. Las dos listas se fusionan con Reciprocal Rank Fusion (k=60) y se
+envían los 3 mejores; si ninguna produjo fuente se envían los primeros materiales
+de la sección y la respuesta lo declara (`sinCoincidencia`).
+
+Sin `embedder` (o si el proveedor de embeddings falla, la pregunta no se puede
+embeber o el material todavía no tiene vector) la respuesta es exactamente la
+léxica: el tutor **nunca** responde 500 por embeddings. Un material sin vector no
+participa del camino vectorial: no se inventa similitud. En tests el embedder se
+inyecta con `buildServer({ embeddings })` y la suite no toca la red.
 
 El prompt es en español y prohíbe inventar fuentes: los materiales listados son el único
 contexto permitido. Las citas son los materiales efectivamente enviados como contexto
@@ -169,6 +181,41 @@ respuesta 503 lleva solo el estado y el código o mensaje del proveedor. Sin
 `OPENAI_API_KEY` u `OPENAI_MODEL` el endpoint responde 503 `servicio_no_disponible` con
 un mensaje accionable y el resto de la API sigue funcionando. En tests el proveedor se
 inyecta con `buildServer({ tutor })`; la suite nunca llama a la red.
+
+### Búsqueda híbrida (pgvector)
+
+`db/migrations/0003_tutor_embeddings.sql` crea la extensión `vector` y agrega a
+`materiales_clase` tres columnas nullable —`embedding vector(1536)`,
+`embedding_modelo text`, `embedding_actualizado_en timestamptz`— más el índice HNSW
+parcial `idx_materiales_embedding` (`vector_cosine_ops`, `where embedding is not null`).
+Es aditiva e idempotente, no toca datos ni columnas existentes y se aplica con
+`pnpm --filter api db:migrate`. El índice GIN léxico de la migración 0002 sigue siendo
+el que resuelve los términos exactos del curso (`Definir`, `Como Real`, `<-`,
+`Escribir`); el vector cubre sinónimos y paráfrasis.
+
+Los vectores se piden por HTTP (`POST {OPENAI_BASE_URL}/embeddings`, `fetch` sin SDK)
+con la misma `OPENAI_API_KEY`, `OPENAI_BASE_URL` y `OPENAI_TIMEOUT_MS` del tutor y
+`OPENAI_EMBEDDING_MODEL` como modelo (default `text-embedding-3-small`). El texto que
+se embebe es el mismo que indexa el GIN: `titulo + resumen + cuerpo`.
+
+- **Degradación:** sin clave, sin red o con el proveedor caído la recuperación sigue
+  siendo léxica y `POST /tutor/ask` responde igual; los errores de embeddings se
+  sanean y se descartan. Si el material no tiene vector, no entra al ranking vectorial.
+- **Auto-curación:** al editar un bloque (`PUT /clases/:claseId/materiales/:materialId`)
+  su embedding se invalida en la misma sentencia (`embedding = null`), sin llamar al
+  proveedor desde el guardado del docente. La siguiente consulta del tutor re-embebe
+  hasta 10 materiales pendientes de la sección antes de buscar.
+- **Backfill completo:** `pnpm --filter api embeddings:backfill` embebe en lotes todo lo
+  que no tenga vector o tenga un `embedding_modelo` distinto al configurado, e imprime
+  cuántos materiales procesó (`sin pendientes` si no había nada). Es idempotente y se
+  niega a correr sin `OPENAI_API_KEY`; nunca imprime la clave.
+- **Cambiar de modelo:** `OPENAI_EMBEDDING_MODEL` identifica el modelo y se guarda en
+  `embedding_modelo`, pero la columna tiene 1536 dimensiones fijas. Cambiar a un modelo
+  con otra dimensión exige una migración nueva y volver a embeber todo; con la misma
+  dimensión basta el modelo nuevo y el backfill, que re-embebe los vectores del modelo
+  anterior (un vector de otro modelo se trata como ausente).
+
+**No ejecutar `db/rebuild.sh` para activar esta funcionalidad**: basta la migración.
 
 ## Reglas de acceso
 

@@ -1,0 +1,46 @@
+# Feature: búsqueda híbrida del tutor (léxica + vectores con pgvector)
+
+Branch: `codex/secciones-actividades` · Delivery: ask-on-risk, local work-unit commits only · Baseline: `a9d92e2`
+Checks: suite aislada con embedder inyectado (sin red), builds de API/web; sin navegador, sin rebuild de la base existente. RDD off (global).
+
+## Specs
+
+S1. Decisión del usuario (verbatim, elegida sobre "medir primero" y "mejoras léxicas ahora"): "Híbrido con pgvector ya" — la recuperación del tutor combina la búsqueda léxica existente con similitud vectorial, no la reemplaza. Los términos exactos del curso (`Definir`, `Como Real`, `<-`, `Escribir`) siguen ganando por léxico; los sinónimos y paráfrasis los cubre el vector.
+
+S2. Entorno verificado: PostgreSQL 17.10 (Postgres.app) con `vector` 0.8.2 disponible y HNSW soportado. La extensión se crea en la migración `0003`, que es aditiva: columna nueva nullable, índice parcial, sin tocar datos ni columnas existentes.
+
+S3. Embeddings por HTTP con `fetch`, sin SDK: `POST {OPENAI_BASE_URL}/embeddings` con `OPENAI_EMBEDDING_MODEL` (default documentado `text-embedding-3-small`, 1536 dimensiones). La clave es la misma `OPENAI_API_KEY`. Se guarda `embedding_modelo` junto al vector para detectar vectores de otro modelo.
+
+S4. Degradación obligatoria: si no hay clave, modelo o el proveedor falla, el tutor responde igual usando sólo el léxico (nunca 500 por embeddings). Si un material no tiene embedding, no participa del camino vectorial: no se inventa similitud.
+
+S5. Auto-curación: al editar un material, su embedding se invalida (`embedding = null`) en la misma transacción; nunca se llama al proveedor desde el guardado del docente. La recuperación re-embebe perezosamente hasta 10 materiales sin vector de la sección antes de buscar, y existe un comando `pnpm --filter api embeddings:backfill` para el backfill completo (idempotente).
+
+S6. "recuerda que es un proyecto academico nomas." — sin servicios nuevos de infraestructura, sin colas, sin frameworks: extensión + tabla existente + un módulo de embeddings + fusión de rankings en SQL/JS.
+
+S7. "si pero no la compruebes desde el navegador solo dejame los datos de los usuarios para poder ingresar y probar." — sin navegador: verificación por suite con embedder falso inyectado, builds y guía manual.
+
+S8. Contratos estables: `TutorAnswer`/`TutorRagPort` sin cambios, `POST /tutor/ask` responde la misma forma, `BuildServerOptions` gana `embeddings?` opcional y los llamadores existentes no cambian. El índice GIN léxico sigue en uso.
+
+Assumptions (agent-owned): dimensiones fijas 1536 en la columna (cambiar de modelo exige migración y re-embebido, documentado); fusión por Reciprocal Rank Fusion (k=60) entre la lista léxica y la vectorial, tope 3 final; `embedding_modelo` distinto del configurado se trata como vector ausente; distancia coseno (`<=>`), índice HNSW parcial `where embedding is not null`; el vector se calcula sobre `titulo + resumen + cuerpo` (mismo texto que indexa el GIN).
+
+Contract (fixed seam):
+- `db/migrations/0003_tutor_embeddings.sql`: `create extension if not exists vector`; `materiales_clase.embedding vector(1536)`, `datos` `embedding_modelo text`, `embedding_actualizado_en timestamptz`; índice HNSW `idx_materiales_embedding` con `vector_cosine_ops`, parcial sobre `embedding is not null`.
+- `apps/api/src/tutor/embeddings.ts`: `interface Embedder { embeber(textos: string[]): Promise<number[][]> }`, `crearEmbedderOpenAI({apiKey, model, baseUrl, timeoutMs})` que valida cantidad y dimensión, y un helper para embeber+guardar materiales pendientes (cap 10).
+- `retrieval.ts`: `recuperarMateriales(pool, {seccionId, pregunta, classId?, embedder?})` — léxico (OR de lexemas, como hoy) ∪ vectorial (si hay embedder y vector), fusión léxico-primero (el vector completa hasta 3), tope 3, mismas etiquetas y `sinCoincidencia` cuando ninguna fuente matchea ni por léxico ni por vector.
+- `contenido`: al actualizar material, invalidar embedding en la misma sentencia.
+- Env: `OPENAI_EMBEDDING_MODEL` (default `text-embedding-3-small`), opcional `OPENAI_EMBEDDING_DIMENSIONS` no; dimensiones constantes en el código y la migración.
+
+## Tasks
+
+- T1 [S2,S3,S6] Migración `0003` + `embeddings.ts` (proveedor, validación de dimensión, saneo de errores, helper de pendientes).
+- T2 [S1,S4,S8] `retrieval.ts` híbrido con fusión léxico-primero y degradación; invalidación en `contenido`; script `embeddings:backfill`.
+- T3 [S1,S4,S5,S7] Pruebas `apps/api/test/tutor-hibrido.test.ts` con embedder falso: caso semántico que el léxico no encuentra, degradación sin embedder, backfill idempotente, invalidación al editar, aislamiento por sección en el camino vectorial.
+- T4 [S1-S8] Suite completa, builds, verificador independiente, guía manual y commits.
+
+## Log
+
+L1 (decisión del usuario, verbatim): "Híbrido con pgvector ya".
+
+L2 (contexto medido): la recuperación léxica arreglada en `a9d92e2` (OR de lexemas) resuelve el caso reportado, pero no cubre sinónimos ni paráfrasis («definir» vs «declarar», «guardar un valor» vs «asignar»). Entorno verificado: `vector` 0.8.2 disponible, HNSW soportado; la extensión instalada por error en la base de mantenimiento ya fue retirada. Corpus actual: 54 bloques de material en el seed. Sin cambios de fuente antes de este logbook.
+
+L3 (defecto de fusión detectado por el verificador independiente): la fusión por RRF puro empataba un acierto léxico de rango r con un vecino vectorial de rango r, y el desempate caía en el orden del sílabo. Reproducido con 3 aciertos léxicos exactos de «zorblax» y 20 materiales de relleno alineados con el vector: el híbrido devolvía 2 rellenos y perdía 2 de los 3 aciertos; el léxico solo devolvía los 3. Esto rompía S1. Corregido en `fusionarRankings`: primero la lista léxica y después la vectorial, sin duplicados, hasta 3. Regresión añadida a `tutor-hibrido.test.ts` (10 pruebas): RED con `llegaron: 236, 233, 237` → GREEN. Se documenta además el cambio de significado de `sinCoincidencia`: con vectores casi siempre hay alguna fuente, así que la honestidad de «no hay material para esto» pasa a depender de la regla 3 del prompt (el modelo debe decirlo cuando el material no alcanza).

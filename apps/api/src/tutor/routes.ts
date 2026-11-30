@@ -8,6 +8,7 @@ import { errores } from "../errors.js";
 import { parsear } from "../validacion.js";
 import { tutorSchema } from "./schema.js";
 import { crearTutorOpenAI, type TutorProvider } from "./provider.js";
+import type { Embedder } from "./embeddings.js";
 import { guardarConsulta } from "./repository.js";
 import {
   citasDe,
@@ -20,6 +21,11 @@ export interface TutorDeps {
   pool: Pool;
   /** Proveedor inyectado en tests; en producción se construye desde config. */
   tutor?: TutorProvider;
+  /**
+   * Embedder del camino vectorial. Sin él (o si falla) la recuperación es la
+   * léxica de siempre: el tutor nunca responde 500 por embeddings.
+   */
+  embeddings?: Embedder;
 }
 
 /**
@@ -74,7 +80,7 @@ async function seccionDeConsulta(
 
 export function registerTutorRoutes(
   app: FastifyInstance,
-  { config, pool, tutor }: TutorDeps,
+  { config, pool, tutor, embeddings }: TutorDeps,
 ): void {
   app.post("/tutor/ask", async (request) => {
     const usuario = await exigirSesion(request, pool, config);
@@ -110,6 +116,7 @@ export function registerTutorRoutes(
       seccionId,
       pregunta: entrada.pregunta,
       ...(entrada.classId === undefined ? {} : { classId: entrada.classId }),
+      ...(embeddings === undefined ? {} : { embedder: embeddings }),
     });
 
     // Las citas salen del material recuperado (lo que realmente se envía como

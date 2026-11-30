@@ -172,7 +172,7 @@ async function leerRespuesta(
 }
 
 /** Extrae solo `error.code` y `error.message` del proveedor, ya saneados. */
-async function detalleError(
+export async function detalleError(
   respuesta: Response,
   apiKey: string,
 ): Promise<string> {
@@ -200,7 +200,7 @@ async function detalleError(
 }
 
 /** Motivo del fallo de red, sin cabeceras ni credenciales. */
-function describirFallo(error: unknown, apiKey: string): string {
+export function describirFallo(error: unknown, apiKey: string): string {
   const nombre = (error as { name?: unknown })?.name;
   if (nombre === "TimeoutError" || nombre === "AbortError") {
     return "tiempo de espera agotado";
@@ -213,7 +213,7 @@ function describirFallo(error: unknown, apiKey: string): string {
 }
 
 /** Quita credenciales, colapsa espacios y recorta; nunca incluye cabeceras. */
-function sanearMensaje(texto: string, apiKey: string): string {
+export function sanearMensaje(texto: string, apiKey: string): string {
   return redactarSecreto(texto, apiKey)
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")

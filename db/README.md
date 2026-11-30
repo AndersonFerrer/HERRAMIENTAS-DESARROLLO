@@ -65,6 +65,7 @@ Reglas:
 |---|---|
 | `0001_usuarios_perfil` | `usuarios.sexo` (`masculino`/`femenino`/`otro`, nullable) y `usuarios.fecha_nacimiento` (`date`, nullable). Trigger `trg_usuarios_edad` rechaza menores de 17 años con `ERRCODE 23514`; no puede ser `CHECK` porque `CURRENT_DATE` no es `IMMUTABLE`. Las cuentas previas quedan con `NULL`. |
 | `0002_tutor_busqueda` | Índice GIN `idx_materiales_busqueda_es` sobre `to_tsvector('spanish', titulo || ' ' || resumen || ' ' || cuerpo)` de `materiales_clase`, para la recuperación del tutor RAG. Sin cambios de columnas ni de datos; la expresión debe coincidir con `apps/api/src/tutor/retrieval.ts`. |
+| `0003_tutor_embeddings` | Extensión `vector` (pgvector 0.8) y, en `materiales_clase`, `embedding vector(1536)`, `embedding_modelo` y `embedding_actualizado_en`, nullable, con índice HNSW parcial `idx_materiales_embedding` (`vector_cosine_ops`, `where embedding is not null`) para la búsqueda híbrida del tutor. Sin cambios de datos: el backfill lo hace `pnpm --filter api embeddings:backfill`. |
 
 
 ## Demostración

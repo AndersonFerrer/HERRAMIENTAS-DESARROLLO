@@ -12,18 +12,42 @@ import { registerActividadesRoutes } from "./actividades/routes.js";
 import { registerEntregasRoutes } from "./entregas/routes.js";
 import { registerTutorRoutes } from "./tutor/routes.js";
 import type { TutorProvider } from "./tutor/provider.js";
+import { crearEmbedderOpenAI, type Embedder } from "./tutor/embeddings.js";
 
 export interface BuildServerOptions {
   config: Config;
   pool: Pool;
   /** Proveedor del tutor inyectable: los tests usan un doble y nunca la red. */
   tutor?: TutorProvider;
+  /** Embedder inyectable: los tests usan un doble y nunca la red. */
+  embeddings?: Embedder;
+}
+
+/**
+ * Embedder construido desde el entorno, solo cuando la configuración alcanza.
+ * En `NODE_ENV=test` nunca se crea: la suite es offline y el doble se inyecta
+ * con `buildServer({ embeddings })`. Sin clave la recuperación sigue siendo
+ * léxica y `POST /tutor/ask` no cambia de forma.
+ */
+function embedderDesdeConfig(config: Config): Embedder | undefined {
+  if (config.nodeEnv === "test") return undefined;
+  const apiKey = config.openaiApiKey;
+  const model = config.openaiEmbeddingModel;
+  if (!apiKey || !model) return undefined;
+
+  return crearEmbedderOpenAI({
+    apiKey,
+    model,
+    baseUrl: config.openaiBaseUrl,
+    timeoutMs: config.openaiTimeoutMs,
+  });
 }
 
 export async function buildServer({
   config,
   pool,
   tutor,
+  embeddings,
 }: BuildServerOptions): Promise<FastifyInstance> {
   const app = Fastify({
     logger:
@@ -64,7 +88,12 @@ export async function buildServer({
   registerRunnerRoutes(app, { config, pool });
   registerActividadesRoutes(app, { config, pool });
   registerEntregasRoutes(app, { config, pool });
-  registerTutorRoutes(app, { config, pool, tutor });
+  registerTutorRoutes(app, {
+    config,
+    pool,
+    tutor,
+    embeddings: embeddings ?? embedderDesdeConfig(config),
+  });
 
   return app;
 }

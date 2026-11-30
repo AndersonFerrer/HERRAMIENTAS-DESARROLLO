@@ -164,7 +164,12 @@ export async function actualizarMaterial(
             resumen = coalesce($4, resumen),
             cuerpo = coalesce($5, cuerpo),
             actualizado_por = $6,
-            actualizado_en = now()
+            actualizado_en = now(),
+            -- El vector describe el texto anterior: se invalida en la misma
+            -- sentencia y sin llamar al proveedor. La recuperación lo re-embebe.
+            embedding = null,
+            embedding_modelo = null,
+            embedding_actualizado_en = null
       where id = $1
         and clase_id = $2
       returning ${CAMPOS_BLOQUE}`,
