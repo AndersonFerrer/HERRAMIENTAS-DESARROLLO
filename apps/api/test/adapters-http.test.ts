@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, beforeEach, describe, it } from "node:test";
-import { HttpAuthAdapter, HttpContentAdapter, HttpEntregaAdapter, HttpRunnerAdapter, HttpSeccionAdapter, HttpAssignmentAdapter } from "../../../packages/adapters-http/src/index.ts";
+import { HttpAuthAdapter, HttpContentAdapter, HttpEntregaAdapter, HttpRunnerAdapter, HttpSeccionAdapter, HttpAssignmentAdapter, HttpTutorAdapter } from "../../../packages/adapters-http/src/index.ts";
 
 const originalFetch = globalThis.fetch;
 const calls: Array<{ url: string; options: RequestInit }> = [];
@@ -116,6 +116,26 @@ describe("HTTP section and activity adapters", () => {
       adapter.registrarEntrega({ assignmentId: "3", codigo: "Algoritmo A\nFinAlgoritmo" }),
       /ya fue calificada/,
     );
+  });
+
+  it("asks the real tutor with the section and class it was given", async () => {
+    const adapter = new HttpTutorAdapter(config);
+    await adapter.ask("¿cómo valido la entrada?", { seccionId: "2", classId: "5" }, "practica");
+    await adapter.ask("¿qué es un contador?", { seccionId: "" }, "estudio");
+    assert.deepEqual(calls.map((c) => [c.url, c.options.method]), [
+      ["http://adapter.test/tutor/ask", "POST"],
+      ["http://adapter.test/tutor/ask", "POST"],
+    ]);
+    assert.deepEqual(JSON.parse(calls[0].options.body as string), {
+      pregunta: "¿cómo valido la entrada?",
+      seccionId: "2",
+      classId: "5",
+      modo: "practica",
+    });
+    assert.deepEqual(JSON.parse(calls[1].options.body as string), {
+      pregunta: "¿qué es un contador?",
+      modo: "estudio",
+    });
   });
 
   it("preserves existing auth, public section, content and runner requests", async () => {

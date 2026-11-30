@@ -82,17 +82,21 @@ export default function TutorPanel({
       {resp && !cargando && (
         <div className="tutor__resp">
           <p>{resp.respuesta}</p>
-          <p className="algo-mono tutor__fuentes">Fuentes</p>
-          <ul className="tutor__citas">
-            {resp.citas.map((c) => (
-              <li key={`${c.classId}-${c.seccion}`}>
-                <span className="tutor__chip algo-mono">{c.etiqueta}</span>
-                <span>
-                  Semana {c.week} · {c.seccion}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {resp.citas.length > 0 && (
+            <>
+              <p className="algo-mono tutor__fuentes">Fuentes</p>
+              <ul className="tutor__citas">
+                {resp.citas.map((c, indice) => (
+                  <li key={`${c.classId}-${c.seccion}-${indice}`}>
+                    <span className="tutor__chip algo-mono">{c.etiqueta}</span>
+                    <span>
+                      Semana {c.week} · {c.seccion}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       )}
 

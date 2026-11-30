@@ -1,5 +1,6 @@
 import type {
   AlumnoResumen,
+  AppMode,
   Assignment,
   AssignmentPort,
   AuthPort,
@@ -22,12 +23,6 @@ import type {
   User,
   Week,
 } from "@algo/ports";
-
-function notReady(origen: string): Error {
-  return new Error(
-    `[adapters-http] ${origen} aún no está conectado al backend. Mantén el adapter mock.`,
-  );
-}
 
 export interface HttpConfig {
   baseUrl: string;
@@ -188,8 +183,18 @@ export class HttpTutorAdapter implements TutorRagPort {
   constructor(config: HttpConfig) {
     this.config = config;
   }
-  async ask(): Promise<TutorAnswer> {
-    throw notReady(`POST ${this.config.baseUrl}/tutor/ask`);
+
+  ask(
+    pregunta: string,
+    contexto: { seccionId: string; classId?: string },
+    modo: AppMode,
+  ): Promise<TutorAnswer> {
+    return peticion<TutorAnswer>(this.config, "POST", "/tutor/ask", {
+      pregunta,
+      ...(contexto.seccionId ? { seccionId: contexto.seccionId } : {}),
+      ...(contexto.classId ? { classId: contexto.classId } : {}),
+      modo,
+    });
   }
 }
 

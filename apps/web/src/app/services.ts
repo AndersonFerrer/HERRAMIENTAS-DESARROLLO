@@ -14,6 +14,7 @@ import {
   HttpEntregaAdapter,
   HttpRunnerAdapter,
   HttpSeccionAdapter,
+  HttpTutorAdapter,
 } from "@algo/adapters-http";
 import type {
   AssignmentPort,
@@ -56,8 +57,7 @@ export function createServices(): Services {
 
   const config = { baseUrl: backend.replace(/\/+$/, "") };
 
-  // Autenticación, secciones, contenido, runner, actividades y entregas ya
-  // hablan con la API real. El tutor sigue en mock.
+  // Todas las puertas hablan con la API real cuando hay backend configurado.
   return {
     ...mockServices(),
     backend: "http",
@@ -67,5 +67,6 @@ export function createServices(): Services {
     content: new HttpContentAdapter(config),
     runner: new HttpRunnerAdapter(config),
     entregas: new HttpEntregaAdapter(config),
+    tutor: new HttpTutorAdapter(config),
   };
 }
