@@ -403,3 +403,41 @@ FinAlgoritmo`,
     assert.deepEqual(resultado.salidas, ["primera"]);
   });
 });
+
+describe("frontera del subconjunto: los mensajes dicen la verdad", () => {
+  it("explica que los subalgoritmos no se ejecutan en vez de pedir Algoritmo", () => {
+    const mensaje = error(`Funcion mayor(a, b)
+  Retornar a
+FinFuncion`);
+    assert.match(mensaje, /subalgoritmos/i);
+    assert.doesNotMatch(mensaje, /debe iniciar con Algoritmo/i);
+  });
+
+  it("nombra los arreglos cuando aparece un corchete", () => {
+    const mensaje = error(`Algoritmo ConArreglo
+  Dimension n[3]
+FinAlgoritmo`);
+    assert.match(mensaje, /arreglos/i);
+  });
+
+  it("nombra la función pedida y lista las disponibles", () => {
+    const mensaje = error(`Algoritmo ConSubCadena
+  Escribir SubCadena("hola", 1, 2)
+FinAlgoritmo`);
+    assert.match(mensaje, /subcadena/i);
+    assert.match(mensaje, /Longitud/);
+  });
+
+  it("sugiere separar SiNo del cuerpo cuando van en la misma línea", () => {
+    const mensaje = error(`Algoritmo CuerpoEnUnaLinea
+  Definir x Como Entero
+  x <- 0
+  Si x = 0 Entonces
+    Escribir "si"
+  SiNo Escribir "no"
+  FinSi
+FinAlgoritmo`);
+    assert.match(mensaje, /SiNo/);
+    assert.match(mensaje, /siguiente línea/i);
+  });
+});

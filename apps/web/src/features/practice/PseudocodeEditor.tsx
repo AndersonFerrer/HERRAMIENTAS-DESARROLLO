@@ -92,6 +92,10 @@ export default function PseudocodeEditor({
       <div className="editor__io">
         <Card className="editor__panel">
           <p className="algo-mono editor__label">Entradas · una por línea</p>
+          <p className="algo-meta editor__alcance">
+            Ejecuta hasta condicionales, bucles y funciones básicas. Los ejercicios de
+            arreglos, subalgoritmos y recursividad se entregan sin ejecutar.
+          </p>
           <textarea
             className="algo-mono editor__entradas"
             value={entradasTexto}

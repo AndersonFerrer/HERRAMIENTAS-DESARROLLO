@@ -100,6 +100,12 @@ function tokenizar(texto: string, linea: number): Token[] {
     }
     const op = OPERADORES.find((candidato) => texto.startsWith(candidato, i));
     if (!op) {
+      if (c === "[" || c === "]") {
+        throw new ErrorPrograma(
+          linea,
+          "Este runner no ejecuta arreglos ni índices ([ ]). Usa variables sueltas: el material de arreglos se entrega sin ejecutar.",
+        );
+      }
       throw new ErrorPrograma(
         linea,
         `Carácter no reconocido en la expresión: ${c}`,
@@ -395,6 +401,14 @@ function parsearPrograma(codigo: string): Nodo[] {
     /^algoritmo\b/i.test(linea.texto),
   );
   if (inicio === -1) {
+    // El material del curso pide subalgoritmos en la semana 10 y este runner no
+    // los ejecuta: sin este mensaje el alumno leía "debe iniciar con Algoritmo".
+    if (/^(funcion|subproceso)\b/i.test(utiles[0]!.texto)) {
+      throw new ErrorPrograma(
+        utiles[0]!.numero,
+        "Este runner todavía no ejecuta subalgoritmos (Funcion/SubProceso). Escribe el ejercicio como un Algoritmo con un solo cuerpo.",
+      );
+    }
     throw new ErrorPrograma(
       utiles[0]!.numero,
       "El programa debe iniciar con Algoritmo <nombre>.",
@@ -723,6 +737,20 @@ function parsearBloque(
       continue;
     }
 
+    if (/^dimension\b/i.test(texto)) {
+      throw new ErrorPrograma(
+        numero,
+        "Este runner no ejecuta arreglos ni índices ([ ]). Usa variables sueltas: el material de arreglos se entrega sin ejecutar.",
+      );
+    }
+
+    if (/^sino\b/i.test(texto)) {
+      throw new ErrorPrograma(
+        numero,
+        "SiNo va en su propia línea; escribe el cuerpo en la siguiente línea.",
+      );
+    }
+
     throw new ErrorPrograma(
       numero,
       `Instrucción no soportada: ${texto}. Usa Definir, Escribir, Leer, Si, Mientras, Para, Repetir o Segun.`,
@@ -883,7 +911,10 @@ function llamar(
     case "minusculas":
       return formatear(valores()[0]!).toLowerCase();
     default:
-      throw new ErrorPrograma(linea, `Función no soportada: ${nombre}.`);
+      throw new ErrorPrograma(
+        linea,
+        `Este runner no implementa ${nombre}. Funciones disponibles: Abs, RC, Trunc, Redon, Longitud, Mayusculas, Minusculas.`,
+      );
   }
 }
 
