@@ -1,3 +1,7 @@
+/* Capa base: las utilidades de Tailwind (capa utilities) deben poder
+   sobrescribir estos globales. Una regla sin capa le gana a cualquier
+   @layer, que era lo que dejaba invisible el texto blanco de los botones. */
+@layer base {
 :root {
   --canvas: #f9fafb;
   --surface: #ffffff;
@@ -103,4 +107,5 @@ svg.lucide { flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { animation: none !important; transition: none !important; }
+}
 }
