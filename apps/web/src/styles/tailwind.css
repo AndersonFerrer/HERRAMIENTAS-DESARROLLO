@@ -1,0 +1,23 @@
+/* Tailwind v4: los tokens del proyecto entran por @theme, no por un config JS.
+   Los valores son los de apps/web/src/styles/tokens.css y design/system.md. */
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f9fafb;
+  --color-surface: #ffffff;
+  --color-ink: #18181b;
+  --color-steel: #4b5563;
+  --color-slate: #6b7280;
+  --color-border: rgba(15, 23, 42, 0.1);
+  --color-accent: #3b82f6;
+  --color-accent-strong: #1d4ed8;
+  --color-accent-soft: rgba(59, 130, 246, 0.1);
+  --color-rose: #e11d48;
+  --color-emerald-strong: #047857;
+  --color-amber-strong: #b45309;
+
+  --font-display: Outfit, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-card: 1rem;
+}

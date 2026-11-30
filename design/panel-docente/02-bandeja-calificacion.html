@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440" />
+<title>02 · Bandeja de trabajo</title>
+<style>
+  :root{
+    --canvas:#f9fafb;--surface:#fff;--ink:#18181b;--steel:#4b5563;--slate:#6b7280;
+    --border:rgba(15,23,42,.1);--shadow:0 12px 28px -18px rgba(15,23,42,.25);
+    --accent:#3b82f6;--accent-strong:#1d4ed8;--accent-soft:rgba(59,130,246,.1);
+    --rose:#e11d48;--emerald-strong:#047857;--amber-strong:#b45309;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:14px;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-strong);text-underline-offset:3px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 40px;border-bottom:1px solid var(--border);background:var(--surface)}
+  .top__left{display:flex;align-items:center;gap:20px}
+  .brand{font-size:14px;font-weight:750;letter-spacing:-.01em}
+  .segs{display:flex;gap:4px;padding:3px;background:var(--canvas);border:1px solid var(--border);border-radius:10px}
+  .segs a{padding:6px 12px;border-radius:7px;font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--steel)}
+  .segs a[aria-current="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+  .top__right{display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:12px;color:var(--slate)}
+  .btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;font:inherit;font-size:14px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .btn--primary{background:var(--accent-strong);color:#fff}
+  .btn--ghost{background:transparent;border-color:var(--border);color:var(--ink)}
+  .page{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;padding:32px 40px 48px;align-items:start;max-width:1440px}
+  header.h{margin-bottom:18px}
+  h1{margin:0;font-size:30px;letter-spacing:-.025em;line-height:1.1}
+  .meta{font-family:var(--mono);font-size:12px;color:var(--slate);margin:8px 0 0}
+  .queue{display:grid;gap:10px;margin-top:20px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+  .card__who{display:flex;align-items:center;gap:12px}
+  .avatar{width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:700;flex:none}
+  .card b{font-size:14px;display:block}
+  .card .sub{font-size:12px;color:var(--steel);margin-top:2px}
+  .card__meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .pill{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--border);color:var(--steel);white-space:nowrap}
+  .pill--warn{color:var(--amber-strong);border-color:rgba(180,83,9,.32);background:rgba(217,119,6,.07)}
+  .pill--late{color:var(--rose);border-color:rgba(225,29,72,.3);background:rgba(225,29,72,.06)}
+  .card__actions{display:flex;gap:8px;align-items:center}
+  .mini{min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--border);background:var(--surface);font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .mini--primary{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff}
+  .aside{display:grid;gap:16px;position:sticky;top:24px}
+  .box{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px}
+  .box h2{margin:0 0 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate)}
+  .kv{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-top:1px solid var(--border)}
+  .kv:first-of-type{border-top:0;padding-top:0}
+  .kv span{font-size:12px;color:var(--steel)}
+  .kv b{font-family:var(--mono);font-size:18px;font-variant-numeric:tabular-nums}
+  .kv b.bad{color:var(--rose)}
+  .next b{display:block;font-size:13px}
+  .next span{font-family:var(--mono);font-size:11px;color:var(--rose)}
+  .next p{font-size:12px;color:var(--steel);margin:6px 0 0;line-height:1.5}
+  .hint{font-size:12px;color:var(--steel);line-height:1.55;margin:14px 0 0}
+  .link{font-family:var(--mono);font-size:11px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top__left">
+    <span class="brand">Algo Plataforma</span>
+    <nav class="segs" aria-label="Cambiar de sección">
+      <a href="#cola" aria-current="true">A1</a>
+      <a href="#cola">B2</a>
+    </nav>
+  </div>
+  <div class="top__right">
+    <a href="#cola" class="link">Actividades</a>
+    <a href="#cola" class="link">Registro de notas</a>
+    <span>Prof. Anderson Ferrer</span>
+  </div>
+</header>
+
+<main class="page">
+  <div>
+    <header class="h">
+      <h1>4 entregas esperan tu nota</h1>
+      <p class="meta">Sección A1 · Lun/Mié 08:00 · ordenadas por antigüedad</p>
+    </header>
+
+    <section class="queue" id="cola" aria-label="Entregas por calificar">
+      <article class="card">
+        <div class="card__who">
+          <span class="avatar" aria-hidden="true">VQ</span>
+          <div>
+            <b>Valeria Quispe</b>
+            <div class="sub">Práctica 2: condicionales · entregada hace 2 h</div>
+            <div class="card__meta" style="margin-top:8px">
+              <span class="pill">sin incidencias</span>
+              <span class="pill">rúbrica de 3 criterios</span>
+            </div>
+          </div>
+        </div>
+        <div class="card__actions">
+          <button class="mini">Ver código</button>
+          <button class="mini mini--primary">Calificar</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card__who">
+          <span class="avatar" aria-hidden="true">DH</span>
+          <div>
+            <b>Diego Huamán</b>
+            <div class="sub">Tarea 1: condicionales · entregada hace 1 día</div>
+            <div class="card__meta" style="margin-top:8px">
+              <span class="pill pill--warn">3 incidencias de foco</span>
+              <span class="pill pill--late">fuera de ventana</span>
+            </div>
+          </div>
+        </div>
+        <div class="card__actions">
+          <button class="mini">Ver código</button>
+          <button class="mini mini--primary">Calificar</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card__who">
+          <span class="avatar" aria-hidden="true">MR</span>
+          <div>
+            <b>Milagros Ríos</b>
+            <div class="sub">Práctica libre: promedios · entregada hace 3 días</div>
+            <div class="card__meta" style="margin-top:8px">
+              <span class="pill">sin incidencias</span>
+              <span class="pill">nota directa 0–20</span>
+            </div>
+          </div>
+        </div>
+        <div class="card__actions">
+          <button class="mini">Ver código</button>
+          <button class="mini mini--primary">Calificar</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card__who">
+          <span class="avatar" aria-hidden="true">DH</span>
+          <div>
+            <b>Diego Huamán</b>
+            <div class="sub">Práctica libre: promedios · entregada hace 3 días</div>
+            <div class="card__meta" style="margin-top:8px">
+              <span class="pill">1 incidencia de foco</span>
+              <span class="pill">nota directa 0–20</span>
+            </div>
+          </div>
+        </div>
+        <div class="card__actions">
+          <button class="mini">Ver código</button>
+          <button class="mini mini--primary">Calificar</button>
+        </div>
+      </article>
+
+      <p class="hint">Al calificar, la entrega sale de esta bandeja y la nota aparece en el registro de la sección. Las incidencias son informativas: no descuentan solas.</p>
+    </section>
+  </div>
+
+  <aside class="aside" aria-label="Contexto de la sección">
+    <section class="box">
+      <h2>La sección hoy</h2>
+      <div class="kv"><span>Alumnos activos</span><b>3</b></div>
+      <div class="kv"><span>Actividades publicadas</span><b>3</b></div>
+      <div class="kv"><span>Por calificar</span><b class="bad">4</b></div>
+      <div class="kv"><span>Promedio</span><b>11.4</b></div>
+    </section>
+    <section class="box next">
+      <h2>Lo que vence</h2>
+      <b>Tarea 1: condicionales</b>
+      <span>vencida el 20 oct</span>
+      <p>1 de 3 entregas llegó fuera de la ventana. Puedes calificarla igual: la tardanza queda registrada, no penaliza sola.</p>
+      <p style="margin-top:10px"><a href="#cola" class="link">Ver actividad</a></p>
+    </section>
+    <section class="box">
+      <h2>Atajo</h2>
+      <button class="btn btn--primary" style="width:100%;justify-content:center">Nueva actividad</button>
+      <p class="hint">La sección activa define dónde se crea. Puedes duplicar una actividad de B2 como borrador.</p>
+    </section>
+  </aside>
+</main>
+</body>
+</html>

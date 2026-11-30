@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const pkg = (name: string, entry: string) =>
@@ -9,7 +10,7 @@ const pkg = (name: string, entry: string) =>
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       "@algo/ports": pkg("ports", "src/index.ts"),

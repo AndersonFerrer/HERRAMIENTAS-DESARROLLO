@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "01-cockpit-seccion.html",
+  "handoffs": {
+    "01-cockpit-seccion.html": {
+      "status": "sent",
+      "queued": false,
+      "sentAt": "2026-11-30T22:36:11.029Z",
+      "startedAt": null,
+      "implementedAt": null,
+      "feature": "odd/tasks/rediseno-ui.md"
+    }
+  }
+}

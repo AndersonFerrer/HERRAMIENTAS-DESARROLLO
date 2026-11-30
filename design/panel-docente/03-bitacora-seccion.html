@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440" />
+<title>03 · Bitácora de la sección</title>
+<style>
+  :root{
+    --canvas:#f9fafb;--surface:#fff;--ink:#18181b;--steel:#4b5563;--slate:#6b7280;
+    --border:rgba(15,23,42,.1);--shadow:0 12px 28px -18px rgba(15,23,42,.25);
+    --accent:#3b82f6;--accent-strong:#1d4ed8;--accent-soft:rgba(59,130,246,.1);
+    --rose:#e11d48;--emerald-strong:#047857;--amber-strong:#b45309;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:14px;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-strong);text-underline-offset:3px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .masthead{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;padding:34px 40px 22px;border-bottom:1px solid var(--border);background:var(--surface)}
+  .id{display:grid;gap:6px}
+  .id .k{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}
+  .id h1{margin:0;font-size:38px;letter-spacing:-.03em;line-height:1.02}
+  .id .sub{font-family:var(--mono);font-size:12px;color:var(--steel)}
+  .masthead nav{display:flex;gap:6px;align-items:center}
+  .chip{padding:8px 13px;border-radius:999px;border:1px solid var(--border);background:var(--canvas);font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--steel)}
+  .chip[aria-current="true"]{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff;font-weight:700}
+  .btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;font:inherit;font-size:14px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .btn--primary{background:var(--accent-strong);color:#fff}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;padding:28px 40px 48px;max-width:1440px;align-items:start}
+  .day{display:grid;grid-template-columns:104px 1fr;gap:20px;padding:6px 0 26px}
+  .day > .label{font-family:var(--mono);font-size:11px;color:var(--slate);padding-top:3px;letter-spacing:.04em}
+  .track{position:relative;display:grid;gap:14px;padding-left:22px;border-left:1px solid var(--border)}
+  .ev{position:relative;display:grid;gap:4px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+  .ev::before{content:"";position:absolute;left:-28px;top:20px;width:9px;height:9px;border-radius:50%;background:var(--surface);border:2px solid var(--accent-strong)}
+  .ev--late::before{border-color:var(--rose)}
+  .ev--ok::before{border-color:var(--emerald-strong)}
+  .ev .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .ev b{font-size:14px;letter-spacing:-.01em}
+  .ev .time{font-family:var(--mono);font-size:11px;color:var(--slate)}
+  .ev p{margin:0;font-size:13px;color:var(--steel);line-height:1.55}
+  .ev .acts{display:flex;gap:14px;margin-top:6px}
+  .ev .acts a,.ev .acts button{font-family:var(--mono);font-size:11px;background:none;border:0;padding:0;cursor:pointer;color:var(--accent-strong);text-decoration:underline;text-underline-offset:3px}
+  .tag{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid var(--border);color:var(--steel)}
+  .tag--late{color:var(--rose);border-color:rgba(225,29,72,.3);background:rgba(225,29,72,.06)}
+  .tag--ok{color:var(--emerald-strong);border-color:rgba(4,120,87,.3);background:rgba(5,150,105,.07)}
+  .tag--warn{color:var(--amber-strong);border-color:rgba(180,83,9,.32);background:rgba(217,119,6,.07)}
+  .side{display:grid;gap:24px;position:sticky;top:24px}
+  .block h2{margin:0 0 10px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}
+  .big{font-family:var(--mono);font-size:44px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+  .big small{display:block;font-family:var(--sans);font-size:12px;letter-spacing:0;color:var(--steel);margin-top:6px;font-weight:400}
+  .bars{display:grid;gap:8px;margin-top:16px}
+  .bar{display:grid;grid-template-columns:1fr 34px;gap:10px;align-items:center;font-family:var(--mono);font-size:11px;color:var(--steel)}
+  .bar i{display:block;height:8px;border-radius:4px;background:var(--accent-soft);border:1px solid rgba(59,130,246,.3)}
+  .bar b{text-align:right;font-weight:600;color:var(--ink)}
+  .side p.note{font-size:12px;color:var(--slate);line-height:1.6;margin:12px 0 0}
+  .divider{height:1px;background:var(--border);margin:4px 0}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="id">
+    <span class="k">Panel docente</span>
+    <h1>Sección A1</h1>
+    <span class="sub">Lun/Mié 08:00 · Prof. Anderson Ferrer · 3 alumnos</span>
+  </div>
+  <nav aria-label="Secciones y acciones">
+    <a href="#bitacora" class="chip" aria-current="true">A1</a>
+    <a href="#bitacora" class="chip">B2</a>
+    <a href="#bitacora" class="chip">Actividades</a>
+    <a href="#bitacora" class="chip">Notas</a>
+    <button class="btn btn--primary" style="margin-left:8px">Nueva actividad</button>
+  </nav>
+</header>
+
+<div class="wrap">
+  <main id="bitacora" aria-label="Bitácora de la sección">
+    <section class="day">
+      <div class="label">HOY<br />30 nov</div>
+      <div class="track">
+        <article class="ev">
+          <div class="top"><b>Valeria Quispe entregó Práctica 2</b><span class="time">hace 2 h</span></div>
+          <p>Sin incidencias de foco. Rúbrica de 3 criterios, 20 puntos en total.</p>
+          <div class="acts"><a href="#bitacora">Calificar</a><a href="#bitacora">Ver código</a></div>
+        </article>
+        <article class="ev ev--ok">
+          <div class="top"><b>Calificaste Práctica libre de Milagros Ríos</b><span class="time">hace 6 h</span></div>
+          <p>Nota 15.5 con feedback. El promedio de la sección subió a 11.4.</p>
+          <div class="acts"><a href="#bitacora">Ver en el registro</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="day">
+      <div class="label">AYER<br />29 nov</div>
+      <div class="track">
+        <article class="ev ev--late">
+          <div class="top"><b>Diego Huamán entregó Tarea 1 fuera de ventana</b><span class="time">20:14</span></div>
+          <p>3 incidencias de visibilidad registradas durante la sala. Son informativas: no descalifican.</p>
+          <div class="acts"><a href="#bitacora">Calificar</a><a href="#bitacora">Ver incidencias</a></div>
+        </article>
+        <article class="ev">
+          <div class="top"><b>Tarea 1 cerró su ventana</b><span class="time">00:00</span> <span class="tag tag--warn">vencida</span></div>
+          <p>2 de 3 alumnos entregaron. Queda una entrega pendiente sin registro.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="day">
+      <div class="label">27 nov<br />26 nov</div>
+      <div class="track">
+        <article class="ev">
+          <div class="top"><b>Publicaste Práctica 2: condicionales</b><span class="time">27 nov</span></div>
+          <p>Vence el 5 dic. Actividad con rúbrica; el tutor está disponible en práctica.</p>
+        </article>
+        <article class="ev">
+          <div class="top"><b>Milagros Ríos y Diego Huamán entregaron Práctica libre</b><span class="time">26 nov</span></div>
+          <p>Dos entregas de práctica libre con nota directa 0–20 pendientes de calificar.</p>
+          <div class="acts"><button>Calificar la de Diego</button><button>Calificar la de Milagros</button></div>
+        </article>
+        <article class="ev">
+          <div class="top"><b>Duplicaste Práctica 1 desde B2</b><span class="time">26 nov</span> <span class="tag">borrador</span></div>
+          <p>Llegó como borrador, sin ventana. Nadie la ve hasta que la publiques.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <aside class="side" aria-label="Estado de la sección">
+    <section class="block">
+      <h2>Por calificar</h2>
+      <p class="big">4<small>entregas; la más antigua tiene 3 días</small></p>
+      <div class="bars">
+        <div class="bar"><i style="width:100%"></i><b>4</b></div>
+        <div class="bar"><i style="width:55%;background:rgba(4,120,87,.12);border-color:rgba(4,120,87,.3)"></i><b>3</b></div>
+        <div class="bar"><i style="width:25%;background:rgba(225,29,72,.1);border-color:rgba(225,29,72,.28)"></i><b>1</b></div>
+      </div>
+      <p class="note">4 entregas esperan nota · 3 ya calificadas · 1 llegó fuera de ventana.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="block">
+      <h2>Promedio de la sección</h2>
+      <p class="big">11.4<small>sobre 3 entregas calificadas</small></p>
+      <p class="note">Un alumno por debajo de 11: Diego Huamán. Una sola nota no define su situación: revisa el registro completo.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="block">
+      <h2>Actividad</h2>
+      <p class="note" style="margin:0">3 publicadas · 2 en borrador · 1 cerrada. El registro de notas exporta CSV con la nota final derivada de la rúbrica.</p>
+      <p style="margin-top:12px"><a href="#bitacora" style="font-family:var(--mono);font-size:12px">Abrir registro de notas</a></p>
+    </section>
+  </aside>
+</div>
+</body>
+</html>

@@ -1,6 +1,7 @@
 import { StrictMode, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import "@algo-ui-css";
+import "./styles/tailwind.css";
 import "./styles/tokens.css";
 import "./index.css";
 import App from "./App.tsx";

@@ -1,0 +1,28 @@
+{
+  "title": "Panel del docente",
+  "brief": "Pantalla piloto del rediseño: panel del docente con cifras de la sección activa, cola de entregas por calificar y vencimientos. Contraste AA verificado, densidad de operación, sin cards iguales en fila.",
+  "feature": "odd/tasks/rediseno-ui.md",
+  "artboards": [
+    {
+      "file": "01-cockpit-seccion.html",
+      "title": "Cockpit de sección",
+      "tradeoff": "Densidad máxima para uso diario: rail fijo, franja única de cifras y cola en tabla. Exige familiaridad; es la menos amable en el primer ingreso.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-bandeja-calificacion.html",
+      "title": "Bandeja de trabajo",
+      "tradeoff": "La cola de calificación es la página: enfoca la acción que desbloquea y reduce decisiones. Esconde el panorama de la sección detrás de un rail angosto.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-bitacora-seccion.html",
+      "title": "Bitácora de la sección",
+      "tradeoff": "Cronología: da contexto narrativo de qué pasó y cuándo, ideal para seguimiento. Requiere más scroll para operar y no prioriza por urgencia.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

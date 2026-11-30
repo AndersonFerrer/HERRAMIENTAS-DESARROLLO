@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440" />
+<title>01 · Cockpit de sección</title>
+<style>
+  :root{
+    --canvas:#f9fafb;--surface:#fff;--ink:#18181b;--steel:#4b5563;--slate:#6b7280;
+    --border:rgba(15,23,42,.1);--shadow:0 12px 28px -18px rgba(15,23,42,.25);
+    --accent:#3b82f6;--accent-strong:#1d4ed8;--accent-soft:rgba(59,130,246,.1);
+    --rose:#e11d48;--emerald-strong:#047857;--amber-strong:#b45309;
+    --radius:1rem;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:14px;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-strong);text-underline-offset:3px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .app{display:grid;grid-template-columns:248px 1fr;min-height:900px}
+  /* rail */
+  .rail{border-right:1px solid var(--border);background:var(--surface);padding:20px 16px;display:grid;grid-template-rows:auto auto 1fr auto;gap:18px}
+  .brand{display:flex;align-items:baseline;gap:8px}
+  .brand b{font-size:15px;letter-spacing:-.01em}
+  .brand span{font-family:var(--mono);font-size:11px;color:var(--slate)}
+  .switcher{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--canvas);display:grid;gap:2px}
+  .switcher .k{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate)}
+  .switcher .v{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+  .switcher .v small{font-family:var(--mono);font-size:11px;color:var(--steel);font-weight:400}
+  .nav{display:grid;gap:2px;align-content:start}
+  .nav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--steel);text-decoration:none;font-size:14px}
+  .nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-strong);font-weight:650}
+  .nav .ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2}
+  .who{border-top:1px solid var(--border);padding-top:14px;display:grid;gap:2px}
+  .who b{font-size:13px}
+  .who span{font-family:var(--mono);font-size:11px;color:var(--slate)}
+  /* main */
+  .main{padding:34px 40px 40px;display:grid;gap:24px;align-content:start}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+  h1{margin:0;font-size:32px;letter-spacing:-.025em;line-height:1.1}
+  .meta{font-family:var(--mono);font-size:12px;color:var(--slate);margin:8px 0 0}
+  .btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;font:inherit;font-size:14px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .btn--primary{background:var(--accent-strong);color:#fff}
+  .btn--primary:hover{background:#1a45c0}
+  .btn--primary:active{transform:translateY(-1px)}
+  .btn--ghost{background:transparent;border-color:var(--border);color:var(--ink)}
+  /* franja de cifras: una sola pieza, no tres cards */
+  .figures{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .fig{padding:18px 22px;display:grid;gap:4px;border-left:1px solid var(--border)}
+  .fig:first-child{border-left:0}
+  .fig .n{font-family:var(--mono);font-size:30px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .fig .l{font-size:12px;color:var(--steel)}
+  .fig .d{font-family:var(--mono);font-size:11px;color:var(--slate)}
+  .fig--alert .n{color:var(--rose)}
+  .cols{display:grid;grid-template-columns:1.55fr .85fr;gap:20px;align-items:start}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel__head{display:flex;justify-content:space-between;align-items:baseline;padding:18px 22px 0}
+  .panel__head h2{margin:0;font-size:15px;letter-spacing:-.01em}
+  .panel__head a{font-family:var(--mono);font-size:11px;color:var(--accent-strong);text-decoration:none}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);font-weight:600;padding:0 22px 8px}
+  td{padding:12px 22px;border-top:1px solid var(--border);vertical-align:middle}
+  tr:hover td{background:#fbfcfd}
+  .who-col b{display:block;font-size:13px;font-weight:650}
+  .who-col span{font-family:var(--mono);font-size:11px;color:var(--slate)}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .pill{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--steel);white-space:nowrap}
+  .pill--warn{color:var(--amber-strong);border-color:rgba(180,83,9,.3);background:rgba(217,119,6,.07)}
+  .pill--bad{color:var(--rose);border-color:rgba(225,29,72,.3);background:rgba(225,29,72,.06)}
+  .rowbtn{font:inherit;font-size:12px;font-weight:650;color:var(--accent-strong);background:none;border:0;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+  .agenda{padding:18px 22px 22px;display:grid;gap:14px}
+  .item{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+  .when{font-family:var(--mono);font-size:10px;color:var(--slate);padding-top:2px;min-width:64px}
+  .item b{font-size:13px;display:block}
+  .item span{font-size:12px;color:var(--steel)}
+  .item--late b{color:var(--rose)}
+  .empty{border-top:1px solid var(--border);padding-top:14px;font-size:12px;color:var(--slate)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Navegación docente">
+    <div class="brand"><b>Algo Plataforma</b><span>docente</span></div>
+    <div class="switcher">
+      <span class="k">Sección activa</span>
+      <span class="v">A1 <small>Lun/Mié 08:00</small></span>
+    </div>
+    <nav class="nav" aria-label="Secciones del panel">
+      <a href="#main" aria-current="page"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Panel</a>
+      <a href="#main"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Actividades <span class="num" style="margin-left:auto;font-size:12px">5</span></a>
+      <a href="#main"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Revisiones <span class="num" style="margin-left:auto;font-size:12px;color:#e11d48">4</span></a>
+      <a href="#main"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 20V10"/></svg>Registro de notas</a>
+      <a href="#main"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>Secciones</a>
+    </nav>
+    <div class="who"><b>Prof. Anderson Ferrer</b><span>docente@utp.edu</span></div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="head">
+      <div>
+        <h1>Panel de A1</h1>
+        <p class="meta">3 alumnos activos · 5 actividades · 4 entregas esperan tu nota</p>
+      </div>
+      <button class="btn btn--primary">
+        <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Nueva actividad
+      </button>
+    </header>
+
+    <section class="figures" aria-label="Cifras de la sección">
+      <div class="fig"><span class="n">3</span><span class="l">Alumnos matriculados</span><span class="d">1 se retiró este mes</span></div>
+      <div class="fig"><span class="n">3</span><span class="l">Actividades publicadas</span><span class="d">2 en borrador</span></div>
+      <div class="fig fig--alert"><span class="n">4</span><span class="l">Entregas por calificar</span><span class="d">la más antigua: hace 3 días</span></div>
+      <div class="fig"><span class="n">11.4</span><span class="l">Promedio de la sección</span><span class="d">3 calificadas</span></div>
+    </section>
+
+    <div class="cols">
+      <section class="panel" aria-labelledby="cola">
+        <div class="panel__head"><h2 id="cola">Cola de calificación</h2><a href="#main">Ver todas</a></div>
+        <table>
+          <thead><tr><th>Alumno</th><th>Actividad</th><th>Entregado</th><th>Incidencias</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="who-col"><b>Valeria Quispe</b><span>valeria.quispe@utp.edu</span></td>
+              <td>Práctica 2: condicionales</td>
+              <td class="num">hace 2 h</td>
+              <td><span class="pill">0</span></td>
+              <td><button class="rowbtn">Calificar</button></td>
+            </tr>
+            <tr>
+              <td class="who-col"><b>Diego Huamán</b><span>diego.huaman@utp.edu</span></td>
+              <td>Tarea 1: condicionales</td>
+              <td class="num">hace 1 día</td>
+              <td><span class="pill pill--warn">3</span></td>
+              <td><button class="rowbtn">Calificar</button></td>
+            </tr>
+            <tr>
+              <td class="who-col"><b>Milagros Ríos</b><span>milagros.rios@utp.edu</span></td>
+              <td>Práctica libre: promedios</td>
+              <td class="num">hace 3 días</td>
+              <td><span class="pill">0</span></td>
+              <td><button class="rowbtn">Calificar</button></td>
+            </tr>
+            <tr>
+              <td class="who-col"><b>Diego Huamán</b><span>diego.huaman@utp.edu</span></td>
+              <td>Práctica libre: promedios</td>
+              <td class="num">hace 3 días</td>
+              <td><span class="pill">1</span></td>
+              <td><button class="rowbtn">Calificar</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel" aria-labelledby="agenda">
+        <div class="panel__head"><h2 id="agenda">Esta semana</h2><a href="#main">Actividades</a></div>
+        <div class="agenda">
+          <div class="item item--late">
+            <span class="when">20 oct</span>
+            <span><b>Tarea 1: condicionales — vencida</b><span>3 entregas, 1 con incidencias de foco</span></span>
+          </div>
+          <div class="item">
+            <span class="when">5 dic</span>
+            <span><b>Práctica 2: condicionales</b><span>publicada · 2 de 3 entregaron</span></span>
+          </div>
+          <div class="item">
+            <span class="when">31 dic</span>
+            <span><b>Práctica libre: promedios</b><span>sin límite de tiempo en sala</span></span>
+          </div>
+          <p class="empty">Dos actividades siguen en borrador: nadie las ve todavía.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

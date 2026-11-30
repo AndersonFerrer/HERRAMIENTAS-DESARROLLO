@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440" />
+<title>Sistema de diseño — Algo Plataforma</title>
+<style>
+  :root{
+    --canvas:#f9fafb; --surface:#ffffff; --ink:#18181b; --steel:#4b5563; --slate:#6b7280;
+    --border:rgba(15,23,42,.1); --shadow:0 12px 28px -18px rgba(15,23,42,.25);
+    --accent:#3b82f6; --accent-strong:#1d4ed8; --accent-soft:rgba(59,130,246,.1);
+    --rose:#e11d48; --emerald:#059669; --amber:#d97706;
+    --emerald-strong:#047857; --amber-strong:#b45309;
+    --radius:1rem;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  .board{width:1440px;padding:40px 48px 56px;display:grid;gap:32px}
+  h1{font-size:30px;letter-spacing:-.02em;line-height:1.1;margin:0}
+  h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin:0 0 12px;font-weight:600}
+  .meta{font-family:var(--mono);font-size:12px;color:var(--slate);margin:6px 0 0}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+  .swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  .sw{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface)}
+  .sw__chip{height:64px}
+  .sw__body{padding:10px 12px 12px;display:grid;gap:2px}
+  .sw__name{font-size:12px;font-weight:600}
+  .sw__val{font-family:var(--mono);font-size:11px;color:var(--slate)}
+  .sw__ratio{font-family:var(--mono);font-size:11px;color:var(--steel)}
+  .sw__ratio--fail{color:var(--rose)}
+  .cols{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:start}
+  .type p{margin:0}
+  .t-display{font-size:36px;letter-spacing:-.025em;line-height:1.1;font-weight:800}
+  .t-h2{font-size:20px;letter-spacing:-.01em;font-weight:700;margin-top:14px!important}
+  .t-body{font-size:15px;line-height:1.65;color:var(--steel);max-width:65ch;margin-top:14px!important}
+  .t-meta{font-family:var(--mono);font-size:12px;color:var(--slate);margin-top:10px!important}
+  .scale{display:grid;gap:10px;margin-top:4px}
+  .scale div{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;color:var(--slate)}
+  .bar{height:12px;background:var(--accent-soft);border:1px solid rgba(59,130,246,.35);border-radius:4px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .btn--primary{background:var(--accent-strong);color:#fff}
+  .btn--primary-old{background:var(--accent);color:#fff}
+  .btn--ghost{background:transparent;border-color:var(--border);color:var(--ink)}
+  .btn--danger{background:transparent;border-color:rgba(225,29,72,.35);color:var(--rose)}
+  .tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--steel)}
+  .tag--ok{color:var(--emerald-strong);border-color:rgba(4,120,87,.3);background:rgba(5,150,105,.08)}
+  .tag--warn{color:var(--amber-strong);border-color:rgba(180,83,9,.3);background:rgba(217,119,6,.08)}
+  .tag--bad{color:var(--rose);border-color:rgba(225,29,72,.3);background:rgba(225,29,72,.07)}
+  .field{display:grid;gap:6px;margin-top:16px}
+  .field label{font-size:13px;font-weight:600}
+  .field input{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--border);font:inherit;font-size:14px;background:var(--surface);color:var(--ink)}
+  .field input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .field .err{font-size:12px;color:var(--rose)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);padding:0 0 8px;font-weight:600}
+  td{padding:11px 0;border-top:1px solid var(--border)}
+  td.num{font-family:var(--mono);text-align:right}
+  .nav{display:grid;gap:4px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--steel);font-size:14px}
+  .nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent-strong);display:inline-block}
+</style>
+</head>
+<body>
+<main class="board">
+  <header>
+    <h1>Sistema de diseño — Algo Plataforma</h1>
+    <p class="meta">Sincronizado desde apps/web/src/styles/tokens.css · DESIGN.md · board 1440px · fuentes del sistema (producción: Outfit / JetBrains Mono)</p>
+  </header>
+
+  <section class="panel">
+    <h2>Color · con contraste medido sobre #ffffff</h2>
+    <div class="swatches">
+      <div class="sw"><div class="sw__chip" style="background:#f9fafb"></div><div class="sw__body"><span class="sw__name">canvas</span><span class="sw__val">#f9fafb</span><span class="sw__ratio">16.9:1 ink</span></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#ffffff;border-bottom:1px solid #eef0f3"></div><div class="sw__body"><span class="sw__name">surface</span><span class="sw__val">#ffffff</span><span class="sw__ratio">base</span></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#18181b"></div><div class="sw__body"><span class="sw__name">ink</span><span class="sw__val">#18181b</span><span class="sw__ratio">16.9:1</span></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#4b5563"></div><div class="sw__body"><span class="sw__name">steel</span><span class="sw__val">#4b5563</span><span class="sw__ratio">8.6:1</span></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#6b7280"></div><div class="sw__body"><span class="sw__name">slate</span><span class="sw__val">#6b7280</span><span class="sw__ratio">4.8:1</span></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#1d4ed8"></div><div class="sw__body"><span class="sw__name">accent-strong</span><span class="sw__val">#1d4ed8</span><span class="sw__ratio">7.0:1</span></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#3b82f6"></div><div class="sw__body"><span class="sw__name">accent</span><span class="sw__val">#3b82f6</span><span class="sw__ratio sw__ratio--fail">3.7:1 fondo de botón ✗</span></div></div>
+      <div class="sw"><div class="sw__chip" style="background:rgba(59,130,246,.1)"></div><div class="sw__body"><span class="sw__name">accent-soft</span><span class="sw__val">rgba(59,130,246,.1)</span><span class="sw__ratio">estado activo</span></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#e11d48"></div><div class="sw__body"><span class="sw__name">rose</span><span class="sw__val">#e11d48</span><span class="sw__ratio">5.9:1</span></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#047857"></div><div class="sw__body"><span class="sw__name">emerald-strong</span><span class="sw__val">#047857</span><span class="sw__ratio">6.0:1 · propuesta</span></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#b45309"></div><div class="sw__body"><span class="sw__name">amber-strong</span><span class="sw__val">#b45309</span><span class="sw__ratio">5.1:1 · propuesta</span></div></div>
+      <div class="sw"><div class="sw__chip" style="background:#059669"></div><div class="sw__body"><span class="sw__name">emerald</span><span class="sw__val">#059669</span><span class="sw__ratio sw__ratio--fail">3.9:1 en texto ✗</span></div></div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section class="panel type">
+      <h2>Tipografía</h2>
+      <p class="t-display">Panel de A1</p>
+      <p class="t-meta">Docente · A1 · Lun/Mié 08:00 · 3 alumnos</p>
+      <p class="t-h2">Entregas por calificar</p>
+      <p class="t-body">La jerarquía se construye por peso y espaciado, no por decoración. El cuerpo mantiene 65 caracteres de medida y leading 1.65 para lectura sostenida.</p>
+      <p class="t-meta">2026-11-30 19:04 · 12 pendientes · nota 15.50</p>
+      <div class="field">
+        <label for="demo">Nombre de la actividad</label>
+        <input id="demo" value="Práctica 2: condicionales" />
+        <span class="err">El título no puede estar vacío.</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Componentes</h2>
+      <div class="row">
+        <button class="btn btn--primary">Calificar entrega</button>
+        <button class="btn btn--ghost">Duplicar</button>
+        <button class="btn btn--danger">Eliminar</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <span class="btn btn--primary-old" style="cursor:default">Relleno accent ✗</span>
+        <span class="tag">borrador</span>
+        <span class="tag tag--ok">calificada</span>
+        <span class="tag tag--warn">3 incidencias</span>
+        <span class="tag tag--bad">vencida</span>
+      </div>
+      <div class="nav" style="margin-top:18px">
+        <a href="#demo" aria-current="page"><span class="dot"></span>Panel de la sección</a>
+        <a href="#demo">Actividades</a>
+        <a href="#demo">Revisiones</a>
+      </div>
+    </section>
+  </div>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>Espaciado y radio</h2>
+      <div class="scale">
+        <div><span>4px</span><span class="bar" style="width:4px"></span></div>
+        <div><span>8px</span><span class="bar" style="width:8px"></span></div>
+        <div><span>12px</span><span class="bar" style="width:12px"></span></div>
+        <div><span>16px</span><span class="bar" style="width:16px"></span></div>
+        <div><span>24px</span><span class="bar" style="width:24px"></span></div>
+        <div><span>32px</span><span class="bar" style="width:32px"></span></div>
+        <div><span>48px</span><span class="bar" style="width:48px"></span></div>
+      </div>
+      <p class="meta">Radio de card 1rem · control 10px · altura mínima 44px · focus ring 2px offset 2</p>
+    </section>
+
+    <section class="panel">
+      <h2>Tabla densa (divisores, sin cards anidadas)</h2>
+      <table>
+        <thead><tr><th>Alumno</th><th>Actividad</th><th class="num">Incidencias</th></tr></thead>
+        <tbody>
+          <tr><td>Valeria Quispe</td><td>Práctica 2: condicionales</td><td class="num">1</td></tr>
+          <tr><td>Diego Huamán</td><td>Tarea 1: condicionales</td><td class="num">3</td></tr>
+          <tr><td>Milagros Ríos</td><td>Práctica libre: promedios</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+</body>
+</html>
