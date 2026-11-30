@@ -273,4 +273,41 @@ describe("real entregas, calificaciones e incidencias", () => {
 
     assert.equal((await request("GET", "/entregas/mias", student)).json().length, antes);
   });
+
+  it("lets the browser preflight through and grades after it", async () => {
+    const actividad = await crearActividad({ titulo: "Preflight de calificación" });
+    const entrega = await entregar(actividad.id, "Algoritmo P\nFinAlgoritmo");
+    assert.equal(entrega.statusCode, 201, entrega.body);
+    const id = entrega.json().id as string;
+    const origin = "http://localhost:5173";
+
+    const preflight = await app.inject({
+      method: "OPTIONS",
+      url: `/entregas/${id}/calificacion`,
+      headers: {
+        origin,
+        "access-control-request-method": "PUT",
+        "access-control-request-headers": "authorization,content-type",
+      },
+    });
+    assert.equal(preflight.statusCode, 204);
+    assert.ok(
+      String(preflight.headers["access-control-allow-methods"]).split(",").map((v) => v.trim()).includes("PUT"),
+      `el navegador bloquearía el PUT: "${preflight.headers["access-control-allow-methods"]}"`,
+    );
+
+    const nota = await app.inject({
+      method: "PUT",
+      url: `/entregas/${id}/calificacion`,
+      headers: { authorization: `Bearer ${teacher}`, origin },
+      payload: {
+        detalleRubrica: actividad.rubrica.map((criterio) => ({
+          criterioId: criterio.id,
+          puntaje: 1,
+        })),
+      },
+    });
+    assert.equal(nota.statusCode, 200, nota.body);
+    assert.equal(nota.json().notaFinal, 2);
+  });
 });

@@ -32,6 +32,9 @@ export async function buildServer({
   await app.register(cors, {
     origin: config.corsOrigin,
     credentials: true,
+    // @fastify/cors sólo permite GET,HEAD,POST por defecto: el navegador bloquea
+    // en el preflight cualquier PUT/DELETE de la app antes de llegar aquí.
+    methods: ["GET", "HEAD", "POST", "PUT", "DELETE"],
   });
 
   app.setErrorHandler((error, request, reply) => {
