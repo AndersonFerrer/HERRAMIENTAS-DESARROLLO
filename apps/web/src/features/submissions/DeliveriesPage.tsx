@@ -1,29 +1,33 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@algo/ui";
-import type { Assignment, Submission } from "@algo/ports";
+import type { EntregaResumen } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
-import { contarIncidencias, listarEntregas } from "../evaluation/store";
 import "./DeliveriesPage.css";
 
 export default function DeliveriesPage() {
   const { user } = useAuth();
-  const { assignments } = useServices();
-  const [entregas, setEntregas] = useState<Submission[] | null>(null);
-  const [titulos, setTitulos] = useState<Record<string, Assignment>>({});
+  const { entregas } = useServices();
+  const [lista, setLista] = useState<EntregaResumen[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setEntregas(listarEntregas(user?.id ?? ""));
-    assignments
-      .listForAlumno(user?.id ?? "")
-      .then((all) =>
-        setTitulos(Object.fromEntries(all.map((a) => [a.id, a]))),
-      )
-      .catch(() => undefined);
-  }, [assignments, user?.id]);
+    let vivo = true;
+    entregas
+      .listarEntregas()
+      .then((todas) => vivo && setLista(todas))
+      .catch((causa) => {
+        if (!vivo) return;
+        setError(causa instanceof Error ? causa.message : "No se pudieron cargar tus entregas.");
+        setLista([]);
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [entregas, user?.id]);
 
-  if (!entregas) {
+  if (!lista) {
     return (
       <div className="del__skel" aria-hidden="true">
         <span className="skel__line" />
@@ -36,8 +40,9 @@ export default function DeliveriesPage() {
     <div className="del">
       <h1>Mis entregas</h1>
       <p className="algo-meta">Registro con fecha y hora</p>
+      {error && <p role="alert">{error}</p>}
 
-      {entregas.length === 0 ? (
+      {lista.length === 0 ? (
         <Card>
           <h2>Aún no entregas nada</h2>
           <p>
@@ -47,41 +52,37 @@ export default function DeliveriesPage() {
         </Card>
       ) : (
         <div className="del__grid">
-          {entregas.map((s) => {
-            const a = titulos[s.assignmentId];
-            const inc = contarIncidencias(s.id);
-            return (
-              <Card key={s.id} className="del__card">
-                <span className="algo-mono del__tipo">
-                  {a?.tipo?.toUpperCase() ?? "ACTIVIDAD"}
-                </span>
-                <h2>{a?.titulo ?? s.assignmentId}</h2>
-                <p className="algo-mono del__meta">
-                  Entregado: {new Date(s.entregadoEn).toLocaleString("es-PE")}
-                </p>
-                <p className="algo-mono del__meta">Incidencias: {inc}</p>
-                <p className="del__nota">
-                  Nota:{" "}
-                  {s.notaManual === undefined ? (
-                    <strong>Pendiente de revisión docente</strong>
-                  ) : (
-                    <strong className="algo-mono">{s.notaManual}</strong>
-                  )}
-                </p>
-                {s.feedback && <p className="del__fb">{s.feedback}</p>}
-                {s.detalleRubrica && s.detalleRubrica.length > 0 && (
-                  <ul className="algo-mono del__rub">
-                    {s.detalleRubrica.map((d) => (
-                      <li key={d.criterioId}>
-                        {d.nombre}: {d.puntaje}/{d.max}
-                      </li>
-                    ))}
-                  </ul>
+          {lista.map((entrega) => (
+            <Card key={entrega.id} className="del__card">
+              <span className="algo-mono del__tipo">
+                {entrega.assignmentTipo.toUpperCase()}
+              </span>
+              <h2>{entrega.assignmentTitulo}</h2>
+              <p className="algo-mono del__meta">
+                Entregado: {new Date(entrega.entregadoEn).toLocaleString("es-PE")}
+              </p>
+              <p className="algo-mono del__meta">Incidencias: {entrega.incidencias}</p>
+              <p className="del__nota">
+                Nota:{" "}
+                {entrega.notaFinal === undefined ? (
+                  <strong>Pendiente de revisión docente</strong>
+                ) : (
+                  <strong className="algo-mono">{entrega.notaFinal}</strong>
                 )}
-                <pre className="algo-mono del__code">{s.codigo}</pre>
-              </Card>
-            );
-          })}
+              </p>
+              {entrega.feedback && <p className="del__fb">{entrega.feedback}</p>}
+              {entrega.detalleRubrica && entrega.detalleRubrica.length > 0 && (
+                <ul className="algo-mono del__rub">
+                  {entrega.detalleRubrica.map((detalle) => (
+                    <li key={detalle.criterioId}>
+                      {detalle.nombre}: {detalle.puntaje}/{detalle.max}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <pre className="algo-mono del__code">{entrega.codigo}</pre>
+            </Card>
+          ))}
         </div>
       )}
     </div>

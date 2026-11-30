@@ -9,20 +9,25 @@ import "./TeacherDashboard.css";
 
 export default function TeacherDashboard() {
   const { user } = useAuth();
-  const { assignments, secciones } = useServices();
+  const { assignments, secciones, entregas } = useServices();
   const { section, sectionId } = useTeacherSection();
-  const [stats, setStats] = useState<{ activities: number; students: number } | null>(null);
+  const [stats, setStats] = useState<{ activities: number; students: number; pending: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let current = true;
-    Promise.all([assignments.listForDocente(user?.id ?? "", sectionId), secciones.listarAlumnos(sectionId)])
-      .then(([activities, students]) => current && setStats({
+    Promise.all([
+      assignments.listForDocente(user?.id ?? "", sectionId),
+      secciones.listarAlumnos(sectionId),
+      entregas.listarEntregasPorSeccion(sectionId),
+    ])
+      .then(([activities, students, deliveries]) => current && setStats({
         activities: activities.filter((activity) => activity.seccionId === sectionId && activity.estado === "publicada").length,
         students: students.length,
+        pending: deliveries.filter((entrega) => !entrega.calificada).length,
       }))
       .catch((cause) => current && setError(cause instanceof Error ? cause.message : "No se pudo cargar el resumen."));
     return () => { current = false; };
-  }, [assignments, secciones, sectionId, user?.id]);
+  }, [assignments, secciones, entregas, sectionId, user?.id]);
 
   return <div className="tdoc">
     <h1>Panel de {section?.codigo}</h1>
@@ -34,7 +39,8 @@ export default function TeacherDashboard() {
         <Link to="/docente/secciones" className="link-icon">Ver alumnos y material <ArrowRight size={16} aria-hidden="true" /></Link></Card>
       <Card><span className="algo-mono tdoc__num">{stats?.activities ?? "…"}</span><p>Actividades publicadas</p>
         <Link to="/docente/actividades" className="link-icon">Programar <ArrowRight size={16} aria-hidden="true" /></Link></Card>
+      <Card><span className="algo-mono tdoc__num">{stats?.pending ?? "…"}</span><p>Entregas por calificar</p>
+        <Link to="/docente/revisiones" className="link-icon">Revisar <ArrowRight size={16} aria-hidden="true" /></Link></Card>
     </div>
-    <p>La conexión de entregas y calificaciones al backend está pendiente; aquí no se mezclan registros locales con actividades reales.</p>
   </div>;
 }

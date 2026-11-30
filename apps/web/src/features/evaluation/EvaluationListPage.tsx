@@ -5,27 +5,33 @@ import { Card } from "@algo/ui";
 import type { Assignment } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
-import { buscarEntrega } from "./store";
 import "./EvaluationListPage.css";
 
 export default function EvaluationListPage() {
   const { user } = useAuth();
-  const { assignments } = useServices();
+  const { assignments, entregas } = useServices();
   const [items, setItems] = useState<Assignment[] | null>(null);
+  const [entregadas, setEntregadas] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let vivo = true;
-    assignments
-      .listForAlumno(user?.id ?? "")
-      .then((all) => vivo && setItems(all.filter((a) => a.tipo !== "practica")))
+    Promise.all([
+      assignments.listForAlumno(user?.id ?? ""),
+      entregas.listarEntregas().catch(() => []),
+    ])
+      .then(([all, mias]) => {
+        if (!vivo) return;
+        setItems(all.filter((a) => a.tipo !== "practica"));
+        setEntregadas(new Set(mias.map((entrega) => entrega.assignmentId)));
+      })
       .catch((e: unknown) =>
         vivo && setError(e instanceof Error ? e.message : "No se pudo cargar la evaluación."),
       );
     return () => {
       vivo = false;
     };
-  }, [assignments, user?.id]);
+  }, [assignments, entregas, user?.id]);
 
   if (error) {
     return (
@@ -63,7 +69,7 @@ export default function EvaluationListPage() {
       ) : (
         <div className="eval__grid">
           {items.map((a) => {
-            const entregada = Boolean(buscarEntrega(a.id, user?.id ?? ""));
+            const entregada = entregadas.has(a.id);
             return (
               <Card key={a.id} className="eval__card">
                 <span className={`algo-mono eval__tipo eval__tipo--${a.tipo}`}>

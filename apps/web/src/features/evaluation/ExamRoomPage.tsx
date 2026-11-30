@@ -1,19 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Ban, Check, Timer } from "lucide-react";
 import { Button, Card } from "@algo/ui";
-import type { Assignment } from "@algo/ports";
+import type { Assignment, IncidenciaEntrada } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
 import PseudocodeEditor from "../practice/PseudocodeEditor";
-import {
-  buscarEntrega,
-  contarIncidencias,
-  intentoId,
-  registrarEntrega,
-  registrarIncidencia,
-  revincularIncidencias,
-} from "./store";
 import "./ExamRoomPage.css";
 
 const PLANTILLA_EXAMEN = `Algoritmo Examen
@@ -30,88 +22,113 @@ function formatoRestante(seg: number): string {
 export default function ExamRoomPage() {
   const { assignmentId = "" } = useParams();
   const { user } = useAuth();
-  const { assignments } = useServices();
+  const { assignments, entregas } = useServices();
   const alumnoId = user?.id ?? "";
 
   const [tarea, setTarea] = useState<Assignment | null | undefined>(undefined);
   const [codigo, setCodigo] = useState(PLANTILLA_EXAMEN);
   const [entregadoEn, setEntregadoEn] = useState<string | null>(null);
-  const [incidencias, setIncidencias] = useState(0);
+  const [incidenciasPrevias, setIncidenciasPrevias] = useState(0);
+  const [pendientes, setPendientes] = useState<IncidenciaEntrada[]>([]);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
   const [restante, setRestante] = useState<number | null>(null);
 
   const codigoRef = useRef(codigo);
   codigoRef.current = codigo;
+  const pendientesRef = useRef<IncidenciaEntrada[]>([]);
   const entregadoRef = useRef(false);
+  const enviandoRef = useRef(false);
 
   const esExamen = tarea?.tipo === "examen";
-  const intento = useMemo(
-    () => intentoId(assignmentId, alumnoId),
-    [assignmentId, alumnoId],
-  );
+  const incidencias = incidenciasPrevias + pendientes.length;
 
   useEffect(() => {
     let vivo = true;
-    assignments
-      .listForAlumno(alumnoId)
-      .then((all) => {
+    async function cargar() {
+      const todas = await assignments.listForAlumno(alumnoId);
+      if (!vivo) return;
+      const encontrada = todas.find((a) => a.id === assignmentId) ?? null;
+      setTarea(encontrada);
+      if (!encontrada) return;
+      try {
+        const mias = await entregas.listarEntregas();
         if (!vivo) return;
-        const encontrada = all.find((a) => a.id === assignmentId) ?? null;
-        setTarea(encontrada);
-        if (encontrada) {
-          const previa = buscarEntrega(encontrada.id, alumnoId);
-          if (previa) {
-            setCodigo(previa.codigo);
-            setEntregadoEn(previa.entregadoEn);
-            setIncidencias(contarIncidencias(previa.id));
-          } else {
-            setIncidencias(contarIncidencias(intento));
-          }
-        }
-      })
-      .catch(() => vivo && setTarea(null));
+        const previa = mias.find((e) => e.assignmentId === encontrada.id);
+        if (!previa) return;
+        setCodigo(previa.codigo);
+        setEntregadoEn(previa.entregadoEn);
+        setIncidenciasPrevias(previa.incidencias);
+      } catch (causa) {
+        if (!vivo) return;
+        setAviso(
+          causa instanceof Error && causa.message
+            ? causa.message
+            : "No pudimos recuperar tu entrega anterior.",
+        );
+      }
+    }
+    cargar().catch(() => {
+      if (vivo) setTarea(null);
+    });
     return () => {
       vivo = false;
     };
-  }, [assignments, assignmentId, alumnoId, intento]);
+  }, [assignments, entregas, assignmentId, alumnoId]);
 
   useEffect(() => {
     if (!esExamen || !tarea) return;
+    const anotar = (tipo: IncidenciaEntrada["tipo"]) => {
+      const siguiente = [
+        ...pendientesRef.current,
+        { tipo, en: new Date().toISOString() },
+      ];
+      pendientesRef.current = siguiente;
+      setPendientes(siguiente);
+    };
     const onOculto = () => {
-      if (document.hidden) {
-        registrarIncidencia(intento, "tab-hide");
-        setIncidencias(contarIncidencias(intento));
-      }
+      if (document.hidden) anotar("tab-hide");
     };
-    const onBlur = () => {
-      registrarIncidencia(intento, "blur");
-      setIncidencias(contarIncidencias(intento));
-    };
+    const onBlur = () => anotar("blur");
     document.addEventListener("visibilitychange", onOculto);
     window.addEventListener("blur", onBlur);
     return () => {
       document.removeEventListener("visibilitychange", onOculto);
       window.removeEventListener("blur", onBlur);
     };
-  }, [esExamen, tarea, intento]);
+  }, [esExamen, tarea]);
 
-  function entregar(auto = false) {
+  async function entregar(auto = false) {
     if (!tarea || tarea.estado === "cerrada") return;
-    if (codigoRef.current.trim().length === 0) return;
+    const codigoActual = codigoRef.current;
+    if (codigoActual.trim().length === 0) return;
     if (auto && entregadoRef.current) return;
-    const ahora = new Date().toISOString();
-    const reg = registrarEntrega(
-      {
+    if (enviandoRef.current) return;
+    if (auto) entregadoRef.current = true;
+    enviandoRef.current = true;
+    setEnviando(true);
+    setAviso(null);
+    try {
+      const fila = await entregas.registrarEntrega({
         assignmentId: tarea.id,
-        alumnoId,
-        codigo: codigoRef.current,
-        entregadoEn: ahora,
-      },
-      intento.startsWith("draft-") ? `sub-${Date.now()}` : intento,
-    );
-    entregadoRef.current = true;
-    revincularIncidencias(intento, reg.id);
-    setEntregadoEn(reg.entregadoEn);
-    setIncidencias(contarIncidencias(reg.id));
+        codigo: codigoActual,
+        incidencias: pendientesRef.current.length > 0 ? pendientesRef.current : undefined,
+      });
+      entregadoRef.current = true;
+      pendientesRef.current = [];
+      setPendientes([]);
+      setEntregadoEn(fila.entregadoEn);
+      setIncidenciasPrevias(fila.incidencias);
+    } catch (causa) {
+      setAviso(
+        causa instanceof Error && causa.message
+          ? causa.message
+          : "No pudimos registrar tu entrega. Intenta de nuevo.",
+      );
+    } finally {
+      enviandoRef.current = false;
+      setEnviando(false);
+    }
   }
 
   useEffect(() => {
@@ -129,7 +146,7 @@ export default function ExamRoomPage() {
     const tick = () => {
       const queda = Math.max(0, Math.floor((inicio + limiteMs - Date.now()) / 1000));
       setRestante(queda);
-      if (queda <= 0) entregar(true);
+      if (queda <= 0) void entregar(true);
     };
     tick();
     const id = setInterval(tick, 1000);
@@ -204,6 +221,11 @@ export default function ExamRoomPage() {
       <PseudocodeEditor codigo={codigo} onCodigoChange={setCodigo} />
 
       <Card className="room__entrega">
+        {aviso && (
+          <p className="room__aviso" role="alert">
+            {aviso}
+          </p>
+        )}
         {cerrada && !entregadoEn ? (
           <p className="room__aviso" role="note">
             Actividad cerrada: puedes seguir ejecutando tu código, pero ya no
@@ -219,7 +241,7 @@ export default function ExamRoomPage() {
               . Puedes seguir editando y re-entregar hasta el cierre.
             </p>
             <div className="room__entrega-actions">
-              <Button onClick={() => entregar(false)}>
+              <Button onClick={() => void entregar()} disabled={enviando}>
                 <span className="link-icon">
                   <Check size={15} aria-hidden="true" /> Re-entregar
                 </span>
@@ -235,7 +257,10 @@ export default function ExamRoomPage() {
               Al entregar se registra fecha y hora. Tu docente califica
               manualmente después.
             </p>
-            <Button onClick={() => entregar(false)} disabled={codigo.trim().length === 0}>
+            <Button
+              onClick={() => void entregar()}
+              disabled={enviando || codigo.trim().length === 0}
+            >
               <span className="link-icon">
                 <Check size={15} aria-hidden="true" /> Entregar{" "}
                 {esExamen ? "examen" : "tarea"}

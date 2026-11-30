@@ -24,7 +24,6 @@ import type {
 import { useTeacherSection } from "../../app/teacher-section";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
-import { listarTodas } from "../evaluation/store";
 import "./ActivitiesPage.css";
 
 function aInput(iso: string): string {
@@ -104,7 +103,7 @@ function DuplicarBox({
 
 export default function ActivitiesPage() {
   const { user } = useAuth();
-  const { assignments, backend } = useServices();
+  const { assignments, entregas } = useServices();
   const { sectionId: seccionId, section, sections: secciones } = useTeacherSection();
   const alive = useRef(true);
   const request = useRef(0);
@@ -136,12 +135,11 @@ export default function ActivitiesPage() {
     if (!alive.current || current !== request.current) return;
     const all = response.filter((activity) => activity.seccionId === seccionId);
     setItems(all);
-    const todas = backend === "mock" ? listarTodas() : [];
+    const deLaSeccion = await entregas.listarEntregasPorSeccion(seccionId);
+    if (!alive.current || current !== request.current) return;
     const porActividad: Record<string, number> = {};
-    for (const s of todas) {
-      if (all.some((a) => a.id === s.assignmentId)) {
-        porActividad[s.assignmentId] = (porActividad[s.assignmentId] ?? 0) + 1;
-      }
+    for (const entrega of deLaSeccion) {
+      porActividad[entrega.assignmentId] = (porActividad[entrega.assignmentId] ?? 0) + 1;
     }
     setConteos(porActividad);
   }
@@ -263,7 +261,7 @@ export default function ActivitiesPage() {
   }
 
   async function onEliminar(id: string) {
-    if (!confirm(backend === "http" ? "¿Eliminar esta actividad? Solo se puede eliminar si no tiene entregas." : "¿Eliminar esta actividad? Sus entregas locales se conservan.")) return;
+    if (!confirm("¿Eliminar esta actividad? Solo se puede eliminar si no tiene entregas.")) return;
     try {
       await assignments.eliminar(id);
       if (!alive.current) return;
@@ -298,7 +296,7 @@ export default function ActivitiesPage() {
                     {new Date(a.ventanaFin).toLocaleString("es-PE")}
                   </p>
                   <p>
-                    {backend === "mock" ? `${conteos[a.id] ?? 0} entregas · ` : "Entregas: conexión pendiente · "}{a.rubrica.length} criterios ·{" "}
+                    {conteos[a.id] ?? 0} entregas · {a.rubrica.length} criterios ·{" "}
                     <Link to={`/docente/revision/${a.id}`} className="link-icon">
                       Revisar <ArrowRight size={15} aria-hidden="true" />
                     </Link>

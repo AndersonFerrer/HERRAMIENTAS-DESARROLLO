@@ -4,36 +4,30 @@ import { ArrowLeft, Save } from "lucide-react";
 import { Button, Card, Field } from "@algo/ui";
 import type {
   Assignment,
-  DetalleRubrica,
+  EntregaDetalle,
+  EntregaResumen,
   RubricaCriterio,
-  Submission,
 } from "@algo/ports";
-import { USERS } from "@algo/mock-data";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
-import {
-  actualizarCalificacion,
-  listarIncidencias,
-  listarTodas,
-} from "../evaluation/store";
 import { useTeacherSection } from "../../app/teacher-section";
 import "./ReviewPage.css";
-
-function nombreAlumno(id: string): string {
-  return USERS.find((u) => u.id === id)?.nombre ?? id;
-}
 
 function NotasForm({
   entrega,
   rubrica,
+  onCalificada,
 }: {
-  entrega: Submission;
+  entrega: EntregaResumen;
   rubrica: RubricaCriterio[];
+  onCalificada: (actualizada: EntregaResumen) => void;
 }) {
+  const { entregas } = useServices();
+  const [detalle, setDetalle] = useState<EntregaDetalle | null>(null);
   const inicial: Record<string, string> = {};
-  for (const c of rubrica) {
-    const previo = entrega.detalleRubrica?.find((d) => d.criterioId === c.id);
-    inicial[c.id] = previo ? String(previo.puntaje) : "";
+  for (const criterio of rubrica) {
+    const previo = entrega.detalleRubrica?.find((d) => d.criterioId === criterio.id);
+    inicial[criterio.id] = previo ? String(previo.puntaje) : "";
   }
   const [puntos, setPuntos] = useState<Record<string, string>>(inicial);
   const [notaDirecta, setNotaDirecta] = useState(
@@ -42,81 +36,94 @@ function NotasForm({
   const [feedback, setFeedback] = useState(entrega.feedback ?? "");
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [guardada, setGuardada] = useState(entrega);
+  const [guardando, setGuardando] = useState(false);
+
+  useEffect(() => {
+    let vivo = true;
+    entregas
+      .obtenerEntrega(entrega.id)
+      .then((completa) => vivo && setDetalle(completa))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [entregas, entrega.id]);
 
   const usaRubrica = rubrica.length > 0;
   const totalRubrica = rubrica.reduce(
-    (acc, c) => acc + (Number(puntos[c.id]) || 0),
+    (acc, criterio) => acc + (Number(puntos[criterio.id]) || 0),
     0,
   );
 
-  function onGuardar() {
+  async function onGuardar() {
     setError(null);
     setMsg(null);
-    let nota: number;
-    let detalle: DetalleRubrica[] | undefined;
+
+    const payload: { notaManual?: number; feedback?: string; detalleRubrica?: Array<{ criterioId: string; puntaje: number }> } = {};
     if (usaRubrica) {
-      detalle = [];
-      for (const c of rubrica) {
-        const p = Number(puntos[c.id]);
-        if (!Number.isFinite(p) || p < 0 || p > c.maxPuntos) {
-          setError(`“${c.nombre}” va de 0 a ${c.maxPuntos} puntos.`);
+      const filas: Array<{ criterioId: string; puntaje: number }> = [];
+      for (const criterio of rubrica) {
+        const valor = Number(puntos[criterio.id]);
+        if (puntos[criterio.id] === "" || !Number.isFinite(valor) || valor < 0 || valor > criterio.maxPuntos) {
+          setError(`“${criterio.nombre}” va de 0 a ${criterio.maxPuntos} puntos.`);
           return;
         }
-        detalle.push({ criterioId: c.id, nombre: c.nombre, puntaje: p, max: c.maxPuntos });
+        filas.push({ criterioId: criterio.id, puntaje: valor });
       }
-      nota = detalle.reduce((acc, d) => acc + d.puntaje, 0);
+      payload.detalleRubrica = filas;
     } else {
-      nota = Number(notaDirecta);
-      if (!Number.isFinite(nota) || nota < 0 || nota > 20) {
+      const nota = Number(notaDirecta);
+      if (notaDirecta === "" || !Number.isFinite(nota) || nota < 0 || nota > 20) {
         setError("La nota va de 0 a 20.");
         return;
       }
+      payload.notaManual = nota;
     }
-    const upd = actualizarCalificacion(entrega.id, nota, feedback.trim(), detalle);
-    if (!upd) {
-      setError("No se encontró la entrega.");
-      return;
+    if (feedback.trim()) payload.feedback = feedback.trim();
+
+    setGuardando(true);
+    try {
+      const actualizada = await entregas.calificarEntrega(entrega.id, payload);
+      onCalificada(actualizada);
+      setMsg(`Calificación guardada el ${new Date().toLocaleString("es-PE")}.`);
+    } catch (causa) {
+      setError(causa instanceof Error ? causa.message : "No se pudo guardar la calificación.");
+    } finally {
+      setGuardando(false);
     }
-    setGuardada(upd);
-    setMsg(`Nota ${nota} guardada el ${new Date().toLocaleString("es-PE")}.`);
   }
 
-  const incs = listarIncidencias(entrega.id);
+  const incidencias = detalle?.incidenciaDetalle ?? [];
 
   return (
     <Card className="rev__entrega">
       <div className="rev__head">
         <div>
-          <span className="algo-mono rev__tag">{entrega.id}</span>
-          <h3>{nombreAlumno(entrega.alumnoId)}</h3>
+          <span className="algo-mono rev__tag">Entrega {entrega.id}</span>
+          <h3>{entrega.alumnoNombre}</h3>
           <p className="algo-mono rev__meta">
             Entregado: {new Date(entrega.entregadoEn).toLocaleString("es-PE")} ·
-            Incidencias: {incs.length}
+            Incidencias: {entrega.incidencias}
           </p>
         </div>
-        <span
-          className={`rev__estado ${guardada.notaManual === undefined ? "pend" : "ok"}`}
-        >
-          {guardada.notaManual === undefined
-            ? "Sin calificar"
-            : `Nota ${guardada.notaManual}`}
+        <span className={`rev__estado ${entrega.calificada ? "ok" : "pend"}`}>
+          {entrega.notaFinal === undefined ? "Sin calificar" : `Nota ${entrega.notaFinal}`}
         </span>
       </div>
 
       <pre className="algo-mono rev__code">{entrega.codigo}</pre>
 
-      {incs.length > 0 && (
+      {incidencias.length > 0 && (
         <details className="rev__incs">
           <summary>
-            Ver {incs.length} incidencia{incs.length === 1 ? "" : "s"} de
+            Ver {incidencias.length} incidencia{incidencias.length === 1 ? "" : "s"} de
             visibilidad (solo revisión)
           </summary>
           <ul className="algo-mono">
-            {incs.map((i) => (
-              <li key={i.id}>
-                {i.tipo === "blur" ? "Ventana perdió foco" : "Pestaña oculta"} ·{" "}
-                {new Date(i.en).toLocaleString("es-PE")}
+            {incidencias.map((incidencia) => (
+              <li key={incidencia.id}>
+                {incidencia.tipo === "blur" ? "Ventana perdió foco" : "Pestaña oculta"} ·{" "}
+                {new Date(incidencia.en).toLocaleString("es-PE")}
               </li>
             ))}
           </ul>
@@ -128,18 +135,18 @@ function NotasForm({
           <>
             <p className="algo-mono rev__total">
               Total rúbrica: {totalRubrica} /{" "}
-              {rubrica.reduce((acc, c) => acc + c.maxPuntos, 0)}
+              {rubrica.reduce((acc, criterio) => acc + criterio.maxPuntos, 0)}
             </p>
-            {rubrica.map((c) => (
-              <Field key={c.id} label={`${c.nombre} (máx ${c.maxPuntos})`}>
+            {rubrica.map((criterio) => (
+              <Field key={criterio.id} label={`${criterio.nombre} (máx ${criterio.maxPuntos})`}>
                 <input
                   className="algo-input rev__nota"
                   type="number"
                   min={0}
-                  max={c.maxPuntos}
-                  value={puntos[c.id] ?? ""}
+                  max={criterio.maxPuntos}
+                  value={puntos[criterio.id] ?? ""}
                   onChange={(e) =>
-                    setPuntos((p) => ({ ...p, [c.id]: e.target.value }))
+                    setPuntos((previo) => ({ ...previo, [criterio.id]: e.target.value }))
                   }
                 />
               </Field>
@@ -176,9 +183,10 @@ function NotasForm({
             {msg}
           </p>
         )}
-        <Button onClick={onGuardar}>
+        <Button onClick={onGuardar} disabled={guardando}>
           <span className="link-icon">
-            <Save size={15} aria-hidden="true" /> Guardar calificación
+            <Save size={15} aria-hidden="true" />
+            {guardando ? "Guardando…" : "Guardar calificación"}
           </span>
         </Button>
       </div>
@@ -189,10 +197,11 @@ function NotasForm({
 export default function ReviewPage() {
   const { assignmentId = "" } = useParams();
   const { user } = useAuth();
-  const { assignments, backend } = useServices();
+  const { assignments, entregas } = useServices();
   const { sectionId, section } = useTeacherSection();
   const [tarea, setTarea] = useState<Assignment | null | undefined>(undefined);
-  const [entregas, setEntregas] = useState<Submission[]>([]);
+  const [lista, setLista] = useState<EntregaResumen[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let vivo = true;
@@ -202,17 +211,30 @@ export default function ReviewPage() {
         if (!vivo) return;
         const encontrada = all.find((a) => a.id === assignmentId && a.seccionId === sectionId) ?? null;
         setTarea(encontrada);
-        if (encontrada && backend === "mock") {
-          setEntregas(
-            listarTodas().filter((s) => s.assignmentId === encontrada.id),
-          );
-        }
+        if (!encontrada) return;
+        return entregas
+          .listarEntregasPorSeccion(sectionId)
+          .then((todas) => {
+            if (!vivo) return;
+            setError(null);
+            setLista(todas.filter((entrega) => entrega.assignmentId === encontrada.id));
+          })
+          .catch((causa) => {
+            if (!vivo) return;
+            setError(causa instanceof Error ? causa.message : "No se pudieron cargar las entregas.");
+          });
       })
       .catch(() => vivo && setTarea(null));
     return () => {
       vivo = false;
     };
-  }, [assignments, assignmentId, user?.id, sectionId, backend]);
+  }, [assignments, entregas, assignmentId, user?.id, sectionId]);
+
+  function actualizar(actualizada: EntregaResumen) {
+    setLista((previas) =>
+      previas.map((entrega) => (entrega.id === actualizada.id ? actualizada : entrega)),
+    );
+  }
 
   if (tarea === undefined) return <p>Cargando revisión…</p>;
   if (tarea === null) {
@@ -234,22 +256,25 @@ export default function ReviewPage() {
       </Link>
       <h1>{tarea.titulo}</h1>
       <p className="algo-meta">
-        Revisión · {tarea.tipo} · {tarea.seccionId}
+        Revisión · {tarea.tipo} · {section?.codigo ?? tarea.seccionId}
       </p>
       <p className="rev__consigna">{tarea.instrucciones}</p>
+      {error && <p role="alert">{error}</p>}
 
-      {backend === "http" ? <Card>
-        <h2>Calificación pendiente de conectar</h2>
-        <p>Actividad real de {section?.codigo}. Las entregas y las notas todavía no se consultan ni guardan en el backend; no se mezclan con datos locales.</p>
-      </Card> : entregas.length === 0 ? (
+      {lista.length === 0 ? (
         <Card>
           <h2>Sin entregas todavía</h2>
           <p>Cuando tus alumnos entreguen desde la sala, aparecen aquí.</p>
         </Card>
       ) : (
         <div className="rev__lista">
-          {entregas.map((s) => (
-            <NotasForm key={s.id} entrega={s} rubrica={tarea.rubrica} />
+          {lista.map((entrega) => (
+            <NotasForm
+              key={entrega.id}
+              entrega={entrega}
+              rubrica={tarea.rubrica}
+              onCalificada={actualizar}
+            />
           ))}
         </div>
       )}
