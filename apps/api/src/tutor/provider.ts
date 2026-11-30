@@ -1,4 +1,5 @@
 import { errores } from "../errors.js";
+import type { Expediente } from "./expediente.js";
 
 /** Modos admitidos: `evaluacion` se rechaza antes de llegar al proveedor. */
 export type ModoTutor = "estudio" | "practica";
@@ -18,6 +19,11 @@ export interface TutorPrompt {
   materiales: MaterialContexto[];
   /** true cuando la búsqueda léxica no encontró coincidencias en la sección. */
   sinCoincidencia: boolean;
+  /**
+   * Situación del alumno de la sesión. Opcional: si construirla falla, la
+   * consulta se responde sin este bloque y el prompt no cambia de forma.
+   */
+  expediente?: Expediente;
 }
 
 /**
@@ -48,6 +54,8 @@ const SISTEMA = [
   "6. Escribe como un tutor cercano y directo, tratando al alumno de «tú»: párrafos de una o dos frases, sin muletillas como «¡Claro!» ni «Como modelo de lenguaje», y sin repetir la pregunta.",
   "7. Usa Markdown con criterio: **negritas** para el concepto clave, listas cuando enumeres pasos y bloques de código sólo para pseudocódigo. Nada de tablas ni encabezados grandes.",
   "8. Extensión: lo necesario para responder, normalmente menos de 150 palabras. Cierra con un paso concreto que el alumno pueda dar en la plataforma (qué clase revisar o qué probar en el editor).",
+  "9. Las cifras y fechas propias (notas, pendientes, entregas) solo pueden venir del bloque «SITUACIÓN DEL ALUMNO» del mensaje: si un dato no está ahí, di que no lo tienes en vez de estimarlo, y usa ese bloque solo cuando la pregunta sea sobre el propio alumno.",
+  "10. Para contar usa las cifras del «Resumen» y los encabezados: las listas pueden venir recortadas, así que nunca cuentes los guiones para dar un total.",
 ].join("\n");
 
 /**
@@ -129,9 +137,76 @@ function mensajeUsuario(prompt: TutorPrompt): string {
     "Materiales del curso (único contexto permitido):",
     lista,
     aviso,
+    ...(prompt.expediente === undefined
+      ? []
+      : [bloqueExpediente(prompt.expediente)]),
     `Modo: ${prompt.modo}`,
     `Pregunta del alumno: ${prompt.pregunta}`,
   ].join("\n");
+}
+
+/** Recorte de títulos: `actividades.titulo` admite 160 caracteres. */
+const RECORTE_TITULO = 100;
+
+function recortarTitulo(titulo: string): string {
+  const limpio = titulo.replace(/\s+/g, " ").trim();
+  return limpio.length > RECORTE_TITULO
+    ? `${limpio.slice(0, RECORTE_TITULO - 1)}…`
+    : limpio;
+}
+
+/**
+ * Bloque de situación del alumno dentro del mensaje del usuario. Solo lleva
+ * datos del alumno de la sesión (los arma `construirExpediente`); las cifras del
+ * resumen son los totales reales, aunque la lista venga recortada.
+ */
+export function bloqueExpediente(expediente: Expediente): string {
+  const { pendientes, notas, practicas, resumen } = expediente;
+  const lineas = ["SITUACIÓN DEL ALUMNO (solo sus datos):"];
+
+  if (pendientes.length + notas.length + practicas.length === 0) {
+    lineas.push(
+      "Sin actividades pendientes, entregas ni prácticas registradas.",
+    );
+    return lineas.join("\n");
+  }
+
+  lineas.push(
+    `Resumen: ${resumen.pendientes} pendientes · ${resumen.porCalificar} por calificar · ${resumen.calificadas} calificadas · ${resumen.practicas} prácticas.`,
+  );
+
+  const rotulo = (titulo: string, total: number, mostradas: number): string =>
+    mostradas < total
+      ? `${titulo} (${total}, se listan ${mostradas}):`
+      : `${titulo} (${total}):`;
+
+  lineas.push(rotulo("Pendientes", resumen.pendientes, pendientes.length));
+  if (pendientes.length === 0) lineas.push("- (ninguna pendiente)");
+  for (const fila of pendientes) {
+    const vencimiento = `vence ${fila.ventanaFin}${fila.vencida ? " (vencida)" : ""}`;
+    lineas.push(`- [${fila.tipo}] ${recortarTitulo(fila.titulo)} — ${vencimiento}`);
+  }
+
+  const totalNotas = resumen.porCalificar + resumen.calificadas;
+  lineas.push(rotulo("Notas", totalNotas, notas.length));
+  if (notas.length === 0) lineas.push("- (ninguna entrega registrada)");
+  for (const fila of notas) {
+    const nota =
+      fila.notaFinal === null ? "por calificar" : `nota ${fila.notaFinal}`;
+    lineas.push(
+      `- [${fila.tipo}] ${recortarTitulo(fila.titulo)} — entregada ${fila.entregadoEn} — ${nota}`,
+    );
+  }
+
+  lineas.push(rotulo("Prácticas", resumen.practicas, practicas.length));
+  if (practicas.length === 0) lineas.push("- (ninguna práctica registrada)");
+  for (const fila of practicas) {
+    lineas.push(
+      `- ${recortarTitulo(fila.titulo)} — ${fila.estado} — vence ${fila.ventanaFin}`,
+    );
+  }
+
+  return lineas.join("\n");
 }
 
 async function leerRespuesta(

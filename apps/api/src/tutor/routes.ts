@@ -8,6 +8,7 @@ import { errores } from "../errors.js";
 import { parsear } from "../validacion.js";
 import { tutorSchema } from "./schema.js";
 import { crearTutorOpenAI, type TutorProvider } from "./provider.js";
+import { construirExpediente, type Expediente } from "./expediente.js";
 import type { Embedder } from "./embeddings.js";
 import { guardarConsulta } from "./repository.js";
 import {
@@ -123,6 +124,27 @@ export function registerTutorRoutes(
     // contexto), nunca de la respuesta del modelo: así no se inventan fuentes.
     const citas = citasDe(materiales);
 
+    // Expediente del propio alumno: se arma con la sesión (nunca con un id del
+    // payload) y solo de sus secciones visibles. Si falla, la consulta responde
+    // sin el bloque: el tutor sigue disponible y el error queda en el log.
+    let expediente: Expediente | undefined;
+    try {
+      expediente = await construirExpediente(pool, {
+        usuarioId: usuario.id,
+        secciones: await seccionesDeSesion(pool, usuario.id, usuario.rol),
+      });
+    } catch (error) {
+      request.log.warn(
+        {
+          motivo:
+            error instanceof Error
+              ? error.message.slice(0, 160)
+              : "error desconocido",
+        },
+        "no se pudo construir el expediente del tutor",
+      );
+    }
+
     const respuesta = await proveedor.responder({
       pregunta: entrada.pregunta,
       modo: entrada.modo,
@@ -134,6 +156,7 @@ export function registerTutorRoutes(
         texto: material.texto,
       })),
       sinCoincidencia,
+      ...(expediente === undefined ? {} : { expediente }),
     });
 
     await guardarConsulta(pool, {

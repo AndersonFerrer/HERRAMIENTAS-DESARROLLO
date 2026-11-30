@@ -74,7 +74,7 @@ Los tests **recrean** `algo_plataforma_test` en cada corrida: no tocan
 | `GET` | `/entregas?seccionId=` | docente dueño | Entregas de una sección propia; sin parámetro responde 400 |
 | `GET` | `/entregas/:id` | alumno dueño o docente dueño | Detalle con rúbrica, incidencias y tardanza; ajeno responde 404 |
 | `PUT` | `/entregas/:id/calificacion` | docente dueño | Nota directa 0–20 o rúbrica completa; recalificar reemplaza la nota |
-| `POST` | `/tutor/ask` | alumno | Pregunta al tutor RAG: recupera material de su sección y responde con citas |
+| `POST` | `/tutor/ask` | alumno | Pregunta al tutor RAG: recupera material de su sección, suma la situación del propio alumno (pendientes, notas, prácticas) y responde con citas |
 
 El runner interpreta el subconjunto PSeInt del curso, no la aplicación PSeInt completa.
 Límites: código de 8 KB, 20 entradas de hasta 200 caracteres, 500 líneas de salida
@@ -174,6 +174,47 @@ contexto permitido. Las citas son los materiales efectivamente enviados como con
 (agrupados por clase, porque `citas_tutor` tiene `UNIQUE (consulta_id, semana_numero,
 clase_id, seccion_id)`), nunca una paráfrasis del modelo. La consulta y sus citas se
 guardan en una sola transacción en `consultas_tutor` y `citas_tutor`.
+
+#### Situación del alumno en el prompt
+
+El tutor conoce la situación **del alumno de la sesión**: sus exámenes y tareas
+pendientes con vencimiento, las notas de sus entregas y el estado de sus prácticas
+(`sin_entrega`, `entregada`, `calificada`). `apps/api/src/tutor/expediente.ts` arma ese
+expediente con tres consultas acotadas —actividades visibles (`publicada`/`cerrada`)
+sin entrega suya, sus entregas con `notaFinal` de `v_notas_entregas` y sus prácticas—
+y el proveedor lo recibe como un bloque de texto dentro del mensaje del alumno:
+
+```text
+SITUACIÓN DEL ALUMNO (solo sus datos):
+Resumen: 5 pendientes · 2 por calificar · 2 calificadas · 4 prácticas.
+Pendientes (5):
+- [tarea] Tarea pasada: matrices — vence 2026-11-28T21:58:00.000Z (vencida)
+  …
+Notas (4):
+- [practica] Práctica 2: condicionales — entregada 2026-11-30T13:00:00.000Z — por calificar
+  …
+Prácticas (4):
+- Práctica 3: bucles — calificada — vence 2026-11-25T21:58:00.000Z
+  …
+```
+
+- **De la sesión, nunca del payload:** el alumno sale del token (igual que en el resto
+de la API) y las secciones de `seccionesDeSesion()`; no hay parámetro para pedir el
+expediente de otro alumno y ninguna consulta puede leer sus filas.
+- **Acotado:** 10 filas por lista (pendientes, notas, prácticas), ordenadas por
+vencimiento más cercano y entrega más reciente. El resumen lleva los totales reales,
+así que una lista recortada no cambia las cifras. Los títulos se recortan a 100
+caracteres para no inflar el prompt.
+- **Solo en el prompt:** el expediente no se devuelve al cliente. `POST /tutor/ask`
+sigue respondiendo `{ respuesta, citas }` y no hay endpoint de expediente; la ventana
+flotante del rediseño lo consumirá cuando exista.
+- **Honestidad numérica:** una regla del sistema limita las cifras propias a ese
+bloque; si un dato no está, el tutor dice que no lo tiene en vez de estimarlo.
+- **Sin memoria de conversación:** cada consulta es independiente. No se leen
+consultas anteriores ni se envía historial al proveedor; el chat puede mostrar la
+última respuesta, pero el modelo no ve turnos previos.
+- **Degradación:** si construir el expediente falla, la consulta se responde sin el
+bloque y el motivo queda en el log del servidor; la consulta nunca se cae por ello.
 
 `OPENAI_API_KEY` se usa solo en la cabecera de la petición al proveedor. Cualquier error
 que se propague pasa por un saneador que borra la clave y descarta las cabeceras: la
