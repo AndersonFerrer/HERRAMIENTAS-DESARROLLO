@@ -61,16 +61,20 @@ Los tests **recrean** `algo_plataforma_test` en cada corrida: no tocan
 | `PUT` | `/actividades/:id` | docente dueño | Edición parcial, validada contra la actividad completa |
 | `POST` | `/actividades/:id/duplicar` | docente dueño | `{ seccionDestinoId }`; copia con nuevos IDs y estado borrador; responde 201 |
 | `DELETE` | `/actividades/:id` | docente dueño | Elimina si no tiene entregas; responde 204 o 409 si existen |
+| `POST` | `/entregas` | alumno | Registra la entrega con sus incidencias; re-entrega mientras no esté calificada; responde 201 |
+| `GET` | `/entregas/mias` | alumno | Entregas propias, más recientes primero |
+| `GET` | `/entregas?seccionId=` | docente dueño | Entregas de una sección propia; sin parámetro responde 400 |
+| `GET` | `/entregas/:id` | alumno dueño o docente dueño | Detalle con rúbrica, incidencias y tardanza; ajeno responde 404 |
+| `PUT` | `/entregas/:id/calificacion` | docente dueño | Nota directa 0–20 o rúbrica completa; recalificar reemplaza la nota |
 
 El runner interpreta el subconjunto PSeInt del curso, no la aplicación PSeInt completa.
 Límites: código de 8 KB, 20 entradas de hasta 200 caracteres, 500 líneas de salida
 y 100 000 pasos. Los errores de ejecución se devuelven en `errores` con `exitCode: 1`;
 los errores de validación HTTP conservan el formato de error de la API.
 
-El frontend usa autenticación, secciones, contenido, actividades y runner HTTP cuando
-`VITE_BACKEND_URL` está definido. El tutor y la persistencia de entregas/notas todavía
-no tienen endpoints en este avance. No mezclar entregas locales de demostración con
-actividades reales para calcular pendientes o notas.
+El frontend usa autenticación, secciones, contenido, actividades, runner y entregas HTTP
+cuando `VITE_BACKEND_URL` está definido. El tutor sigue en mock: su adapter HTTP todavía
+no tiene backend.
 
 ### Actividades y aislamiento por sección
 
@@ -95,6 +99,35 @@ La duplicación comprueba origen y destino y siempre produce un borrador indepen
 
 No se requieren migraciones ni reconstruir la base para estas rutas: se reutilizan
 las tablas existentes. **No ejecutar `db/rebuild.sh` para activar esta funcionalidad.**
+
+### Entregas, notas e incidencias
+
+`POST /entregas` recibe `assignmentId`, `codigo` e `incidencias` opcionales
+(`{ tipo: "blur" | "tab-hide", en: ISO }`). El alumno sale de la sesión y la fecha la
+pone el servidor: el cliente no puede entregar por otro ni elegir la hora. La tabla
+tiene `UNIQUE (actividad_id, alumno_id)`, así que una segunda entrega actualiza la
+misma fila y reemplaza sus incidencias, en vez de acumular intentos.
+
+Reglas que aplican los triggers del esquema y que la API respeta antes de tocar filas:
+solo actividades publicadas o cerradas dentro de `ventana_inicio`/`ventana_fin` admiten
+entrega (borrador responde 400, ventana cerrada 409); la matrícula debe estar activa
+(403 si no); la re-entrega se rechaza con 409 cuando ya existe `calificaciones`, sin
+tocar la nota, el feedback ni la rúbrica.
+
+La calificación es del docente de la sección (`secciones.docente_id`); otro docente
+recibe 404 y un alumno 403. Con rúbrica, `nota_manual` es NULL y hay que enviar
+`detalleRubrica` con un puntaje por criterio, cada uno entre 0 y su `maxPuntos`
+(incompleto o fuera de rango responde 400). Sin rúbrica, `notaManual` es obligatoria
+y va de 0 a 20. El orden interno es `entrega_rubrica` y después `calificaciones`,
+porque el trigger valida que el detalle esté completo al insertar la nota.
+
+La lectura usa la vista `v_notas_entregas`: `notaFinal` es la suma de la rúbrica o la
+nota manual, y `esTardia` compara `entregado_en` con `ventana_fin`. Las incidencias son
+informativas: no descalifican ni bloquean la entrega.
+
+Entrega y calificación bloquean primero la actividad y después la entrega, en ese
+orden, para serializar entregas simultáneas y evitar carreras con la edición de la
+actividad.
 
 Errores siempre con la forma `{ "error": { "codigo", "mensaje" } }`.
 

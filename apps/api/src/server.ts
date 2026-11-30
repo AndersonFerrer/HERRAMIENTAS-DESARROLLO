@@ -9,6 +9,7 @@ import { registerSeccionesRoutes } from "./secciones/routes.js";
 import { registerContenidoRoutes } from "./contenido/routes.js";
 import { registerRunnerRoutes } from "./runner/routes.js";
 import { registerActividadesRoutes } from "./actividades/routes.js";
+import { registerEntregasRoutes } from "./entregas/routes.js";
 
 export interface BuildServerOptions {
   config: Config;
@@ -54,6 +55,7 @@ export async function buildServer({
   registerContenidoRoutes(app, { config, pool });
   registerRunnerRoutes(app, { config, pool });
   registerActividadesRoutes(app, { config, pool });
+  registerEntregasRoutes(app, { config, pool });
 
   return app;
 }
