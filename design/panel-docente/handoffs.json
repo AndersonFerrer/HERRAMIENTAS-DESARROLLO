@@ -3,12 +3,13 @@
   "chosen": "01-cockpit-seccion.html",
   "handoffs": {
     "01-cockpit-seccion.html": {
-      "status": "sent",
+      "status": "implemented",
       "queued": false,
       "sentAt": "2026-11-30T22:36:11.029Z",
       "startedAt": null,
-      "implementedAt": null,
-      "feature": "odd/tasks/rediseno-ui.md"
+      "implementedAt": "2026-11-30T22:36:32.498Z",
+      "feature": "odd/tasks/rediseno-ui.md",
+      "note": "Panel del docente implementado con Tailwind v4 y tokens del sistema: franja única de cifras, cola en tabla con incidencias y «Esta semana» por vencimiento. Primario a #1d4ed8 (6.6:1). Detector sin hallazgos; build y suite 185/185 OK. El rail queda en el shell compartido hasta migrar el layout común."
     }
   }
 }

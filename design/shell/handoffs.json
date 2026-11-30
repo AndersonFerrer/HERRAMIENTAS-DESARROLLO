@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "02-rail-iconos-topbar.html",
+  "handoffs": {
+    "02-rail-iconos-topbar.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-11-30T22:43:22.671Z",
+      "startedAt": null,
+      "implementedAt": "2026-11-30T22:43:22.671Z",
+      "note": "Shell implementado: rail de 72px con tooltip accesible, barra superior pegajosa con selector de sección en pastillas (aria-pressed), ruta actual en mono, acción primaria solo docente y menú de cuenta details/summary. Móvil: barra inferior con los mismos destinos. shell.css y TeacherSectionSelector retirados. Build OK, detector [], suite 185/185."
+    }
+  }
+}

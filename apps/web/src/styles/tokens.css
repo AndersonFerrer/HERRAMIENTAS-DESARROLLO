@@ -100,6 +100,10 @@ input[type="number"].algo-input { font-variant-numeric: tabular-nums; }
 
 .algo-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
+/* Primitivo de skeleton compartido: nació en la hoja de estudio y lo usan
+   cinco pantallas, así que vive en el sistema y no en una página. */
+.skel__line--short { width: 60%; }
+
 /* Iconos Lucide: set único, stroke 2, tamaños 14–18 según jerarquía */
 svg.lucide { flex-shrink: 0; }
 .link-icon { display: inline-flex; align-items: center; gap: 0.35rem; }
