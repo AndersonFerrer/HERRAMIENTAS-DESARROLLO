@@ -551,13 +551,16 @@ describe("proveedor OpenAI — la clave nunca se filtra", () => {
       assert.ok(!/bearer/i.test(texto), "sin cabeceras del proveedor en la respuesta");
 
       assert.ok(capturado, "el proveedor recibió la petición");
-      assert.equal(
-        capturado.url,
-        "https://proveedor.invalid/v1/chat/completions",
-      );
+      assert.equal(capturado.url, "https://proveedor.invalid/v1/responses");
       assert.equal(capturado.headers.authorization, `Bearer ${CLAVE}`);
       assert.match(capturado.body, new RegExp(`"model":"${MODELO}"`));
-      assert.match(capturado.body, /"role":"system"/);
+      assert.match(capturado.body, /"instructions":/);
+      assert.match(capturado.body, /"input":/);
+      assert.match(capturado.body, /"store":false/, "no guarda el material en el proveedor");
+      assert.ok(
+        !capturado.body.includes("temperature"),
+        "el modelo rechaza temperature distinto del default",
+      );
       assert.match(
         capturado.body,
         /único contexto permitido/i,

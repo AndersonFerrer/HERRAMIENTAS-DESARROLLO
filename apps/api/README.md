@@ -28,7 +28,7 @@ nunca se commitea, y el proceso no lo expone al frontend.
 | `LOG_LEVEL` | `info` | Nivel de logs de Fastify |
 | `OPENAI_API_KEY` | — (sin valor) | Clave del proveedor del tutor. Sin ella, `POST /tutor/ask` responde 503; el resto de la API funciona igual. Nunca se registra ni se envía al navegador |
 | `OPENAI_MODEL` | — (sin valor) | Identificador de modelo del proveedor. No está cableado en el código: cambiarlo no requiere recompilar |
-| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | Endpoint compatible con Chat Completions |
+| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | Base de la API de OpenAI; el tutor usa la Responses API (`/responses`) |
 | `OPENAI_TIMEOUT_MS` | `20000` | Timeout de la llamada al proveedor (`AbortSignal.timeout`); no hay reintento automático |
 
 ## Comandos

@@ -48,8 +48,12 @@ const SISTEMA = [
 ].join("\n");
 
 /**
- * Implementación sobre Chat Completions con `fetch` global: sin SDK ni
- * dependencias nuevas. Timeout con `AbortSignal.timeout(OPENAI_TIMEOUT_MS)`.
+ * Implementación sobre la Responses API (`POST /responses`) con `fetch` global:
+ * sin SDK ni dependencias nuevas. Timeout con `AbortSignal.timeout(OPENAI_TIMEOUT_MS)`.
+ *
+ * No se envía `temperature` ni otros parámetros de muestreo: los modelos nuevos
+ * rechazan valores distintos del default (400 unsupported_value con temperature 0.2).
+ * `store: false` evita que el material del curso quede guardado en el proveedor.
  *
  * La clave vive solo en la cabecera de la petición: cualquier error que se
  * propague pasa por `sanear`, que la borra y descarta las cabeceras.
@@ -57,7 +61,7 @@ const SISTEMA = [
 export function crearTutorOpenAI(
   opciones: OpenAIProviderOptions,
 ): TutorProvider {
-  const url = `${opciones.baseUrl.replace(/\/+$/, "")}/chat/completions`;
+  const url = `${opciones.baseUrl.replace(/\/+$/, "")}/responses`;
   const { apiKey, model, timeoutMs } = opciones;
   const sanear = (texto: string): string => sanearMensaje(texto, apiKey);
 
@@ -73,11 +77,9 @@ export function crearTutorOpenAI(
           },
           body: JSON.stringify({
             model,
-            temperature: 0.2,
-            messages: [
-              { role: "system", content: SISTEMA },
-              { role: "user", content: mensajeUsuario(prompt) },
-            ],
+            instructions: SISTEMA,
+            input: mensajeUsuario(prompt),
+            store: false,
           }),
           signal: AbortSignal.timeout(timeoutMs),
         });
@@ -140,11 +142,30 @@ async function leerRespuesta(
     return "";
   }
 
-  const contenido = (datos as {
-    choices?: Array<{ message?: { content?: unknown } }>;
-  })?.choices?.[0]?.message?.content;
-  if (typeof contenido !== "string") return "";
-  return redactarSecreto(contenido.trim(), apiKey);
+  const salida = datos as {
+    output?: Array<{
+      type?: string;
+      content?: Array<{ type?: string; text?: unknown }>;
+    }>;
+    output_text?: unknown;
+  };
+
+  const textos: string[] = [];
+  for (const item of salida?.output ?? []) {
+    if (item?.type !== "message") continue;
+    for (const parte of item.content ?? []) {
+      if (parte?.type === "output_text" && typeof parte.text === "string") {
+        textos.push(parte.text);
+      }
+    }
+  }
+  if (textos.length === 0 && typeof salida?.output_text === "string") {
+    textos.push(salida.output_text);
+  }
+
+  const contenido = textos.join("\n").trim();
+  if (contenido.length === 0) return "";
+  return redactarSecreto(contenido, apiKey);
 }
 
 /** Extrae solo `error.code` y `error.message` del proveedor, ya saneados. */
