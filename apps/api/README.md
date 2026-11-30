@@ -12,8 +12,10 @@ verdad (constraints compuestas, triggers y vista) y la entrega del curso.
 
 ## Variables de entorno
 
-Copia `.env.example`. La API **no** carga `.env` sola: exporta las variables en tu
-shell o usa `node --env-file=.env dist/index.js`.
+Copia `.env.example` a `apps/api/.env` y complétalo. La API **lee ese archivo al
+arrancar** (`apps/api/src/env.ts`): si además exportas variables en el shell, el shell
+gana sobre el archivo, igual que `node --env-file`. El archivo está en `.gitignore`:
+nunca se commitea, y el proceso no lo expone al frontend.
 
 | Variable | Default | Descripción |
 |---|---|---|
