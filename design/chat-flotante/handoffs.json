@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "02-panel-acoplado.html",
+  "handoffs": {
+    "02-panel-acoplado.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-01T05:06:58.582Z",
+      "startedAt": null,
+      "implementedAt": "2026-12-01T05:06:58.582Z",
+      "note": "Chat acoplado implementado: panel de 368px como columna del layout en xl y hoja inferior abajo, colapsado a pestaña vertical TUTOR. Pregunta general sin classId, markdown sin HTML crudo, citas enlazadas a la clase, errores del servidor literales y sin historial hacia el puerto. Sólo alumnos y no se monta donde ya hay tutor contextual (examen, lector de estudio, editor de práctica). Build OK, detector [], suite 185/185."
+    }
+  }
+}
