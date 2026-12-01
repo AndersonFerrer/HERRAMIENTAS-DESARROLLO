@@ -1,0 +1,31 @@
+# Feature: tests en la web
+
+Branch: `codex/secciones-actividades` · Delivery: ask-on-risk, local work-unit commits only · Baseline: `25149e8`
+Checks: la propia suite nueva, la suite de la API intacta, build de web.
+
+## Specs
+
+S1 (user request, verbatim): "bien quiero que incluyas los tests en web ahora" — `apps/web` debe tener pruebas ejecutables y un comando de test, no sólo build.
+
+S2. Alcance concreto: la lógica pura que puede romperse en silencio — formato de fechas y vencimientos (`lib/fechas.ts`), cálculo de promedios del registro de notas y la guarda de la plantilla del examen. Los componentes se cubren indirectamente; no se monta DOM.
+
+S3. Sin dependencias nuevas: `node:test` con `tsx`, igual que la suite de la API, que ya está probada en este repo. Se evita el riesgo de compatibilidad entre `vitest` y la versión de Vite instalada.
+
+S4. `pnpm test` en la raíz ejecuta **ambas** suites (API y web) y sigue saliendo 0 sólo si las dos pasan. `pnpm --filter web test` corre sólo la web.
+
+S5. Regresión de la suite de la API: sus 199 pruebas siguen verdes y no se modifican para acomodar la nueva.
+
+Limitations declared: sin DOM no se prueban hooks, efectos ni interacción; eso queda para una pasada futura con jsdom o Playwright, y se dice en el README del paquete.
+
+## Tasks
+
+- T1 [S1,S3] Runner: script `test` en `apps/web`, carpeta `test/`, configuración mínima para tsx.
+- T2 [S2] Pruebas de `lib/fechas.ts` (formatos y límites de vencimiento), promedios y guarda de plantilla.
+- T3 [S4,S5] Script raíz que corre ambas suites; verificar que la de la API sigue intacta.
+- T4 [S1-S5] Documentación y commit.
+
+## Log
+
+L1 (user request, verbatim): "bien quiero que incluyas los tests en web ahora".
+
+L2: Estado previo: `apps/web` no tiene runner ni un solo test; la verificación de cada cambio web fue build + detector + revisión manual, y en esta sesión dos defectos reales (el scroll lateral del índice y el botón invisible) los encontró el usuario en el navegador. Se elige `node:test` + `tsx` porque el repo ya lo usa para la API y evita el riesgo de `vitest` contra la versión de Vite instalada. Sin cambios de fuente antes de este logbook.
