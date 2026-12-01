@@ -7,7 +7,7 @@
     "dev": "pnpm --filter web dev",
     "dev:api": "pnpm --filter api dev",
     "db:migrate": "pnpm --filter api db:migrate",
-    "test": "pnpm --filter api test",
+    "test": "pnpm --parallel --filter api --filter web test",
     "build": "pnpm -r build",
     "install:all": "pnpm install"
   },

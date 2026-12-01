@@ -103,7 +103,7 @@ reales en el resumen; el bloque rotula el recorte cuando lo hay.
 ## Verificación automatizada
 
 ```bash
-pnpm test                     # incluye tutor.test.ts (19) y tutor-proveedor.test.ts (5)
+pnpm test                     # API + web; acá incluye tutor.test.ts y tutor-proveedor.test.ts
 pnpm -r build                 # tsc de api + tsc -b y Vite de web
 ```
 

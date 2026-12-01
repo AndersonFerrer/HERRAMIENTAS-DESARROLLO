@@ -50,7 +50,7 @@ PostgreSQL sobre el esquema existente. **No requiere migraciones ni `db/rebuild.
 ## Verificación automatizada
 
 ```bash
-pnpm test                     # suite aislada de la API (incluye entregas.test.ts)
+pnpm test                     # suites de API y web (esta incluye entregas.test.ts)
 pnpm --filter web build       # tsc -b + Vite
 ```
 
