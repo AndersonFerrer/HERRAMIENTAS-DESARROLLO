@@ -7,7 +7,6 @@ import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
 import TutorPanel from "../study/TutorPanel";
 import PseudocodeEditor from "./PseudocodeEditor";
-import "./PracticeEditorPage.css";
 
 const PLANTILLA_PROMEDIOS = `Algoritmo Promedio3
   // Lee 3 notas y escribe el promedio
@@ -19,6 +18,14 @@ const PLANTILLA_PROMEDIOS = `Algoritmo Promedio3
   Leer n3
   Escribir "Calcula el promedio y muéstralo con Escribir"
 FinAlgoritmo`;
+
+/** Límites reales del intérprete (apps/api/src/runner): el paquete web no los importa. */
+const LIMITES = [
+  { etiqueta: "Código", valor: "8 KB" },
+  { etiqueta: "Entradas", valor: "20 × 200" },
+  { etiqueta: "Salidas", valor: "500 líneas" },
+  { etiqueta: "Pasos", valor: "100 000" },
+];
 
 export default function PracticeEditorPage() {
   const { assignmentId = "" } = useParams();
@@ -45,9 +52,9 @@ export default function PracticeEditorPage() {
 
   if (!esLibre && tarea === undefined) {
     return (
-      <div className="pex__skel" aria-hidden="true">
-        <span className="skel__line skel__line--short" />
-        <span className="skel__line" />
+      <div className="grid max-w-[720px] gap-2.5" aria-hidden="true">
+        <span className="h-3.5 w-3/5 animate-pulse rounded-md bg-ink/10" />
+        <span className="h-3.5 animate-pulse rounded-md bg-ink/10" />
       </div>
     );
   }
@@ -64,21 +71,64 @@ export default function PracticeEditorPage() {
   }
 
   return (
-    <div className="pex">
-      <Link to="/practica" className="pex__back link-icon">
-        <ArrowLeft size={16} aria-hidden="true" /> Prácticas
-      </Link>
-      <h1>{esLibre ? "Patio de juegos PSeInt" : tarea?.titulo}</h1>
-      <p className="algo-meta">
-        {esLibre ? "Práctica libre · sin nota" : `Práctica · ${tarea?.id}`}
-      </p>
-      {!esLibre && tarea && <p className="pex__consigna">{tarea.instrucciones}</p>}
+    <div className="grid min-w-0 gap-4">
+      <header className="grid min-w-0 gap-1.5">
+        <Link
+          to="/practica"
+          className="inline-flex w-fit items-center gap-1.5 font-mono text-[0.78rem] text-slate transition-colors duration-150 hover:text-accent-strong"
+        >
+          <ArrowLeft size={15} aria-hidden="true" /> Prácticas
+        </Link>
+        <h1 className="m-0 text-balance text-[clamp(1.5rem,2.5vw+1rem,2.25rem)] leading-[1.15] font-extrabold tracking-[-0.025em] text-ink">
+          {esLibre ? "Patio de juegos PSeInt" : tarea?.titulo}
+        </h1>
+        <p className="m-0 font-mono text-[0.78rem] text-slate">
+          {esLibre ? "Práctica libre · sin nota" : `Práctica · ${tarea?.id}`}
+        </p>
+      </header>
 
-      <div className="pex__layout">
-        <PseudocodeEditor
-          initialCode={esLibre ? undefined : PLANTILLA_PROMEDIOS}
-        />
-        <TutorPanel modo="practica" titulo="Pide una pista al tutor" />
+      {!esLibre && tarea && (
+        <p className="m-0 max-w-[65ch] border-l-[3px] border-accent pl-3 text-[0.9rem] leading-[1.65] text-steel">
+          {tarea.instrucciones}
+        </p>
+      )}
+
+      {/* Editor fluido, tutor y límites en una barra de 320px; una sola columna bajo lg. */}
+      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,320px)] lg:gap-5">
+        <div className="grid min-w-0 gap-3.5">
+          <PseudocodeEditor initialCode={esLibre ? undefined : PLANTILLA_PROMEDIOS} />
+        </div>
+
+        <div className="grid min-w-0 gap-4 lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100dvh-6rem)] lg:gap-4 lg:overflow-x-clip lg:overflow-y-auto">
+          <TutorPanel modo="practica" titulo="Pide una pista al tutor" />
+
+          <section
+            aria-labelledby="limites-interprete"
+            className="grid min-w-0 gap-2 rounded-card border border-border bg-surface p-4"
+          >
+            <h2
+              id="limites-interprete"
+              className="m-0 font-mono text-[0.62rem] font-medium tracking-[0.1em] text-steel uppercase"
+            >
+              Límites del intérprete
+            </h2>
+            <dl className="m-0 grid gap-1.5">
+              {LIMITES.map((limite) => (
+                <div
+                  key={limite.etiqueta}
+                  className="flex items-baseline justify-between gap-3 text-[0.8rem]"
+                >
+                  <dt className="text-steel">{limite.etiqueta}</dt>
+                  <dd className="m-0 font-mono text-ink">{limite.valor}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="m-0 border-t border-border pt-2 text-[0.78rem] leading-[1.55] text-steel">
+              No ejecuta arreglos, subalgoritmos ni recursividad: esos ejercicios se entregan sin
+              ejecutar.
+            </p>
+          </section>
+        </div>
       </div>
     </div>
   );
