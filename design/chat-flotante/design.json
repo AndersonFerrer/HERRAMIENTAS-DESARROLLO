@@ -1,0 +1,28 @@
+{
+  "title": "Chat flotante del tutor",
+  "brief": "Ventana del tutor disponible desde cualquier pantalla: pregunta general sobre el material y consultas sobre la propia situación (pendientes, notas, prácticas) que resuelve el backend con el expediente de la sesión. Sin memoria entre preguntas y sin tutor en la sala de examen.",
+  "feature": "odd/tasks/rediseno-ui.md",
+  "artboards": [
+    {
+      "file": "01-burbuja-panel.html",
+      "title": "Burbuja y panel flotante",
+      "tradeoff": "Una burbuja abajo a la derecha abre un panel de 392px que flota sobre el contenido. No toca el layout y está a un clic en cualquier pantalla; tapa parte del material mientras está abierto y en móvil ocupa casi todo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-panel-acoplado.html",
+      "title": "Panel lateral acoplado",
+      "tradeoff": "Panel de 368px que forma parte del layout y empuja el contenido; cerrado deja una pestaña vertical. Conversación y material a la vez, sin solaparse; resta ancho permanente a las pantallas anchas como el lector o el editor.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-paleta-tutor.html",
+      "title": "Paleta del tutor",
+      "tradeoff": "Superposición centrada que se abre desde la barra superior o con Ctrl K, con sugerencias y la respuesta en el mismo bloque. Máximo foco cuando preguntás y cero interferencia cuando no; obliga a abrir y cerrar para volver al material.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

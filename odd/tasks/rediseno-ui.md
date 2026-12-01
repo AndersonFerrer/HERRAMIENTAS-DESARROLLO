@@ -39,7 +39,9 @@ S7. "si pero no la compruebes desde el navegador" — la verificación es build,
 - T16 [S4,S5,S6] Implementación de entregas (alumno) y registro de notas (docente). Verified: CSV con las mismas cadenas; corregido el pie que atribuía toda nota a la rúbrica.
 - T17 [S1,S2,S3] Secciones: exploración 01-03 en una pantalla; el usuario señaló que son dos tareas distintas, así que se aprobó el par 04 (hub) + 05 (material como página propia). Commit `59f1c8c`.
 - T18 [S4,S5,S6] Implementación del hub de sección y de la página de material. Route: worker delegado.
-- T19 [S6] Actividades, Revisión y detalle de revisión: derivaciones del lenguaje aprobado, sin artboards nuevos (decisión del usuario).
+- T19 [S6] Actividades, Revisión y detalle de revisión: derivaciones del lenguaje aprobado, sin artboards nuevos (decisión del usuario). Verified: paridad de mensajes y puertos; commit `b8af613`.
+- T20 [S1,S2,S3] Chat flotante: tres direcciones; aprobada la 02 (panel lateral acoplado).
+- T21 [S4,S5,S6] Implementación del panel del tutor acoplado. Route: worker delegado.
 
 ## Log
 
