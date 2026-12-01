@@ -41,7 +41,9 @@ S7. "si pero no la compruebes desde el navegador" — la verificación es build,
 - T18 [S4,S5,S6] Implementación del hub de sección y de la página de material. Route: worker delegado.
 - T19 [S6] Actividades, Revisión y detalle de revisión: derivaciones del lenguaje aprobado, sin artboards nuevos (decisión del usuario). Verified: paridad de mensajes y puertos; commit `b8af613`.
 - T20 [S1,S2,S3] Chat flotante: tres direcciones; aprobada la 02 (panel lateral acoplado).
-- T21 [S4,S5,S6] Implementación del panel del tutor acoplado. Route: worker delegado.
+- T21 [S4,S5,S6] Implementación del panel del tutor acoplado. Verified: build OK, detector `[]`, suite 185/185; commit `94891ae`.
+- T22 [S6] Auditoría de datos estáticos y mockeados en la UI: sólo `HomePage` (semana fija), el badge «activo» de secciones, las credenciales precargadas del login, la ayuda inexistente, la plantilla del examen entregable y los límites copiados. Route: dos workers delegados.
+- T23 [S6] Corrección de la auditoría: verdad en los datos, limpieza de muerto, plantilla del examen blindada y límites desde una fuente única.
 
 ## Log
 
