@@ -1,0 +1,21 @@
+{
+  "title": "Entregas del alumno y registro de notas",
+  "brief": "Las dos pantallas que faltaban para cerrar el rediseño de lo existente: la lista de entregas del alumno con notas, feedback y rúbrica, y el registro de notas del docente por sección con promedio y exporte. Son derivaciones del lenguaje ya aprobado (filas divididas, cifras en mono, un solo acento), no direcciones que compitan entre sí.",
+  "feature": "odd/tasks/rediseno-ui.md",
+  "artboards": [
+    {
+      "file": "01-entregas-alumno.html",
+      "title": "Mis entregas",
+      "tradeoff": "Una lista de filas con la nota a la derecha y el detalle plegable: se escanea rápido y la rúbrica no estorba hasta que se abre. Sacrifica la vista comparativa entre entregas.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-registro-notas.html",
+      "title": "Registro de notas",
+      "tradeoff": "Tabla alumnos × actividades con promedio al final y «por calificar» como enlace directo: es la vista que el docente necesita para decidir a quién atender. Sacrifica el detalle por entrega, que vive en Revisión.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

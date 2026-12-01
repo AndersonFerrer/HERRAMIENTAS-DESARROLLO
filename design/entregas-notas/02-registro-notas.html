@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440" />
+<title>02 · Registro de notas</title>
+<style>
+  :root{
+    --canvas:#f9fafb;--surface:#fff;--ink:#18181b;--steel:#4b5563;--slate:#6b7280;
+    --border:rgba(15,23,42,.1);--shadow:0 12px 28px -18px rgba(15,23,42,.25);
+    --accent:#3b82f6;--accent-strong:#1d4ed8;--accent-soft:rgba(59,130,246,.1);
+    --emerald-strong:#047857;--amber-strong:#b45309;--rose:#e11d48;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:14px;-webkit-font-smoothing:antialiased}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  a{color:var(--accent-strong);text-underline-offset:3px}
+  .app{display:grid;grid-template-columns:72px minmax(0,1fr);min-height:900px}
+  .rail{background:var(--surface);border-right:1px solid var(--border);display:grid;grid-template-rows:auto 1fr;justify-items:center;padding:14px 0;gap:12px}
+  .mark{width:34px;height:34px;border-radius:10px;background:var(--accent-strong);color:#fff;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:700}
+  .rail nav{display:grid;gap:6px;justify-items:center}
+  .rail a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--steel)}
+  .rail a svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2}
+  .rail a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-strong)}
+  .right{display:grid;grid-template-rows:auto 1fr}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 28px;background:var(--surface);border-bottom:1px solid var(--border)}
+  .seg{display:flex;gap:3px;padding:3px;border:1px solid var(--border);border-radius:10px;background:var(--canvas)}
+  .seg button{min-height:28px;padding:0 10px;border-radius:7px;border:0;background:transparent;font-family:var(--mono);font-size:12px;color:var(--steel);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+  .crumb{font-family:var(--mono);font-size:11px;color:var(--slate)}
+  .main{padding:26px 28px 40px;display:grid;gap:16px}
+  header.h{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+  h1{margin:0;font-size:30px;letter-spacing:-.025em;line-height:1.1;font-weight:800}
+  .meta{margin:8px 0 0;font-family:var(--mono);font-size:11px;color:var(--slate)}
+  .btn{min-height:38px;padding:0 15px;border-radius:9px;border:1px solid var(--border);background:var(--surface);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;color:var(--ink)}
+  .panel{border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:760px}
+  th{text-align:left;padding:14px 16px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);font-weight:600;border-bottom:1px solid var(--border);vertical-align:bottom}
+  th span{display:block;margin-top:3px;font-family:var(--mono);font-size:9px;letter-spacing:0;text-transform:none;color:var(--slate);font-weight:400}
+  td{padding:12px 16px;border-top:1px solid var(--border);font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);vertical-align:middle}
+  td.al{font-family:var(--sans);font-size:13.5px}
+  td.al span{display:block;font-family:var(--mono);font-size:10px;color:var(--slate)}
+  td.pend{font-family:var(--sans);font-size:12px}
+  td.pend a{font-family:var(--sans);font-size:12px}
+  .bajo{color:var(--rose);font-weight:700}
+  .alto{color:var(--emerald-strong);font-weight:700}
+  .vacio{color:var(--slate)}
+  tfoot td{border-top:1px solid var(--border);background:var(--canvas);font-size:12px;color:var(--steel)}
+  .notas{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;border-top:1px solid var(--border);font-family:var(--mono);font-size:10.5px;color:var(--slate);flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Navegación principal">
+    <span class="mark" aria-hidden="true">A</span>
+    <nav aria-label="Panel docente">
+      <a href="#g"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></a>
+      <a href="#g" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></a>
+      <a href="#g"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M12 11v4M10 13h4"/></svg></a>
+      <a href="#g"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></a>
+    </nav>
+  </aside>
+
+  <div class="right">
+    <header class="top">
+      <div class="seg" role="group" aria-label="Sección activa">
+        <button type="button" aria-pressed="true">A1</button>
+        <button type="button" aria-pressed="false">B2</button>
+      </div>
+      <span class="crumb">Docente / Registro de notas · A1</span>
+    </header>
+
+    <main class="main" id="g">
+      <header class="h">
+        <div>
+          <h1>Registro de notas</h1>
+          <p class="meta">3 alumnos · 3 actividades · 1 entrega por calificar</p>
+        </div>
+        <button class="btn" type="button">Exportar CSV</button>
+      </header>
+
+      <section class="panel" aria-label="Notas por alumno y actividad">
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Alumno</th>
+                <th scope="col">Práctica libre: promedios <span>nota directa</span></th>
+                <th scope="col">Tarea 1: condicionales <span>rúbrica 3 criterios</span></th>
+                <th scope="col">Práctica 2: condicionales <span>rúbrica 3 criterios</span></th>
+                <th scope="col">Promedio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="al">Valeria Quispe<span>valeria.quispe@utp.edu</span></td>
+                <td class="alto">15.5</td>
+                <td class="pend"><a href="#g">por calificar</a></td>
+                <td class="pend"><a href="#g">por calificar</a></td>
+                <td>15.5</td>
+              </tr>
+              <tr>
+                <td class="al">Diego Huamán<span>diego.huaman@utp.edu</span></td>
+                <td class="bajo">9.0</td>
+                <td class="bajo">8.0</td>
+                <td class="pend"><a href="#g">por calificar</a></td>
+                <td class="bajo">8.5</td>
+              </tr>
+              <tr>
+                <td class="al">Milagros Ríos<span>milagros.rios@utp.edu</span></td>
+                <td class="alto">15.5</td>
+                <td class="vacio">—</td>
+                <td class="pend"><a href="#g">por calificar</a></td>
+                <td>15.5</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td class="al">Promedio de la sección</td>
+                <td>13.3</td>
+                <td>8.0</td>
+                <td class="vacio">—</td>
+                <td>13.2</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="notas">
+          <span>— sin entrega · el promedio usa sólo las notas existentes</span>
+          <span>rojo: por debajo de 11 · la nota final sale de la rúbrica, no de la nota manual</span>
+        </p>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>
