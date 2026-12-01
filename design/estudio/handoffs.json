@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "01-lector-rail-semanas.html",
+  "handoffs": {
+    "01-lector-rail-semanas.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-11-30T23:13:07.962Z",
+      "startedAt": null,
+      "implementedAt": "2026-11-30T23:13:07.962Z",
+      "note": "Estudio implementado: lector en tres zonas (índice 236px con las 18 semanas y la activa desplegada, columna de lectura 760px, tutor 372px) e índice como entrada al curso con conteos reales. Tutor reestilado sin cambiar su API. Hojas de estudio borradas; .skel__line--short movido a tokens.css. Build OK, detector [], suite 185/185."
+    }
+  }
+}

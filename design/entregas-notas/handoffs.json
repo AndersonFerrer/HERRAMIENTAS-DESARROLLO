@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "chosen": "02-registro-notas.html",
+  "handoffs": {
+    "01-entregas-alumno.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-01T04:13:21.006Z",
+      "startedAt": null,
+      "implementedAt": "2026-12-01T04:13:21.006Z",
+      "note": "Mis entregas implementada: una superficie dividida con nota a la derecha (o «Pendiente de revisión docente»), feedback, rúbrica y código plegable. Sin contadores en la barra (los posee el shell) y sin bloque de «sin entrega»: esa página sólo lee entregas registradas. Build OK, detector [], suite 185/185."
+    },
+    "02-registro-notas.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-01T04:13:25.229Z",
+      "startedAt": null,
+      "implementedAt": "2026-12-01T04:13:25.229Z",
+      "note": "Registro de notas implementado: tabla alumnos × actividades con mono, «por calificar» enlazado a la revisión, «—» sin entrega, rojo bajo 11, promedios sólo sobre notas existentes y CSV igual. Corregida la frase del pie: la nota sale de la rúbrica sólo si la actividad tiene criterios. Build OK, detector [], suite 185/185."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "03-sala-columna-estado.html",
+  "handoffs": {
+    "03-sala-columna-estado.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-01T04:01:25.342Z",
+      "startedAt": null,
+      "implementedAt": "2026-12-01T04:01:25.342Z",
+      "note": "Sala de examen implementada: columna de estado de 236px con reloj mono grande, barra de avance cuando hay duración, incidencias con hora real del buffer, reglas y bloque de entrega; consigna y editor compartido al resto. Lista de evaluación como superficie única con filas divididas. Lógica intacta (entrega, timer, auto-entrega, guardas). Corrección: el artboard decía que no se edita tras entregar; la regla real permite re-entrega hasta cerrar o calificar."
+    }
+  }
+}

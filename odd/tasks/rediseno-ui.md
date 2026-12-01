@@ -21,12 +21,25 @@ S7. "si pero no la compruebes desde el navegador" — la verificación es build,
 
 ## Tasks
 
-- T1 [S1,S2,S3] Design system sync + tres direcciones del panel del docente. Verified: `design/system.md` y `design/system.html` sincronizados desde `tokens.css` + `DESIGN.md`; 3 artboards 1440px.
-- T2 [S1,S2,S3] Aprobación de dirección. Verified: usuario eligió **01 · Cockpit de sección** en el canvas.
-- T3 [S3,S4] Stack y tokens. Verified: Tailwind v4 (`@tailwindcss/vite`) con `@theme` mapeando los tokens del proyecto; primario pasa a `#1d4ed8`.
-- T4 [S1,S5,S6] Implementación del panel del docente con la dirección aprobada. Verified: `TeacherDashboard.tsx` reescrito (franja única de cifras, cola en tabla con divisores, panel «Esta semana»), `TeacherDashboard.css` eliminado.
-- T5 [S3,S6,S7] Contraste, detector, build y commit. Verified: detector de Impeccable `[]`, build web OK, suite 185/185.
-- T6 [S5] Migración de las pantallas restantes con los componentes del piloto (fuera de esta entrega).
+- T1 [S1,S2,S3] Design system sync + tres direcciones del panel del docente. Verified: `design/system.md` y `design/system.html` sincronizados; 3 artboards 1440px.
+- T2 [S1,S2,S3] Aprobación de dirección del piloto. Verified: **01 · Cockpit de sección**.
+- T3 [S3,S4] Stack y tokens. Verified: Tailwind v4 con `@theme`; primario `#1d4ed8`.
+- T4 [S1,S5,S6] Implementación del panel del docente. Verified: `TeacherDashboard.tsx` reescrito, CSS eliminado. Commit `c8e02c1`.
+- T5 [S3,S6,S7] Contraste, detector, build y commit del piloto. Verified: detector `[]`, build OK, suite verde.
+- T6 [S5] Migración de las pantallas restantes.
+- T7 [S1,S2,S3] Shell: tres direcciones; aprobada la 02 (rail de iconos + topbar). Commit `05075cb`.
+- T8 [S4,S5,S6] Implementación del shell. Verified: rail 72px, topbar con pastillas de sección, barra inferior en móvil, `shell.css` y `TeacherSectionSelector` retirados; además `packages/ui` recuperó sus tipos de React como devDependency.
+- T9 [S1,S2,S3] Estudio: tres direcciones; aprobada la 01 (lector con rail de semanas). Commit `b24c55e`.
+- T10 [S4,S5,S6] Implementación de estudio (índice + lector + tutor). Verified: `.skel__line--short` movido a `tokens.css` al borrar las hojas. Fix posterior del scroll lateral del índice: `efde7f6`.
+- T11 [S1,S2,S3] Práctica: tres direcciones; aprobada la 02 (consola al pie en franjas). Commit `ce6e841`.
+- T12 [S4,S5,S6] Implementación de práctica (editor + consola de tres fases + rail de límites). Verified: contrato del runner intacto.
+- T13 [S1,S2,S3] Evaluación: tres direcciones; aprobada la 03 (sala con columna de estado). Commit `cec964a`.
+- T14 [S4,S5,S6] Implementación de evaluación (sala + lista). Verified: lógica del temporizador, auto-entrega y guardas sin cambios; corregida la regla falsa del artboard sobre editar tras entregar.
+- T15 [S1,S2,S3] Entregas y notas: dos artboards derivados, aprobados. Commit `31a170b`.
+- T16 [S4,S5,S6] Implementación de entregas (alumno) y registro de notas (docente). Verified: CSV con las mismas cadenas; corregido el pie que atribuía toda nota a la rúbrica.
+- T17 [S1,S2,S3] Secciones: exploración 01-03 en una pantalla; el usuario señaló que son dos tareas distintas, así que se aprobó el par 04 (hub) + 05 (material como página propia). Commit `59f1c8c`.
+- T18 [S4,S5,S6] Implementación del hub de sección y de la página de material. Route: worker delegado.
+- T19 [S6] Actividades, Revisión y detalle de revisión: derivaciones del lenguaje aprobado, sin artboards nuevos (decisión del usuario).
 
 ## Log
 

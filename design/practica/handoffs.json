@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "02-consola-franjas.html",
+  "handoffs": {
+    "02-consola-franjas.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-01T03:43:19.839Z",
+      "startedAt": null,
+      "implementedAt": "2026-12-01T03:43:19.839Z",
+      "note": "Práctica implementada: código a todo el ancho con gutter sincronizado y consola en una sola pieza con tres columnas divididas (Entradas | Salidas | Errores), conteos y estados vacíos propios; rail de 320 con tutor y límites reales del intérprete. Hojas CSS borradas. Sin datos inventados: sin historial ni duración porque RunResult no los trae. Build OK, detector [], suite 185/185."
+    }
+  }
+}
