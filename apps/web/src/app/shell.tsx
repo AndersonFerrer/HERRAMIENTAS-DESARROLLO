@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import TutorDock from "../features/tutor/TutorDock";
 import { useAuth } from "./auth";
 import { TeacherSectionContent, TeacherSectionProvider, useTeacherSection } from "./teacher-section";
 
@@ -36,6 +37,23 @@ function etiquetaActual(nav: Array<{ to: string; label: string }>, pathname: str
     (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
   );
   return encontrada?.label ?? "";
+}
+
+/**
+ * La sala de examen es el único sitio sin tutor: `POST /tutor/ask` no admite
+ * `modo: "evaluacion"` y el propio port lo rechaza. `/evaluacion` sí lo lleva.
+ */
+/**
+ * Rutas donde el panel acoplado no se monta: en la sala de examen el tutor está
+ * deshabilitado, y en el lector de estudio y en el editor de práctica ya hay un
+ * tutor contextual — dos entradas para lo mismo confunden.
+ */
+function sinTutorAcoplado(pathname: string): boolean {
+  return (
+    /^\/evaluacion\/[^/]+\/?$/.test(pathname) ||
+    /^\/estudio\/clase\/[^/]+\/?$/.test(pathname) ||
+    /^\/practica\/[^/]+\/?$/.test(pathname)
+  );
 }
 
 function iniciales(nombre: string | undefined): string {
@@ -111,6 +129,7 @@ function ShellLayout() {
   const esDocente = user?.rol === "docente";
   const nav = esDocente ? NAV_DOCENTE : NAV_ALUMNO;
   const actual = etiquetaActual(nav, pathname);
+  const conTutor = user?.rol === "alumno" && !sinTutorAcoplado(pathname);
 
   async function salir() {
     await logout();
@@ -158,58 +177,63 @@ function ShellLayout() {
         </span>
       </aside>
 
-      <div className="md:pl-[72px]">
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-surface px-4 py-2.5 md:px-8">
-          <div className="flex min-w-0 items-center gap-3">
-            {esDocente && <SectionSwitch />}
-            <span className="truncate font-mono text-[0.7rem] text-slate">
-              {esDocente ? "Docente" : "Alumno"}
-              {actual ? ` / ${actual}` : ""}
-            </span>
-          </div>
+      {/* En xl el panel del tutor es una columna más: se abre a la derecha y empuja el contenido. */}
+      <div className="md:pl-[72px] xl:grid xl:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+          <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-surface px-4 py-2.5 md:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              {esDocente && <SectionSwitch />}
+              <span className="truncate font-mono text-[0.7rem] text-slate">
+                {esDocente ? "Docente" : "Alumno"}
+                {actual ? ` / ${actual}` : ""}
+              </span>
+            </div>
 
-          <div className="flex items-center gap-2">
-            {esDocente && (
-              <Link
-                to="/docente/actividades"
-                className="hidden min-h-[38px] items-center rounded-[9px] bg-accent-strong px-3.5 text-xs font-semibold text-white hover:bg-[#1a45c0] sm:inline-flex"
-              >
-                Nueva actividad
-              </Link>
-            )}
-            <details className="relative">
-              <summary
-                className="grid size-9 cursor-pointer list-none place-items-center rounded-full bg-accent-soft font-mono text-[11px] font-bold text-accent-strong [&::-webkit-details-marker]:hidden"
-                aria-label="Cuenta y sesión"
-              >
-                {iniciales(user?.nombre)}
-              </summary>
-              <div className="absolute right-0 z-30 mt-2 w-60 rounded-xl border border-border bg-surface p-3 shadow-[0_16px_32px_-18px_rgba(15,23,42,0.35)]">
-                <b className="block text-[0.8rem] font-semibold text-ink">{user?.nombre}</b>
-                <span className="block font-mono text-[0.68rem] text-slate">
-                  {user?.rol} · {user?.email}
-                </span>
-                <button
-                  type="button"
-                  onClick={salir}
-                  className="mt-3 min-h-9 w-full rounded-lg border border-border text-xs font-semibold text-ink hover:bg-canvas"
+            <div className="flex items-center gap-2">
+              {esDocente && (
+                <Link
+                  to="/docente/actividades"
+                  className="hidden min-h-[38px] items-center rounded-[9px] bg-accent-strong px-3.5 text-xs font-semibold text-white hover:bg-[#1a45c0] sm:inline-flex"
                 >
-                  Salir
-                </button>
-              </div>
-            </details>
-          </div>
-        </header>
+                  Nueva actividad
+                </Link>
+              )}
+              <details className="relative">
+                <summary
+                  className="grid size-9 cursor-pointer list-none place-items-center rounded-full bg-accent-soft font-mono text-[11px] font-bold text-accent-strong [&::-webkit-details-marker]:hidden"
+                  aria-label="Cuenta y sesión"
+                >
+                  {iniciales(user?.nombre)}
+                </summary>
+                <div className="absolute right-0 z-30 mt-2 w-60 rounded-xl border border-border bg-surface p-3 shadow-[0_16px_32px_-18px_rgba(15,23,42,0.35)]">
+                  <b className="block text-[0.8rem] font-semibold text-ink">{user?.nombre}</b>
+                  <span className="block font-mono text-[0.68rem] text-slate">
+                    {user?.rol} · {user?.email}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={salir}
+                    className="mt-3 min-h-9 w-full rounded-lg border border-border text-xs font-semibold text-ink hover:bg-canvas"
+                  >
+                    Salir
+                  </button>
+                </div>
+              </details>
+            </div>
+          </header>
 
-        <main className="mx-auto w-full max-w-[1400px] px-4 pb-24 pt-6 md:px-8 md:pb-10 md:pt-8">
-          {esDocente ? (
-            <TeacherSectionContent>
+          <main className="mx-auto w-full max-w-[1400px] px-4 pb-24 pt-6 md:px-8 md:pb-10 md:pt-8">
+            {esDocente ? (
+              <TeacherSectionContent>
+                <Outlet />
+              </TeacherSectionContent>
+            ) : (
               <Outlet />
-            </TeacherSectionContent>
-          ) : (
-            <Outlet />
-          )}
-        </main>
+            )}
+          </main>
+        </div>
+
+        {conTutor && <TutorDock />}
       </div>
 
       {/* Móvil: barra inferior de pestañas con los mismos destinos. */}
