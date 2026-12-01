@@ -67,7 +67,7 @@ export default function ClassReaderPage() {
 
   if (!clase) {
     return (
-      <div className="grid items-start gap-6 lg:grid-cols-[236px_minmax(0,1fr)] xl:grid-cols-[236px_minmax(0,1fr)_372px] xl:gap-8">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(200px,248px)_minmax(0,1fr)] xl:grid-cols-[minmax(200px,248px)_minmax(0,1fr)_minmax(320px,372px)] xl:gap-8">
         <div className="hidden border-r border-border pr-4 lg:block" aria-hidden="true">
           <div className="grid gap-2">
             {Array.from({ length: 8 }).map((_, i) => (
@@ -88,11 +88,11 @@ export default function ClassReaderPage() {
   const lede = clase.secciones[0]?.resumen;
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[236px_minmax(0,1fr)] xl:grid-cols-[236px_minmax(0,1fr)_372px] xl:gap-8">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(200px,248px)_minmax(0,1fr)] xl:grid-cols-[minmax(200px,248px)_minmax(0,1fr)_minmax(320px,372px)] xl:gap-8">
       {/* Zona 1: índice de semanas con la semana activa desplegada en sus clases. */}
       <nav
         aria-label="Índice del curso"
-        className="hidden lg:sticky lg:top-[4.5rem] lg:col-start-1 lg:row-start-1 lg:block lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:border-r lg:border-border lg:pr-4"
+        className="hidden lg:sticky lg:top-[4.5rem] lg:col-start-1 lg:row-start-1 lg:block lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overflow-x-clip lg:border-r lg:border-border lg:pr-4"
       >
         <h2 className="m-0 font-mono text-[0.62rem] font-medium tracking-[0.1em] text-slate uppercase">
           Semanas
@@ -103,8 +103,8 @@ export default function ClassReaderPage() {
             const primeraClase = semana.clases[0];
             const contenido = (
               <>
-                <span className="min-w-0 truncate">{tituloSinNumero(semana.titulo, semana.numero)}</span>
-                <span className="font-mono text-[0.66rem] text-slate">
+                <span className="min-w-0 leading-snug break-words">{tituloSinNumero(semana.titulo, semana.numero)}</span>
+                <span className="shrink-0 font-mono text-[0.66rem] text-slate">
                   {String(semana.numero).padStart(2, "0")}
                 </span>
               </>
@@ -135,7 +135,7 @@ export default function ClassReaderPage() {
                           <Link
                             to={`/estudio/clase/${otra.id}`}
                             aria-current={otra.id === clase.id ? "page" : undefined}
-                            className="block rounded-lg px-2 py-1.5 text-[0.78rem] leading-snug text-steel transition-colors duration-150 hover:bg-canvas hover:text-ink [&[aria-current=page]]:border [&[aria-current=page]]:border-border [&[aria-current=page]]:bg-surface [&[aria-current=page]]:font-semibold [&[aria-current=page]]:text-ink"
+                            className="block min-w-0 rounded-lg px-2 py-1.5 text-[0.78rem] leading-snug break-words text-steel transition-colors duration-150 hover:bg-canvas hover:text-ink [&[aria-current=page]]:border [&[aria-current=page]]:border-border [&[aria-current=page]]:bg-surface [&[aria-current=page]]:font-semibold [&[aria-current=page]]:text-ink"
                           >
                             {otra.titulo}
                           </Link>
@@ -151,7 +151,7 @@ export default function ClassReaderPage() {
       </nav>
 
       {/* Zona 2: la clase en una columna de lectura de 760px como máximo. */}
-      <article className="grid max-w-[760px] gap-6 lg:col-start-2 lg:row-start-1">
+      <article className="mx-auto grid w-full min-w-0 max-w-[760px] gap-6 lg:col-start-2 lg:row-start-1">
         <header className="grid gap-3">
           <Link
             to="/estudio"
