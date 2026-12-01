@@ -5,6 +5,7 @@ import type { AlumnoResumen, Assignment, EntregaResumen } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
 import { useTeacherSection } from "../../app/teacher-section";
+import { SIN_NOTA, promedio as promedioNotas } from "../../lib/notas";
 
 const SUPERFICIE =
   "overflow-hidden rounded-card border border-border bg-surface shadow-[0_12px_28px_-18px_rgba(15,23,42,0.25)]";
@@ -66,13 +67,10 @@ function Gradebook() {
   }
 
   /** Media de las notas que existen: null cuando no hay ninguna, nunca un cero inventado. */
-  function media(notas: number[]): number | null {
-    if (notas.length === 0) return null;
-    return notas.reduce((acc, nota) => acc + nota, 0) / notas.length;
-  }
+  const media = promedioNotas;
 
   function texto(valor: number | null): string {
-    return valor === null ? "—" : valor.toFixed(1);
+    return valor === null ? SIN_NOTA : valor.toFixed(1);
   }
 
   function promedioNum(alumnoId: string): number | null {

@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight, Ban, Check, Play } from "lucide-react";
 import type { Assignment, IncidenciaEntrada } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
+import { estadoActividad, puedeEntregar, type EstadoActividad } from "../../lib/evaluacion";
+import { estaVencida, fechaHora, hora } from "../../lib/fechas";
 import PseudocodeEditor from "../practice/PseudocodeEditor";
 
 const PLANTILLA_EXAMEN = `Algoritmo Examen
@@ -33,18 +35,34 @@ function formatoRestante(seg: number): string {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-/** Hora corta de pared: la del reloj de inicio y la de cada incidencia. */
-function horaCorta(momento: string | number): string {
-  return new Date(momento).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
-}
-
-/** Fecha corta de la ventana: "13 oct 14:00", igual que la lista y el panel del docente. */
-function fechaHora(iso: string): string {
-  return `${new Date(iso).toLocaleDateString("es-PE", { day: "2-digit", month: "short" })} ${horaCorta(iso)}`;
-}
-
 function etiquetaIncidencia(tipo: IncidenciaEntrada["tipo"]): string {
   return tipo === "blur" ? "ventana perdió foco" : "pestaña oculta";
+}
+
+/** Una entrega ya registrada en una actividad sin cambios sólo se lee. */
+function motivoEntregaRegistrada(tarea: Assignment): string {
+  return estaVencida(tarea.ventanaFin)
+    ? `La ventana cerró el ${fechaHora(tarea.ventanaFin)} y tu entrega quedó registrada: ya no se modifica.`
+    : "La actividad está cerrada y tu entrega quedó registrada: ya no se modifica.";
+}
+
+/**
+ * Motivo visible cuando la ventana no admite entregas. El rechazo definitivo
+ * sigue siendo el 409 del backend: esto sólo refleja el estado ya conocido.
+ */
+function motivoBloqueo(tarea: Assignment, estado: EstadoActividad): string {
+  switch (estado) {
+    case "vencida":
+      return `La ventana cerró el ${fechaHora(tarea.ventanaFin)}: ya no se aceptan entregas.`;
+    case "cerrada":
+      return "La actividad está cerrada: ya no se aceptan entregas.";
+    case "proxima":
+      return `La ventana abre el ${fechaHora(tarea.ventanaInicio)}: todavía no se aceptan entregas.`;
+    case "entregada":
+      return motivoEntregaRegistrada(tarea);
+    default:
+      return "La actividad no admite entregas en este momento.";
+  }
 }
 
 export default function ExamRoomPage() {
@@ -72,6 +90,11 @@ export default function ExamRoomPage() {
 
   const esExamen = tarea?.tipo === "examen";
   const incidencias = incidenciasPrevias + pendientes.length;
+  /** Estado con el reloj de este render: la puerta se cierra antes del 409 del backend. */
+  const estado: EstadoActividad | null = tarea
+    ? estadoActividad(tarea, { entregada: entregadoEn !== null, ahora: Date.now() })
+    : null;
+  const entregable = estado !== null && puedeEntregar(estado);
 
   useEffect(() => {
     let vivo = true;
@@ -129,7 +152,15 @@ export default function ExamRoomPage() {
   }, [esExamen, tarea]);
 
   async function entregar(auto = false) {
-    if (!tarea || tarea.estado === "cerrada") return;
+    if (!tarea) return;
+    const ventana = estadoActividad(tarea, {
+      entregada: entregadoEn !== null,
+      ahora: Date.now(),
+    });
+    if (!puedeEntregar(ventana)) {
+      setAviso(motivoBloqueo(tarea, ventana));
+      return;
+    }
     const codigoActual = codigoRef.current;
     if (codigoActual.trim().length === 0) return;
     // La entrega manual no admite la plantilla intacta; la automática sí, porque
@@ -168,7 +199,8 @@ export default function ExamRoomPage() {
   }
 
   useEffect(() => {
-    if (!tarea?.duracionMin) {
+    // Sin ventana abierta no hay reloj: la sala cerrada no arranca la cuenta.
+    if (!tarea?.duracionMin || !entregable) {
       setRestante(null);
       setInicioEn(null);
       return;
@@ -190,7 +222,7 @@ export default function ExamRoomPage() {
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tarea?.id, tarea?.duracionMin, alumnoId]);
+  }, [tarea?.id, tarea?.duracionMin, alumnoId, entregable]);
 
   if (tarea === undefined) {
     return (
@@ -226,7 +258,6 @@ export default function ExamRoomPage() {
     );
   }
 
-  const cerrada = tarea.estado === "cerrada";
   const sinCodigo = codigo.trim().length === 0;
   const etiquetaTipo = esExamen ? "Examen" : "Tarea";
   const totalSeg = tarea.duracionMin ? tarea.duracionMin * 60 : 0;
@@ -267,7 +298,7 @@ export default function ExamRoomPage() {
                   </span>
                   <p className={PISTA}>
                     de {tarea.duracionMin} min
-                    {inicioEn !== null ? ` · empezó ${horaCorta(inicioEn)}` : ""}
+                    {inicioEn !== null ? ` · empezó ${hora(inicioEn)}` : ""}
                     {restante <= 0 ? " · tiempo agotado" : ""}
                   </p>
                   <div
@@ -303,7 +334,7 @@ export default function ExamRoomPage() {
                     <ul className="m-0 grid list-none gap-1 p-0 font-mono text-[0.66rem] leading-[1.5] text-steel">
                       {pendientes.map((incidente, indice) => (
                         <li key={`${incidente.en}-${indice}`} className="min-w-0 break-words">
-                          {horaCorta(incidente.en)} · {etiquetaIncidencia(incidente.tipo)}
+                          {hora(incidente.en)} · {etiquetaIncidencia(incidente.tipo)}
                         </li>
                       ))}
                     </ul>
@@ -357,27 +388,25 @@ export default function ExamRoomPage() {
                 </p>
               )}
 
-              {cerrada && !entregadoEn ? (
+              {estado !== null && !entregable && !entregadoEn && (
                 <p className={`${NOTA} border-l-[3px] border-border pl-2.5`}>
-                  Actividad cerrada: puedes seguir ejecutando tu código, pero ya no se aceptan
-                  entregas.
+                  {motivoBloqueo(tarea, estado)}
                 </p>
-              ) : entregadoEn ? (
+              )}
+
+              {entregadoEn ? (
                 <div className="grid gap-2">
                   <p
                     role="status"
                     className={`${NOTA} border-l-[3px] border-emerald-strong pl-2.5`}
                   >
                     Entregado el{" "}
-                    <span className="font-mono text-ink">
-                      {new Date(entregadoEn).toLocaleString("es-PE")}
-                    </span>
-                    .{" "}
-                    {cerrada
-                      ? "La actividad está cerrada: la entrega ya no se modifica."
-                      : "Puedes seguir editando y re-entregar; vale la última."}
+                    <span className="font-mono text-ink">{fechaHora(entregadoEn)}</span>.{" "}
+                    {entregable
+                      ? "Puedes seguir editando y re-entregar; vale la última."
+                      : motivoEntregaRegistrada(tarea)}
                   </p>
-                  {!cerrada && (
+                  {entregable && (
                     <button
                       type="button"
                       onClick={() => void entregar()}
@@ -400,7 +429,7 @@ export default function ExamRoomPage() {
                   <button
                     type="button"
                     onClick={() => void entregar()}
-                    disabled={enviando || sinCodigo}
+                    disabled={enviando || sinCodigo || !entregable}
                     className={`${BOTON} bg-accent-strong text-white hover:bg-[#1a45c0]`}
                   >
                     <Check size={15} aria-hidden="true" />

@@ -55,6 +55,7 @@ const SISTEMA = [
   "7. Usa Markdown con criterio: **negritas** para el concepto clave, listas cuando enumeres pasos y bloques de código sólo para pseudocódigo. Nada de tablas ni encabezados grandes.",
   "8. Extensión: lo necesario para responder, normalmente menos de 150 palabras. Cierra con un paso concreto que el alumno pueda dar en la plataforma (qué clase revisar o qué probar en el editor).",
   "9. Las cifras y fechas propias (notas, pendientes, entregas) solo pueden venir del bloque «SITUACIÓN DEL ALUMNO» del mensaje: si un dato no está ahí, di que no lo tienes en vez de estimarlo, y usa ese bloque solo cuando la pregunta sea sobre el propio alumno.",
+  "11. Nunca muestres fechas en formato ISO ni con «T» o «Z»: repite las fechas del bloque tal como llegan (por ejemplo «28 nov 2026» o «30 nov 2026, 17:02»).",
   "10. Para contar usa las cifras del «Resumen» y los encabezados: las listas pueden venir recortadas, así que nunca cuentes los guiones para dar un total.",
 ].join("\n");
 
@@ -160,6 +161,18 @@ function recortarTitulo(titulo: string): string {
  * datos del alumno de la sesión (los arma `construirExpediente`); las cifras del
  * resumen son los totales reales, aunque la lista venga recortada.
  */
+/** Fecha legible para el bloque: el modelo la repite tal cual, nunca ISO. */
+function fechaLegible(iso: string, conHora = false): string {
+  const momento = new Date(iso);
+  if (Number.isNaN(momento.getTime())) return "sin fecha";
+  const dia = momento
+    .toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" })
+    .replace(/\./g, "");
+  if (!conHora) return dia;
+  const hora = momento.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
+  return `${dia}, ${hora}`;
+}
+
 export function bloqueExpediente(expediente: Expediente): string {
   const { pendientes, notas, practicas, resumen } = expediente;
   const lineas = ["SITUACIÓN DEL ALUMNO (solo sus datos):"];
@@ -183,7 +196,7 @@ export function bloqueExpediente(expediente: Expediente): string {
   lineas.push(rotulo("Pendientes", resumen.pendientes, pendientes.length));
   if (pendientes.length === 0) lineas.push("- (ninguna pendiente)");
   for (const fila of pendientes) {
-    const vencimiento = `vence ${fila.ventanaFin}${fila.vencida ? " (vencida)" : ""}`;
+    const vencimiento = `vence ${fechaLegible(fila.ventanaFin)}${fila.vencida ? " (vencida)" : ""}`;
     lineas.push(`- [${fila.tipo}] ${recortarTitulo(fila.titulo)} — ${vencimiento}`);
   }
 
@@ -194,7 +207,7 @@ export function bloqueExpediente(expediente: Expediente): string {
     const nota =
       fila.notaFinal === null ? "por calificar" : `nota ${fila.notaFinal}`;
     lineas.push(
-      `- [${fila.tipo}] ${recortarTitulo(fila.titulo)} — entregada ${fila.entregadoEn} — ${nota}`,
+      `- [${fila.tipo}] ${recortarTitulo(fila.titulo)} — entregada ${fechaLegible(fila.entregadoEn, true)} — ${nota}`,
     );
   }
 
@@ -202,7 +215,7 @@ export function bloqueExpediente(expediente: Expediente): string {
   if (practicas.length === 0) lineas.push("- (ninguna práctica registrada)");
   for (const fila of practicas) {
     lineas.push(
-      `- ${recortarTitulo(fila.titulo)} — ${fila.estado} — vence ${fila.ventanaFin}`,
+      `- ${recortarTitulo(fila.titulo)} — ${fila.estado} — vence ${fechaLegible(fila.ventanaFin)}`,
     );
   }
 

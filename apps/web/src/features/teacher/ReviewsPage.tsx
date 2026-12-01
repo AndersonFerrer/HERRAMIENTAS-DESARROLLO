@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import type { AssignmentType, EntregaResumen } from "@algo/ports";
 import { useServices } from "../../app/service-context";
 import { useTeacherSection } from "../../app/teacher-section";
+import { fechaHora } from "../../lib/fechas";
 
 const SUPERFICIE =
   "overflow-hidden rounded-card border border-border bg-surface shadow-[0_12px_28px_-18px_rgba(15,23,42,0.25)]";
@@ -111,7 +112,7 @@ export default function ReviewsPage() {
                   </span>
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-mono text-[0.66rem] tabular-nums text-slate">
-                      {new Date(entrega.entregadoEn).toLocaleString("es-PE")}
+                      {fechaHora(entrega.entregadoEn)}
                     </span>
                     <span
                       className={`${PILDORA} ${

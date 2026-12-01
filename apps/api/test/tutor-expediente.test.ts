@@ -350,6 +350,18 @@ afterEach(() => {
   globalThis.fetch = fetchOriginal;
 });
 
+
+/** Mismo formato que `bloqueExpediente`: el bloque no debe llevar ISO. */
+function legible(iso: string, conHora = false): string {
+  const momento = new Date(iso);
+  const dia = momento
+    .toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" })
+    .replace(/\./g, "");
+  if (!conHora) return dia;
+  const hora = momento.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
+  return `${dia}, ${hora}`;
+}
+
 describe("expediente del tutor — datos del propio alumno", () => {
   it("lista sus pendientes con vencimiento y excluye lo entregado", async () => {
     const res = await preguntar(app, tokens[PROPIO.id]!, {
@@ -622,7 +634,7 @@ describe("prompt del tutor — bloque de situación del alumno", () => {
     for (const fila of expediente.pendientes) {
       assert.ok(
         input.includes(
-          `- [${fila.tipo}] ${fila.titulo} — vence ${fila.ventanaFin}`,
+          `- [${fila.tipo}] ${fila.titulo} — vence ${legible(fila.ventanaFin)}`,
         ),
         `el bloque lista «${fila.titulo}» con su vencimiento`,
       );
@@ -635,14 +647,14 @@ describe("prompt del tutor — bloque de situación del alumno", () => {
     );
 
     const notas = seccion(input, "Notas (", "Prácticas (");
-    assert.ok(notas.includes(`— entregada ${expediente.notas[1]!.entregadoEn} — nota 16`));
+    assert.ok(notas.includes(`— entregada ${legible(expediente.notas[1]!.entregadoEn, true)} — nota 16`));
     assert.ok(notas.includes("— por calificar"), "marca la entrega sin nota");
 
     const practicas = seccion(input, "Prácticas (", "Modo:");
     for (const fila of expediente.practicas) {
       assert.ok(
         practicas.includes(
-          `- ${fila.titulo} — ${fila.estado} — vence ${fila.ventanaFin}`,
+          `- ${fila.titulo} — ${fila.estado} — vence ${legible(fila.ventanaFin)}`,
         ),
         `la práctica «${fila.titulo}» lleva su estado`,
       );

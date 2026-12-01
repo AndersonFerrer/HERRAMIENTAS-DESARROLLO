@@ -4,39 +4,36 @@ import { ArrowRight, Inbox } from "lucide-react";
 import type { Assignment } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
-
-/** Fecha y hora cortas para listas densas: "13 oct 14:00", igual que el panel del docente. */
-function fechaHora(iso: string): string {
-  const fecha = new Date(iso);
-  return `${fecha.toLocaleDateString("es-PE", { day: "2-digit", month: "short" })} ${fecha.toLocaleTimeString(
-    "es-PE",
-    { hour: "2-digit", minute: "2-digit" },
-  )}`;
-}
-
-/** El estado guardado manda, pero una ventana vencida nunca se muestra como abierta. */
-function estadoVentana(a: Assignment): "abierta" | "cerrada" | "proxima" {
-  const ahora = Date.now();
-  if (a.estado === "cerrada" || new Date(a.ventanaFin).getTime() < ahora) return "cerrada";
-  if (a.estado === "borrador" || new Date(a.ventanaInicio).getTime() > ahora) return "proxima";
-  return "abierta";
-}
+import {
+  estadoActividad,
+  puedeEntregar,
+  type EstadoActividad,
+} from "../../lib/evaluacion";
+import { fechaHora } from "../../lib/fechas";
 
 const PILDORA =
   "inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[0.62rem] tracking-[0.08em] uppercase";
 
 const ESTADO_PILDORA = {
   abierta: "border-emerald-strong/30 bg-emerald-strong/5 text-emerald-strong",
-  cerrada: "border-border bg-canvas text-steel",
   proxima: "border-amber-strong/30 bg-amber-strong/5 text-amber-strong",
+  cerrada: "border-border bg-canvas text-steel",
+  vencida: "border-rose/30 bg-rose/5 text-rose",
+  entregada: "border-accent-strong/30 bg-accent-strong/5 text-accent-strong",
 } as const;
 
-const ESTADO_TEXTO = { abierta: "Abierta", cerrada: "Cerrada", proxima: "Aún no abre" } as const;
+const ESTADO_TEXTO = {
+  abierta: "Abierta",
+  proxima: "Aún no abre",
+  cerrada: "Cerrada",
+  vencida: "Vencida",
+  entregada: "Entregada",
+} as const;
 
 /** El enlace no promete re-entregar cuando la ventana ya no lo permite. */
-function textoEnlace(estado: ReturnType<typeof estadoVentana>, entregada: boolean): string {
-  if (entregada) return estado === "abierta" ? "Revisar / re-entregar" : "Revisar entrega";
-  return estado === "abierta" ? "Entrar a la sala" : "Ver la sala";
+function textoEnlace(estado: EstadoActividad, entregada: boolean): string {
+  if (!puedeEntregar(estado)) return entregada ? "Ver la entrega" : "Ver la sala";
+  return entregada ? "Revisar / re-entregar" : "Entrar a la sala";
 }
 
 export default function EvaluationListPage() {
@@ -45,6 +42,8 @@ export default function EvaluationListPage() {
   const [items, setItems] = useState<Assignment[] | null>(null);
   const [entregadas, setEntregadas] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
+  /** Un solo reloj por render: todas las filas deciden con el mismo instante. */
+  const ahora = Date.now();
 
   useEffect(() => {
     let vivo = true;
@@ -115,7 +114,7 @@ export default function EvaluationListPage() {
         <ul className="m-0 grid min-w-0 list-none gap-0 overflow-hidden rounded-card border border-border bg-surface p-0 shadow-[0_12px_28px_-18px_rgba(15,23,42,0.25)]">
           {items.map((a) => {
             const entregada = entregadas.has(a.id);
-            const estado = estadoVentana(a);
+            const estado = estadoActividad(a, { entregada, ahora });
             return (
               <li
                 key={a.id}
@@ -126,7 +125,7 @@ export default function EvaluationListPage() {
                     <span className={`${PILDORA} ${ESTADO_PILDORA[estado]}`}>
                       {ESTADO_TEXTO[estado]}
                     </span>
-                    {entregada && (
+                    {entregada && estado !== "entregada" && (
                       <span className={`${PILDORA} border-accent-strong/30 bg-accent-strong/5 text-accent-strong`}>
                         Entregada
                       </span>

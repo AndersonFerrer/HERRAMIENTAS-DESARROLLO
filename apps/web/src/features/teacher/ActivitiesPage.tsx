@@ -22,6 +22,7 @@ import type {
 import { useTeacherSection } from "../../app/teacher-section";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
+import { fechaHora } from "../../lib/fechas";
 
 const SUPERFICIE =
   "overflow-hidden rounded-card border border-border bg-surface shadow-[0_12px_28px_-18px_rgba(15,23,42,0.25)]";
@@ -384,8 +385,7 @@ export default function ActivitiesPage() {
                         </span>
                       </p>
                       <p className="m-0 font-mono text-[0.66rem] leading-[1.5] break-words text-slate">
-                        {new Date(a.ventanaInicio).toLocaleString("es-PE")} →{" "}
-                        {new Date(a.ventanaFin).toLocaleString("es-PE")}
+                        {fechaHora(a.ventanaInicio)} → {fechaHora(a.ventanaFin)}
                       </p>
                     </div>
                     <div className="grid shrink-0 justify-items-end gap-0.5">

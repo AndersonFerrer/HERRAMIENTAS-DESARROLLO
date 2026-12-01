@@ -14,6 +14,7 @@ import { Card } from "@algo/ui";
 import type { Assignment, AssignmentType } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
+import { estaVencida, fecha, vencimiento } from "../../lib/fechas";
 import "./HomePage.css";
 
 interface Modo {
@@ -71,15 +72,6 @@ const TIPO: Record<AssignmentType, string> = {
   examen: "Examen",
 };
 
-/** Fecha y hora cortas para listas densas: "03 mar, 23:59", igual que evaluación y entregas. */
-function fechaHora(iso: string): string {
-  const fecha = new Date(iso);
-  return `${fecha.toLocaleDateString("es-PE", { day: "2-digit", month: "short" })}, ${fecha.toLocaleTimeString(
-    "es-PE",
-    { hour: "2-digit", minute: "2-digit" },
-  )}`;
-}
-
 /**
  * Lo que de verdad viene: la actividad publicada cuya ventana todavía no cierra
  * y que cierra antes. Una actividad cerrada por el docente ya no es trabajo pendiente.
@@ -89,8 +81,7 @@ function siguienteActividad(actividades: Assignment[], ahora: number): Assignmen
     actividades
       .filter(
         (actividad) =>
-          actividad.estado === "publicada" &&
-          new Date(actividad.ventanaFin).getTime() >= ahora,
+          actividad.estado === "publicada" && !estaVencida(actividad.ventanaFin, ahora),
       )
       .sort((a, b) => new Date(a.ventanaFin).getTime() - new Date(b.ventanaFin).getTime())[0] ??
     null
@@ -100,8 +91,8 @@ function siguienteActividad(actividades: Assignment[], ahora: number): Assignmen
 /** La ventana que importa para decidir si entrar ahora o esperar. */
 function ventana(actividad: Assignment, ahora: number): string {
   return new Date(actividad.ventanaInicio).getTime() > ahora
-    ? `abre el ${fechaHora(actividad.ventanaInicio)}`
-    : `cierra el ${fechaHora(actividad.ventanaFin)}`;
+    ? `abre el ${fecha(actividad.ventanaInicio)}`
+    : vencimiento(actividad.ventanaFin);
 }
 
 /** La práctica se resuelve en el editor; tareas y exámenes, en la sala de evaluación. */

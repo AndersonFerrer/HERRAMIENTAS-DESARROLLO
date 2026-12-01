@@ -5,19 +5,7 @@ import type { Assignment, EntregaResumen } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
 import { useTeacherSection } from "../../app/teacher-section";
-
-/** Fecha corta para tablas: "30 nov, 19:04". */
-function fechaCorta(iso: string): string {
-  const fecha = new Date(iso);
-  return `${fecha.toLocaleDateString("es-PE", { day: "2-digit", month: "short" })}, ${fecha.toLocaleTimeString(
-    "es-PE",
-    { hour: "2-digit", minute: "2-digit" },
-  )}`;
-}
-
-function soloFecha(iso: string): string {
-  return new Date(iso).toLocaleDateString("es-PE", { day: "2-digit", month: "short" });
-}
+import { fecha, fechaHora, estaVencida } from "../../lib/fechas";
 
 export default function TeacherDashboard() {
   const { user } = useAuth();
@@ -188,7 +176,7 @@ export default function TeacherDashboard() {
                         {entrega.assignmentTitulo}
                       </td>
                       <td className="border-t border-border px-5 py-3 font-mono text-[0.75rem] tabular-nums text-steel">
-                        {fechaCorta(entrega.entregadoEn)}
+                        {fechaHora(entrega.entregadoEn)}
                       </td>
                       <td className="border-t border-border px-5 py-3">
                         <span
@@ -243,11 +231,11 @@ export default function TeacherDashboard() {
               </li>
             ) : (
               proximas.map((actividad) => {
-                const vencida = new Date(actividad.ventanaFin).getTime() < Date.now();
+                const vencida = estaVencida(actividad.ventanaFin);
                 return (
                   <li key={actividad.id} className="grid grid-cols-[64px_minmax(0,1fr)] items-start gap-3">
                     <span className="pt-0.5 font-mono text-[0.7rem] text-slate">
-                      {soloFecha(actividad.ventanaFin)}
+                      {fecha(actividad.ventanaFin)}
                     </span>
                     <span>
                       <b

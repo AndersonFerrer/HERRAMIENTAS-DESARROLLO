@@ -10,6 +10,7 @@ import type {
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
 import { useTeacherSection } from "../../app/teacher-section";
+import { fechaHora } from "../../lib/fechas";
 
 const SUPERFICIE =
   "overflow-hidden rounded-card border border-border bg-surface shadow-[0_12px_28px_-18px_rgba(15,23,42,0.25)]";
@@ -104,7 +105,7 @@ function NotasForm({
     try {
       const actualizada = await entregas.calificarEntrega(entrega.id, payload);
       onCalificada(actualizada);
-      setMsg(`Calificación guardada el ${new Date().toLocaleString("es-PE")}.`);
+      setMsg(`Calificación guardada el ${fechaHora(Date.now())}.`);
     } catch (causa) {
       setError(causa instanceof Error ? causa.message : "No se pudo guardar la calificación.");
     } finally {
@@ -127,7 +128,7 @@ function NotasForm({
           </h3>
           <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.64rem] text-slate">
             <span className="tabular-nums">
-              Entregado: {new Date(entrega.entregadoEn).toLocaleString("es-PE")}
+              Entregado: {fechaHora(entrega.entregadoEn)}
             </span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">Incidencias: {entrega.incidencias}</span>
@@ -159,7 +160,7 @@ function NotasForm({
               {incidencias.map((incidencia) => (
                 <li key={incidencia.id} className="tabular-nums">
                   {incidencia.tipo === "blur" ? "Ventana perdió foco" : "Pestaña oculta"} ·{" "}
-                  {new Date(incidencia.en).toLocaleString("es-PE")}
+                  {fechaHora(incidencia.en)}
                 </li>
               ))}
             </ul>

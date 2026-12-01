@@ -4,15 +4,7 @@ import { Inbox } from "lucide-react";
 import type { AssignmentType, EntregaResumen } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
-
-/** Fecha y hora cortas para filas densas: "30 nov, 17:02", igual que el panel del docente. */
-function fechaCorta(iso: string): string {
-  const fecha = new Date(iso);
-  return `${fecha.toLocaleDateString("es-PE", { day: "2-digit", month: "short" })}, ${fecha.toLocaleTimeString(
-    "es-PE",
-    { hour: "2-digit", minute: "2-digit" },
-  )}`;
-}
+import { fechaHora } from "../../lib/fechas";
 
 const TIPO: Record<AssignmentType, string> = {
   practica: "Práctica",
@@ -107,7 +99,7 @@ export default function DeliveriesPage() {
                       {entrega.assignmentTitulo}
                     </h2>
                     <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.68rem] text-slate">
-                      <span>Entregado {fechaCorta(entrega.entregadoEn)}</span>
+                      <span>Entregado {fechaHora(entrega.entregadoEn)}</span>
                       <span aria-hidden="true">·</span>
                       <span
                         className={`${PILDORA} ${
