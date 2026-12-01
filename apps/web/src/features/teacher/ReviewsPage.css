@@ -1,6 +1,0 @@
-.revs h1 { letter-spacing: -0.025em; margin: 0.25rem 0 1rem; }
-.revs__kicker { color: var(--slate); font-size: 0.8rem; margin: 0; }
-.revs__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.8rem; }
-.revs__grid h3 { margin: 0.2rem 0; font-size: 1rem; }
-.revs__grid p { margin: 0.2rem 0 0.5rem; color: var(--steel); font-size: 0.9rem; }
-.revs__tag { color: var(--amber); font-size: 0.72rem; }

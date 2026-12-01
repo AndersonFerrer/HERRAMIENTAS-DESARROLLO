@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowRight,
   Copy,
   Lock,
   Pause,
@@ -13,7 +12,6 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { Button, Card, Field } from "@algo/ui";
 import type {
   Assignment,
   AssignmentType,
@@ -24,7 +22,34 @@ import type {
 import { useTeacherSection } from "../../app/teacher-section";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
-import "./ActivitiesPage.css";
+
+const SUPERFICIE =
+  "overflow-hidden rounded-card border border-border bg-surface shadow-[0_12px_28px_-18px_rgba(15,23,42,0.25)]";
+const ETIQUETA = "font-mono text-[0.6rem] font-semibold tracking-[0.08em] uppercase text-slate";
+const CAMPO =
+  "w-full min-w-0 rounded-[8px] border border-border bg-canvas px-2.5 transition-colors duration-150 hover:border-[rgba(15,23,42,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const ENTRADA = `${CAMPO} min-h-10 text-[0.82rem] text-ink`;
+const AREA = `${CAMPO} min-h-[96px] resize-y py-2 text-[0.82rem] leading-[1.6] text-ink`;
+const BOTON_PRIMARIO =
+  "inline-flex min-h-9 items-center gap-2 rounded-[9px] bg-accent-strong px-3.5 text-xs font-semibold whitespace-nowrap text-white transition-colors duration-150 hover:bg-[#1a45c0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60";
+const BOTON_SECUNDARIO =
+  "inline-flex min-h-9 items-center gap-2 rounded-[9px] border border-border bg-surface px-3.5 text-xs font-semibold whitespace-nowrap text-ink transition-colors duration-150 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60";
+const ACCION =
+  "inline-flex min-h-8 items-center gap-1.5 rounded-[7px] px-1.5 font-mono text-[0.66rem] font-semibold text-accent-strong transition-colors duration-150 hover:bg-canvas hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
+const ACCION_PELIGRO =
+  "inline-flex min-h-8 items-center gap-1.5 rounded-[7px] px-1.5 font-mono text-[0.66rem] font-semibold text-rose transition-colors duration-150 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
+const PILDORA =
+  "inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[0.62rem] whitespace-nowrap";
+const AVISO_ERROR = "m-0 border-l-[3px] border-rose pl-3 text-[0.78rem] leading-[1.5] text-ink";
+const AVISO_OK =
+  "m-0 border-l-[3px] border-emerald-strong pl-3 text-[0.78rem] leading-[1.5] text-ink";
+const ENLACE = "text-accent-strong underline underline-offset-4 hover:text-accent";
+
+const TONO_ESTADO: Record<EstadoActividad, string> = {
+  borrador: "border-border text-steel",
+  publicada: "border-[rgba(4,120,87,0.3)] bg-[rgba(5,150,105,0.07)] text-emerald-strong",
+  cerrada: "border-[rgba(225,29,72,0.3)] text-rose",
+};
 
 function aInput(iso: string): string {
   const date = new Date(iso);
@@ -43,6 +68,12 @@ const ESTADO_LABEL: Record<EstadoActividad, string> = {
   cerrada: "CERRADA",
 };
 
+const TIPO_LABEL: Record<AssignmentType, string> = {
+  practica: "Práctica",
+  tarea: "Tarea",
+  examen: "Examen",
+};
+
 function DuplicarBox({
   actividad,
   secciones,
@@ -55,7 +86,7 @@ function DuplicarBox({
   const { assignments } = useServices();
   const destinos = secciones.filter((s) => s.id !== actividad.seccionId);
   const [destino, setDestino] = useState(destinos[0]?.id ?? "");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ texto: string; error: boolean } | null>(null);
   const [copying, setCopying] = useState(false);
 
   if (destinos.length === 0) return null;
@@ -66,19 +97,27 @@ function DuplicarBox({
     setMsg(null);
     try {
       await assignments.duplicar(actividad.id, destino);
-      setMsg(`Copiada como borrador a ${destinos.find((item) => item.id === destino)?.codigo ?? destino}.`);
+      setMsg({
+        texto: `Copiada como borrador a ${
+          destinos.find((item) => item.id === destino)?.codigo ?? destino
+        }.`,
+        error: false,
+      });
       await onDuplicada();
     } catch (cause) {
-      setMsg(cause instanceof Error ? cause.message : "No se pudo duplicar.");
+      setMsg({
+        texto: cause instanceof Error ? cause.message : "No se pudo duplicar.",
+        error: true,
+      });
     } finally {
       setCopying(false);
     }
   }
 
   return (
-    <span className="acts__dup">
+    <span className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
       <select
-        className="algo-select acts__dup-sel"
+        className="min-h-8 w-auto rounded-[7px] border border-border bg-canvas px-1.5 font-mono text-[0.66rem] text-steel transition-colors duration-150 hover:border-[rgba(15,23,42,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
         value={destino}
         onChange={(e) => {
           setDestino(e.target.value);
@@ -93,10 +132,19 @@ function DuplicarBox({
           </option>
         ))}
       </select>
-      <button type="button" className="acts__link link-icon" disabled={copying} onClick={onDuplicar}>
-        <Copy size={14} aria-hidden="true" /> Duplicar
+      <button type="button" className={ACCION} disabled={copying} onClick={onDuplicar}>
+        <Copy size={13} aria-hidden="true" /> Duplicar
       </button>
-      {msg && <span className="algo-mono acts__dup-msg">{msg}</span>}
+      {msg && (
+        <span
+          role="status"
+          className={`font-mono text-[0.62rem] leading-[1.5] ${
+            msg.error ? "text-rose" : "text-emerald-strong"
+          }`}
+        >
+          {msg.texto}
+        </span>
+      )}
     </span>
   );
 }
@@ -273,77 +321,174 @@ export default function ActivitiesPage() {
   }
 
   return (
-    <div className="acts">
-      <h1>Prácticas, tareas y exámenes</h1>
-      <p className="algo-meta">Sección {section?.codigo} · Programa con ventana y tiempo máximo</p>
+    <div className="grid min-w-0 gap-5">
+      <header className="grid min-w-0 gap-2">
+        <h1 className="m-0 text-[clamp(1.6rem,2.2vw+0.6rem,2rem)] leading-[1.1] font-extrabold tracking-[-0.03em] text-balance text-ink">
+          Prácticas, tareas y exámenes
+        </h1>
+        <p className="m-0 font-mono text-[0.72rem] text-slate">
+          Sección {section?.codigo ?? "—"} · Programa con ventana y tiempo máximo
+        </p>
+      </header>
 
-      <div className="acts__cols">
-        <section>
-          <h2>Publicadas y borradores</h2>
-          {listError ? <p role="alert">{listError}</p> : !items ? (
-            <p>Cargando…</p>
+      {listError && (
+        <p role="alert" className={AVISO_ERROR}>
+          {listError}
+        </p>
+      )}
+
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(330px,0.9fr)]">
+        <section aria-labelledby="lista-actividades" className={`min-w-0 ${SUPERFICIE}`}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border px-4 py-3">
+            <h2
+              id="lista-actividades"
+              className="m-0 text-[0.92rem] font-bold tracking-[-0.01em] text-ink"
+            >
+              Publicadas y borradores
+            </h2>
+            <span className="font-mono text-[0.64rem] text-slate">
+              {items === null
+                ? "…"
+                : `${items.length} ${items.length === 1 ? "actividad" : "actividades"}`}
+            </span>
+          </div>
+
+          {!items ? (
+            <p role="status" className="m-0 px-4 py-4 text-sm text-steel">
+              Cargando…
+            </p>
+          ) : items.length === 0 ? (
+            <p className="m-0 px-4 py-4 text-sm leading-[1.6] text-steel">Sin actividades todavía.</p>
           ) : (
-            <div className="acts__grid">
+            /* Filas divididas por una línea de 1px: una sola superficie, no una rejilla de cards. */
+            <ul className="m-0 grid list-none gap-0 p-0">
               {items.map((a) => (
-                <Card key={a.id}>
-                  <span className={`algo-mono acts__tag acts__tag--${a.estado}`}>
-                    {ESTADO_LABEL[a.estado]} · {a.tipo.toUpperCase()} · {a.seccionId} ·{" "}
-                    {a.duracionMin ? `${a.duracionMin} min` : "sin límite"}
-                  </span>
-                  <h3>{a.titulo}</h3>
-                  <p className="algo-mono acts__ventana">
-                    {new Date(a.ventanaInicio).toLocaleString("es-PE")} →{" "}
-                    {new Date(a.ventanaFin).toLocaleString("es-PE")}
-                  </p>
-                  <p>
-                    {conteos[a.id] ?? 0} entregas · {a.rubrica.length} criterios ·{" "}
-                    <Link to={`/docente/revision/${a.id}`} className="link-icon">
-                      Revisar <ArrowRight size={15} aria-hidden="true" />
-                    </Link>
-                  </p>
-                  <div className="acts__row-btns">
-                    <button type="button" className="acts__link link-icon" onClick={() => onEditar(a)}>
-                      <Pencil size={14} aria-hidden="true" /> Editar
-                    </button>
-                    {a.estado !== "publicada" && (
-                      <button type="button" className="acts__link link-icon" onClick={() => onEstado(a.id, "publicada")}>
-                        <Upload size={14} aria-hidden="true" /> Publicar
-                      </button>
-                    )}
-                    {a.estado === "publicada" && (
-                      <>
-                        <button type="button" className="acts__link link-icon" onClick={() => onEstado(a.id, "borrador")}>
-                          <Pause size={14} aria-hidden="true" /> Pausar
-                        </button>
-                        <button type="button" className="acts__link link-icon" onClick={() => onEstado(a.id, "cerrada")}>
-                          <Lock size={14} aria-hidden="true" /> Cerrar
-                        </button>
-                      </>
-                    )}
-                    {a.estado === "cerrada" && (
-                      <button type="button" className="acts__link link-icon" onClick={() => onEstado(a.id, "publicada")}>
-                        <RotateCcw size={14} aria-hidden="true" /> Reabrir
-                      </button>
-                    )}
-                    <button type="button" className="acts__del link-icon" onClick={() => onEliminar(a.id)}>
-                      <Trash2 size={14} aria-hidden="true" /> Eliminar
-                    </button>
-                    <DuplicarBox actividad={a} secciones={secciones} onDuplicada={recargar} />
+                <li
+                  key={a.id}
+                  className="grid min-w-0 gap-2.5 border-t border-border px-4 py-3.5 first:border-t-0"
+                >
+                  <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-5 gap-y-2">
+                    <div className="grid min-w-0 gap-1.5">
+                      <h3 className="m-0 min-w-0 text-[0.95rem] leading-snug font-semibold tracking-[-0.01em] break-words text-ink">
+                        {a.titulo}
+                      </h3>
+                      <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className={`${PILDORA} ${TONO_ESTADO[a.estado]} font-semibold`}>
+                          {ESTADO_LABEL[a.estado]}
+                        </span>
+                        <span className={`${PILDORA} border-border text-steel`}>
+                          {TIPO_LABEL[a.tipo]}
+                        </span>
+                        <span className="font-mono text-[0.66rem] text-steel">
+                          {a.duracionMin ? `${a.duracionMin} min en sala` : "sin límite de tiempo"}
+                        </span>
+                      </p>
+                      <p className="m-0 font-mono text-[0.66rem] leading-[1.5] break-words text-slate">
+                        {new Date(a.ventanaInicio).toLocaleString("es-PE")} →{" "}
+                        {new Date(a.ventanaFin).toLocaleString("es-PE")}
+                      </p>
+                    </div>
+                    <div className="grid shrink-0 justify-items-end gap-0.5">
+                      <span className="font-mono text-[1.3rem] leading-none tabular-nums text-ink">
+                        {conteos[a.id] ?? 0}
+                      </span>
+                      <span className="font-mono text-[0.56rem] tracking-[0.08em] uppercase text-slate">
+                        {(conteos[a.id] ?? 0) === 1 ? "entrega" : "entregas"}
+                      </span>
+                    </div>
                   </div>
-                </Card>
+
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-5 gap-y-1.5 border-t border-dashed border-border pt-2.5">
+                    <span className="font-mono text-[0.64rem] text-slate">
+                      {a.rubrica.length === 0
+                        ? "nota directa"
+                        : `${a.rubrica.length} ${a.rubrica.length === 1 ? "criterio" : "criterios"} de rúbrica`}
+                      {" · "}
+                      <Link to={`/docente/revision/${a.id}`} className={`font-semibold ${ENLACE}`}>
+                        Revisar
+                      </Link>
+                    </span>
+
+                    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+                      <button type="button" className={ACCION} onClick={() => onEditar(a)}>
+                        <Pencil size={13} aria-hidden="true" /> Editar
+                      </button>
+                      {a.estado !== "publicada" && (
+                        <button
+                          type="button"
+                          className={ACCION}
+                          onClick={() => onEstado(a.id, "publicada")}
+                        >
+                          <Upload size={13} aria-hidden="true" /> Publicar
+                        </button>
+                      )}
+                      {a.estado === "publicada" && (
+                        <>
+                          <button
+                            type="button"
+                            className={ACCION}
+                            onClick={() => onEstado(a.id, "borrador")}
+                          >
+                            <Pause size={13} aria-hidden="true" /> Pausar
+                          </button>
+                          <button
+                            type="button"
+                            className={ACCION}
+                            onClick={() => onEstado(a.id, "cerrada")}
+                          >
+                            <Lock size={13} aria-hidden="true" /> Cerrar
+                          </button>
+                        </>
+                      )}
+                      {a.estado === "cerrada" && (
+                        <button
+                          type="button"
+                          className={ACCION}
+                          onClick={() => onEstado(a.id, "publicada")}
+                        >
+                          <RotateCcw size={13} aria-hidden="true" /> Reabrir
+                        </button>
+                      )}
+                      <button type="button" className={ACCION_PELIGRO} onClick={() => onEliminar(a.id)}>
+                        <Trash2 size={13} aria-hidden="true" /> Eliminar
+                      </button>
+                      <DuplicarBox actividad={a} secciones={secciones} onDuplicada={recargar} />
+                    </div>
+                  </div>
+                </li>
               ))}
-              {items.length === 0 && <p>Sin actividades todavía.</p>}
-            </div>
+            </ul>
+          )}
+
+          {items && items.length > 0 && (
+            <p className="m-0 border-t border-border bg-canvas px-4 py-2.5 font-mono text-[0.62rem] leading-[1.5] text-slate">
+              El contador de entregas es real: incluye las calificadas y las pendientes.
+            </p>
           )}
         </section>
 
-        <Card className="acts__crear">
-          <h2>{editingId ? "Editar actividad" : "Programar actividad"}</h2>
-          <form onSubmit={onGuardar} className="acts__form">
-            <div className="acts__row">
-              <Field label="Tipo">
+        <section
+          aria-labelledby="form-actividad"
+          className={`min-w-0 ${SUPERFICIE}`}
+          aria-busy={creando || undefined}
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border px-4 py-3">
+            <h2 id="form-actividad" className="m-0 text-[0.92rem] font-bold tracking-[-0.01em] text-ink">
+              {editingId ? "Editar actividad" : "Programar actividad"}
+            </h2>
+            <span className="font-mono text-[0.62rem] text-slate">
+              {section?.codigo ?? "sin sección"}
+            </span>
+          </div>
+
+          <form onSubmit={onGuardar} className="grid gap-3 p-4">
+            {/* En el panel lateral (lg+) los campos van uno debajo del otro: un select
+                de estado no cabe a media columna. A ancho completo (sm–lg) sí caben dos. */}
+            <div className="grid gap-3 sm:max-lg:grid-cols-2">
+              <label className="grid min-w-0 gap-1.5">
+                <span className={ETIQUETA}>Tipo</span>
                 <select
-                  className="algo-select"
+                  className={ENTRADA}
                   value={tipo}
                   onChange={(e) => setTipo(e.target.value as AssignmentType)}
                 >
@@ -351,10 +496,11 @@ export default function ActivitiesPage() {
                   <option value="tarea">Tarea</option>
                   <option value="examen">Examen</option>
                 </select>
-              </Field>
-              <Field label="Estado">
+              </label>
+              <label className="grid min-w-0 gap-1.5">
+                <span className={ETIQUETA}>Estado</span>
                 <select
-                  className="algo-select"
+                  className={ENTRADA}
                   value={estado}
                   onChange={(e) => setEstado(e.target.value as EstadoActividad)}
                 >
@@ -362,62 +508,82 @@ export default function ActivitiesPage() {
                   <option value="publicada">Publicada</option>
                   <option value="cerrada">Cerrada (sin entregas)</option>
                 </select>
-              </Field>
+              </label>
             </div>
-            <Field label="Título">
+
+            <label className="grid min-w-0 gap-1.5">
+              <span className={ETIQUETA}>Título</span>
               <input
-                className="algo-input"
+                className={ENTRADA}
                 value={titulo}
                 onChange={(e) => setTitulo(e.target.value)}
                 placeholder="Examen 2: bucles y arreglos"
               />
-            </Field>
-            <Field label="Sección activa"><input className="algo-input" value={section?.codigo ?? ""} readOnly /></Field>
-            <div className="acts__row">
-              <Field label="Inicio">
+            </label>
+
+            <label className="grid min-w-0 gap-1.5">
+              <span className={ETIQUETA}>Sección activa</span>
+              <input
+                className={`${CAMPO} min-h-10 cursor-default text-[0.82rem] text-steel`}
+                value={section?.codigo ?? ""}
+                readOnly
+              />
+            </label>
+
+            <div className="grid gap-3">
+              <label className="grid min-w-0 gap-1.5">
+                <span className={ETIQUETA}>Inicio</span>
                 <input
-                  className="algo-input"
+                  className={ENTRADA}
                   type="datetime-local"
                   value={inicio}
                   onChange={(e) => setInicio(e.target.value)}
                 />
-              </Field>
-              <Field label="Fin">
+              </label>
+              <label className="grid min-w-0 gap-1.5">
+                <span className={ETIQUETA}>Fin</span>
                 <input
-                  className="algo-input"
+                  className={ENTRADA}
                   type="datetime-local"
                   value={fin}
                   onChange={(e) => setFin(e.target.value)}
                 />
-              </Field>
+              </label>
             </div>
-            <Field label="Tiempo máximo en sala (minutos)">
+
+            <label className="grid min-w-0 gap-1.5">
+              <span className={ETIQUETA}>Tiempo máximo en sala (minutos)</span>
               <input
-                className="algo-input"
+                className={`${ENTRADA} max-w-[120px] tabular-nums`}
                 type="number"
                 min={5}
                 max={480}
                 value={duracion}
                 onChange={(e) => setDuracion(e.target.value)}
               />
-            </Field>
-            <Field label="Consigna">
+            </label>
+
+            <label className="grid min-w-0 gap-1.5">
+              <span className={ETIQUETA}>Consigna</span>
               <textarea
-                className="algo-input acts__textarea"
+                className={AREA}
                 value={instrucciones}
                 onChange={(e) => setInstrucciones(e.target.value)}
                 rows={4}
               />
-            </Field>
+            </label>
 
-            <div className="acts__rubrica">
-              <p className="algo-mono acts__rubrica-title">
+            <div className="grid gap-2.5 border-t border-border pt-3">
+              <p className={`${ETIQUETA} m-0`}>
                 Rúbrica · {maxTotal}/20 puntos
               </p>
               {rubrica.map((c) => (
-                <div key={c.id} className="acts__crit">
+                <div
+                  key={c.id}
+                  className="grid grid-cols-[minmax(0,1fr)_72px_auto] items-center gap-2"
+                >
                   <input
-                    className="algo-input"
+                    className={ENTRADA}
                     value={c.nombre}
                     onChange={(e) =>
                       setRubrica((r) =>
@@ -428,7 +594,7 @@ export default function ActivitiesPage() {
                     aria-label="Nombre del criterio"
                   />
                   <input
-                    className="algo-input acts__pts"
+                    className={`${ENTRADA} text-center tabular-nums`}
                     type="number"
                     min={1}
                     max={20}
@@ -444,40 +610,51 @@ export default function ActivitiesPage() {
                   />
                   <button
                     type="button"
-                    className="acts__del"
+                    className={ACCION_PELIGRO}
                     onClick={() => setRubrica((r) => r.filter((x) => x.id !== c.id))}
                   >
                     Quitar
                   </button>
                 </div>
               ))}
-              <Button
-                variant="ghost"
+              <button
+                type="button"
+                className={`${BOTON_SECUNDARIO} w-fit`}
                 onClick={() => setRubrica((r) => [...r, nuevoCriterio()])}
               >
-                <span className="link-icon">
-                  <Plus size={15} aria-hidden="true" /> Agregar criterio
-                </span>
-              </Button>
+                <Plus size={14} aria-hidden="true" /> Agregar criterio
+              </button>
             </div>
 
-            {formError && <p className="acts__error" role="alert">{formError}</p>}
-            {msg && <p className="acts__ok" role="status">{msg}</p>}
-            <div className="acts__row-btns">
-              <Button type="submit" disabled={creando}>
-                <span className="link-icon">
-                  <Save size={15} aria-hidden="true" />
-                  {creando ? "Guardando…" : editingId ? "Guardar cambios" : estado === "borrador" ? "Guardar borrador" : "Guardar actividad"}
-                </span>
-              </Button>
+            {formError && (
+              <p className={AVISO_ERROR} role="alert">
+                {formError}
+              </p>
+            )}
+            {msg && (
+              <p className={AVISO_OK} role="status">
+                {msg}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3">
+              <button type="submit" className={BOTON_PRIMARIO} disabled={creando}>
+                <Save size={14} aria-hidden="true" />
+                {creando ? "Guardando…" : editingId ? "Guardar cambios" : estado === "borrador" ? "Guardar borrador" : "Guardar actividad"}
+              </button>
               {editingId && (
-                <Button variant="ghost" onClick={limpiarForm}>
+                <button type="button" className={BOTON_SECUNDARIO} onClick={limpiarForm} disabled={creando}>
                   Cancelar edición
-                </Button>
+                </button>
+              )}
+              {creando && (
+                <span role="status" className="font-mono text-[0.62rem] text-slate">
+                  Guardando en {section?.codigo ?? "la sección"}…
+                </span>
               )}
             </div>
           </form>
-        </Card>
+        </section>
       </div>
     </div>
   );

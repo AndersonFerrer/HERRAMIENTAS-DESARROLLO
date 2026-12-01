@@ -13,8 +13,10 @@
 .algo-btn:hover { cursor: pointer; }
 .algo-btn:active { transform: scale(0.97); }
 .algo-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-.algo-btn--primary { background: var(--accent); color: #fff; }
-.algo-btn--primary:hover { background: var(--accent-strong); }
+/* Blanco sobre --accent da 3.7:1 y no cumple AA; el relleno pasa a --accent-strong (6.6:1)
+   y el hover baja un escalón dentro del mismo azul. */
+.algo-btn--primary { background: var(--accent-strong); color: #fff; }
+.algo-btn--primary:hover { background: #1a45c0; }
 .algo-btn--ghost {
   background: var(--surface);
   border-color: var(--border);
