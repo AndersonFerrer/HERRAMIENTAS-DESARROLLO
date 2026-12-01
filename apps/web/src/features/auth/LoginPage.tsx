@@ -4,23 +4,18 @@ import { useNavigate, Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Button, Card, Field } from "@algo/ui";
 import { useAuth } from "../../app/auth";
+import { useServices } from "../../app/service-context";
 import "./LoginPage.css";
-
-export function Skeleton({ lines = 3 }: { lines?: number }) {
-  return (
-    <div className="skel" aria-hidden="true">
-      {Array.from({ length: lines }).map((_, i) => (
-        <span key={i} className="skel__line" style={{ ["--i" as string]: i }} />
-      ))}
-    </div>
-  );
-}
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const { backend } = useServices();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("alumno@utp.edu");
-  const [password, setPassword] = useState("utp1234");
+  // Las cuentas del piloto sólo existen en el adaptador mock: contra la API real
+  // los campos arrancan vacíos y no se anuncia ninguna credencial.
+  const esDemo = backend === "mock";
+  const [email, setEmail] = useState(esDemo ? "alumno@utp.edu" : "");
+  const [password, setPassword] = useState(esDemo ? "utp1234" : "");
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
 
@@ -79,7 +74,11 @@ export default function LoginPage() {
               </Field>
               <Field
                 label="Contraseña"
-                hint="Piloto: alumno@utp.edu / docente@utp.edu · clave utp1234"
+                hint={
+                  esDemo
+                    ? "Piloto: alumno@utp.edu / docente@utp.edu · clave utp1234"
+                    : undefined
+                }
               >
                 <input
                   className="algo-input"
@@ -94,18 +93,7 @@ export default function LoginPage() {
 
             {error && (
               <p className="login__error" role="alert">
-                {error}{" "}
-                <button
-                  type="button"
-                  className="login__link"
-                  onClick={() =>
-                    setError(
-                      "Piloto sin recuperación real. Pide a tu docente restablecer tu acceso de la sección.",
-                    )
-                  }
-                >
-                  ¿Necesitas ayuda con tu acceso?
-                </button>
+                {error}
               </p>
             )}
 
@@ -123,7 +111,7 @@ export default function LoginPage() {
         </Card>
 
         <p className="login__foot algo-mono">
-          18 semanas · 3 modos · PSeInt perfil curso
+          Principios de Algoritmos · PSeInt perfil curso
         </p>
         <p className="login__foot algo-mono">
           ¿Primera vez? <Link to="/registro">Crea tu cuenta de alumno</Link>

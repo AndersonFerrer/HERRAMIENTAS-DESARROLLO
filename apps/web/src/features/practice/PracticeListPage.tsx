@@ -58,7 +58,10 @@ export default function PracticeListPage() {
           <Card className="practice__card practice__card--libre">
             <span className="algo-mono practice__tag">Libre</span>
             <h2>Patio de juegos PSeInt</h2>
-            <p>Editor vacío con plantilla base y tutor disponible.</p>
+            <p>
+              Editor vacío con plantilla base y tutor disponible. Aquí no se
+              entrega nada y no cuenta para la nota.
+            </p>
             <Link to="/practica/libre" className="link-icon">
               Abrir editor <ArrowRight size={16} aria-hidden="true" />
             </Link>

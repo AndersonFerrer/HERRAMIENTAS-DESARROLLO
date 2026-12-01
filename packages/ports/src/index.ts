@@ -89,6 +89,24 @@ export interface RunResult {
   exitCode: number;
 }
 
+/**
+ * Límites del runner de pseudocódigo en una sola fuente: los aplica el API en
+ * `apps/api/src/runner` y los anuncia la UI. `apps/api/test/runner-limites.test.ts`
+ * compara las dos copias, así que un cambio sin el otro rompe la suite.
+ */
+export const LIMITES_RUNNER = {
+  /** Tamaño máximo del código de una ejecución (el API lo cuenta con `z.string().max`). */
+  maxBytesCodigo: 8192,
+  /** Entradas por ejecución. */
+  maxEntradas: 20,
+  /** Caracteres de cada entrada. */
+  maxCaracteresEntrada: 200,
+  /** Líneas de salida que el intérprete devuelve antes de cortar. */
+  maxLineasSalida: 500,
+  /** Pasos de ejecución antes de cortar un bucle infinito. */
+  maxPasos: 100_000,
+} as const;
+
 export type AssignmentType = "practica" | "tarea" | "examen";
 
 /** borrador: invisible al alumno · publicada: visible y entregable · cerrada: visible sin nuevas entregas */

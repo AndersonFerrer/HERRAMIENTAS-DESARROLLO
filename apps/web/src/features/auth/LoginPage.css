@@ -46,15 +46,6 @@
   background: rgba(225, 29, 72, 0.06);
   font-size: 0.9rem;
 }
-.login__link {
-  background: none;
-  border: none;
-  color: var(--accent);
-  cursor: pointer;
-  padding: 0;
-  font: inherit;
-  text-decoration: underline;
-}
 .login__foot { color: var(--slate); font-size: 0.78rem; margin-top: 1.5rem; }
 
 .login__context {
@@ -88,7 +79,6 @@
 }
 .login__console p { margin: 0; }
 
-.skel { display: grid; gap: 0.6rem; }
 .skel__line {
   height: 14px;
   border-radius: 6px;

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Card } from "@algo/ui";
+import { LIMITES_RUNNER } from "@algo/ports";
 import type { Assignment } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
@@ -19,12 +20,25 @@ const PLANTILLA_PROMEDIOS = `Algoritmo Promedio3
   Escribir "Calcula el promedio y muéstralo con Escribir"
 FinAlgoritmo`;
 
-/** Límites reales del intérprete (apps/api/src/runner): el paquete web no los importa. */
+/** Millares con espacio: 100 000, como el resto de cifras del producto. */
+function enMiles(n: number): string {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+}
+
+/** KB cuando el límite es múltiplo exacto de 1024; si no, bytes, sin decimales raros. */
+function enKb(bytes: number): string {
+  return bytes % 1024 === 0 ? `${bytes / 1024} KB` : `${enMiles(bytes)} bytes`;
+}
+
+/** Límites del intérprete, tomados de la fuente única en `@algo/ports`. */
 const LIMITES = [
-  { etiqueta: "Código", valor: "8 KB" },
-  { etiqueta: "Entradas", valor: "20 × 200" },
-  { etiqueta: "Salidas", valor: "500 líneas" },
-  { etiqueta: "Pasos", valor: "100 000" },
+  { etiqueta: "Código", valor: enKb(LIMITES_RUNNER.maxBytesCodigo) },
+  {
+    etiqueta: "Entradas",
+    valor: `${LIMITES_RUNNER.maxEntradas} × ${LIMITES_RUNNER.maxCaracteresEntrada}`,
+  },
+  { etiqueta: "Salidas", valor: `${enMiles(LIMITES_RUNNER.maxLineasSalida)} líneas` },
+  { etiqueta: "Pasos", valor: enMiles(LIMITES_RUNNER.maxPasos) },
 ];
 
 export default function PracticeEditorPage() {

@@ -141,7 +141,7 @@ export default function RegisterPage() {
                   autoComplete="name"
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
-                  placeholder="Valeria Quispe"
+                  placeholder="Nombre y apellidos"
                 />
               </Field>
               <Field label="Correo institucional">

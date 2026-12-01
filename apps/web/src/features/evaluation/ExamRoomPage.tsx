@@ -11,6 +11,13 @@ const PLANTILLA_EXAMEN = `Algoritmo Examen
   Escribir "Tu solución aquí"
 FinAlgoritmo`;
 
+/** Plantilla sin espacios en los bordes: la comparación contra ella decide si hay solución. */
+const PLANTILLA_INTACTA = PLANTILLA_EXAMEN.trim();
+
+/** Entrega manual bloqueada mientras el editor sólo tenga la plantilla. */
+const AVISO_PLANTILLA =
+  "El editor todavía tiene la plantilla del examen: reemplázala por tu solución antes de entregar.";
+
 /** Rótulo de cada bloque de la columna de estado: mono, versalitas, 10px. */
 const ETIQUETA = "m-0 font-mono text-[0.62rem] font-medium tracking-[0.1em] text-slate uppercase";
 
@@ -125,6 +132,12 @@ export default function ExamRoomPage() {
     if (!tarea || tarea.estado === "cerrada") return;
     const codigoActual = codigoRef.current;
     if (codigoActual.trim().length === 0) return;
+    // La entrega manual no admite la plantilla intacta; la automática sí, porque
+    // perder el tiempo del alumno es peor que recibir lo que alcanzó a escribir.
+    if (!auto && codigoActual.trim() === PLANTILLA_INTACTA) {
+      setAviso(AVISO_PLANTILLA);
+      return;
+    }
     if (auto && entregadoRef.current) return;
     if (enviandoRef.current) return;
     if (auto) entregadoRef.current = true;

@@ -13,6 +13,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import TutorDock from "../features/tutor/TutorDock";
 import { useAuth } from "./auth";
+import { useServices } from "./service-context";
 import { TeacherSectionContent, TeacherSectionProvider, useTeacherSection } from "./teacher-section";
 
 const NAV_ALUMNO: Array<{ to: string; label: string; icon: LucideIcon }> = [
@@ -124,9 +125,11 @@ function SectionSwitch() {
 
 function ShellLayout() {
   const { user, logout } = useAuth();
+  const { backend } = useServices();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const esDocente = user?.rol === "docente";
+  const esDemo = backend === "mock";
   const nav = esDocente ? NAV_DOCENTE : NAV_ALUMNO;
   const actual = etiquetaActual(nav, pathname);
   const conTutor = user?.rol === "alumno" && !sinTutorAcoplado(pathname);
@@ -187,6 +190,11 @@ function ShellLayout() {
                 {esDocente ? "Docente" : "Alumno"}
                 {actual ? ` / ${actual}` : ""}
               </span>
+              {esDemo && (
+                <span className="shrink-0 rounded-full border border-amber-strong/30 bg-amber-strong/5 px-2 py-0.5 font-mono text-[0.6rem] tracking-[0.06em] whitespace-nowrap text-amber-strong uppercase">
+                  Datos de ejemplo locales
+                </span>
+              )}
             </div>
 
             <div className="flex items-center gap-2">

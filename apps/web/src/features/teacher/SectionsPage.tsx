@@ -162,7 +162,7 @@ export default function SectionsPage() {
           </h1>
           <p className="m-0 font-mono text-[0.72rem] text-slate">
             {section?.horario ?? "—"} ·{" "}
-            {cargando ? "…" : `${(alumnos ?? []).length} alumnos activos`} ·{" "}
+            {cargando ? "…" : `${(alumnos ?? []).length} alumnos matriculados`} ·{" "}
             {cargando ? "…" : `${(weeks ?? []).length} semanas en el sílabo`}
           </p>
         </div>
@@ -255,7 +255,7 @@ export default function SectionsPage() {
             Alumnos matriculados
           </h2>
           <span className="font-mono text-[0.64rem] text-slate">
-            sólo lectura · {cargando ? "…" : `${(alumnos ?? []).length} activos`}
+            sólo lectura · matrículas activas de la sección
           </span>
         </div>
         {cargando ? (
@@ -272,16 +272,13 @@ export default function SectionsPage() {
             {(alumnos ?? []).map((alumno) => (
               <li
                 key={alumno.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 border-t border-border px-4 py-2.5 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
+                className="grid items-center gap-x-3 gap-y-0.5 border-t border-border px-4 py-2.5 first:border-t-0 sm:grid-cols-[minmax(0,1fr)_auto]"
               >
                 <span className="min-w-0 text-[0.83rem] font-semibold break-words text-ink">
                   {alumno.nombre}
                 </span>
-                <span className="order-3 min-w-0 font-mono text-[0.65rem] break-all text-slate sm:order-none">
+                <span className="min-w-0 font-mono text-[0.65rem] break-all text-slate sm:justify-self-end">
                   {alumno.email}
-                </span>
-                <span className="justify-self-end rounded-full border border-[rgba(4,120,87,0.3)] bg-[rgba(5,150,105,0.07)] px-2 py-0.5 font-mono text-[0.6rem] text-emerald-strong">
-                  activo
                 </span>
               </li>
             ))}
