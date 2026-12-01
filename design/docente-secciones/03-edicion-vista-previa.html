@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440" />
+<title>03 · Edición con vista previa del alumno</title>
+<style>
+  :root{
+    --canvas:#f9fafb;--surface:#fff;--ink:#18181b;--steel:#4b5563;--slate:#6b7280;
+    --border:rgba(15,23,42,.1);--shadow:0 12px 28px -18px rgba(15,23,42,.25);
+    --accent:#3b82f6;--accent-strong:#1d4ed8;--accent-soft:rgba(59,130,246,.1);
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:14px;-webkit-font-smoothing:antialiased}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .app{display:grid;grid-template-columns:72px minmax(0,1fr);min-height:900px}
+  .rail{background:var(--surface);border-right:1px solid var(--border);display:grid;grid-template-rows:auto 1fr;justify-items:center;padding:14px 0;gap:12px}
+  .mark{width:34px;height:34px;border-radius:10px;background:var(--accent-strong);color:#fff;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:700}
+  .rail nav{display:grid;gap:6px;justify-items:center}
+  .rail a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--steel)}
+  .rail a svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2}
+  .rail a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-strong)}
+  .right{display:grid;grid-template-rows:auto auto 1fr}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 24px;background:var(--surface);border-bottom:1px solid var(--border)}
+  .seg{display:flex;gap:3px;padding:3px;border:1px solid var(--border);border-radius:10px;background:var(--canvas)}
+  .seg button{min-height:28px;padding:0 10px;border-radius:7px;border:0;background:transparent;font-family:var(--mono);font-size:12px;color:var(--steel);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+  .crumb{font-family:var(--mono);font-size:11px;color:var(--slate)}
+  .tabs{display:flex;gap:2px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--border)}
+  .tab{min-height:42px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--steel);cursor:pointer}
+  .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent-strong)}
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:0;min-height:780px}
+  .edit{padding:20px 24px;display:grid;gap:14px;align-content:start;border-right:1px solid var(--border);max-width:640px}
+  h1{margin:0;font-size:22px;letter-spacing:-.02em;font-weight:800}
+  .meta{margin:6px 0 0;font-family:var(--mono);font-size:10.5px;color:var(--slate)}
+  .weeks{display:flex;gap:6px;flex-wrap:wrap}
+  .weeks button{min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-family:var(--mono);font-size:11px;color:var(--steel);cursor:pointer}
+  .weeks button[aria-pressed="true"]{background:var(--accent-soft);border-color:rgba(59,130,246,.35);color:var(--accent-strong);font-weight:700}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+  .field{display:grid;gap:5px}
+  .field label{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate)}
+  .field input,.field textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px;background:var(--canvas);color:var(--ink)}
+  .field textarea{min-height:92px;font-family:var(--mono);font-size:12px;line-height:1.6;resize:vertical}
+  .block{border:1px solid var(--border);border-radius:10px;padding:12px;display:grid;gap:8px;background:var(--surface)}
+  .bh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .bh b{font-size:12.5px}
+  .bh span{font-family:var(--mono);font-size:9.5px;color:var(--slate)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--border);padding-top:8px}
+  .btn{min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font:inherit;font-size:12px;font-weight:650;cursor:pointer;color:var(--ink)}
+  .btn--primary{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff}
+  .preview{border-left:1px solid var(--border);background:var(--canvas);padding:20px 24px;display:grid;gap:12px;align-content:start;position:sticky;top:0;max-height:830px;overflow-y:auto;overflow-x-clip}
+  .preview .ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .preview .ph h2{margin:0;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}
+  .preview .ph span{font-family:var(--mono);font-size:10px;color:var(--slate)}
+  .pcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;display:grid;gap:10px}
+  .pcard .k{font-family:var(--mono);font-size:10px;color:var(--slate)}
+  .pcard h3{margin:0;font-size:20px;letter-spacing:-.02em;line-height:1.2}
+  .pcard p{margin:0;font-size:13px;line-height:1.7;color:var(--steel);max-width:60ch}
+  .pcard pre{margin:0;background:#f4f6f9;border:1px solid var(--border);border-radius:9px;padding:12px;font-family:var(--mono);font-size:11.5px;line-height:1.65;overflow:auto}
+  .pcard .b{border-top:1px solid var(--border);padding-top:10px}
+  .pcard .b b{display:block;font-size:13px;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Navegación principal">
+    <span class="mark" aria-hidden="true">A</span>
+    <nav aria-label="Panel docente">
+      <a href="#e"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></a>
+      <a href="#e" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></a>
+      <a href="#e"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M12 11v4M10 13h4"/></svg></a>
+      <a href="#e"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></a>
+    </nav>
+  </aside>
+
+  <div class="right">
+    <header class="top">
+      <div class="seg" role="group" aria-label="Sección activa">
+        <button type="button" aria-pressed="true">A1</button>
+        <button type="button" aria-pressed="false">B2</button>
+      </div>
+      <span class="crumb">Docente / Secciones / Material · A1</span>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Vistas de la sección">
+      <button class="tab" role="tab" aria-selected="false" type="button">Sección y matrícula</button>
+      <button class="tab" role="tab" aria-selected="true" type="button">Material</button>
+    </div>
+
+    <div class="split">
+      <main class="edit" id="e">
+        <div>
+          <h1>Clase 1 — Declaración y asignación</h1>
+          <p class="meta">Semana 4 · se edita el material de A1 · al guardar, tus alumnos lo ven al recargar</p>
+        </div>
+
+        <div class="weeks" role="group" aria-label="Semana">
+          <button type="button" aria-pressed="false">Sem 3</button>
+          <button type="button" aria-pressed="true">Sem 4</button>
+          <button type="button" aria-pressed="false">Sem 5</button>
+        </div>
+
+        <section class="block" aria-label="Bloque Qué estudiar">
+          <div class="bh"><b>Qué estudiar</b><span>bloque 1 de 2</span></div>
+          <div class="field"><label for="tt">Título</label><input id="tt" value="Qué estudiar" /></div>
+          <div class="field"><label for="rr">Resumen</label><input id="rr" value="Núcleo de la semana 4" /></div>
+          <div class="field"><label for="bb">Cuerpo</label><textarea id="bb">Una variable es un espacio con nombre que guarda un valor que puede cambiar.
+
+Declaración: Definir total Como Real
+Asignación: total &lt;- 0</textarea></div>
+          <div class="row"><span style="font-family:var(--mono);font-size:9.5px;color:#6b7280">se guarda en A1</span><button class="btn btn--primary" type="button">Guardar bloque</button></div>
+        </section>
+
+        <section class="block" aria-label="Bloque Ejemplo ejecutable">
+          <div class="bh"><b>Ejemplo ejecutable</b><span>bloque 2 de 2</span></div>
+          <div class="field"><label for="b2">Cuerpo</label><textarea id="b2" spellcheck="false">Algoritmo IntercambioYAcumulador
+  Definir a, b, temporal Como Entero
+  temporal &lt;- a
+  a &lt;- b
+  b &lt;- temporal
+FinAlgoritmo</textarea></div>
+          <div class="row"><span style="font-family:var(--mono);font-size:9.5px;color:#6b7280">se guarda en A1</span><button class="btn btn--primary" type="button">Guardar bloque</button></div>
+        </section>
+      </main>
+
+      <aside class="preview" aria-label="Vista previa del alumno">
+        <div class="ph"><h2>Como lo ve el alumno de A1</h2><span>en vivo</span></div>
+        <article class="pcard">
+          <span class="k">Unidad 1 · Semana 4 · Clase 1</span>
+          <h3>Variables: declarar y asignar</h3>
+          <p>Núcleo de la semana 4</p>
+          <div class="b"><b>Qué estudiar</b>
+            <p>Una variable es un espacio con nombre que guarda un valor que puede cambiar.</p>
+            <p style="font-family:var(--mono);font-size:11.5px;color:#18181b">Declaración: Definir total Como Real<br />Asignación: total &lt;- 0</p>
+          </div>
+          <div class="b"><b>Ejemplo ejecutable</b>
+            <pre>Algoritmo IntercambioYAcumulador
+  Definir a, b, temporal Como Entero
+  temporal &lt;- a
+  a &lt;- b
+  b &lt;- temporal
+FinAlgoritmo</pre>
+          </div>
+        </article>
+      </aside>
+    </div>
+  </div>
+</div>
+</body>
+</html>

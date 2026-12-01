@@ -1,0 +1,42 @@
+{
+  "title": "Docente: secciones y material",
+  "brief": "Pantallas de sección del docente, separadas por trabajo: un hub con datos, nómina y atajos (incluido el registro de notas), y una página propia para editar el material de las semanas y clases de la sección activa. Los artboards 01-03 exploraban todo en una sola pantalla; 04 y 05 son la separación aprobada tras revisar que son dos tareas distintas.",
+  "feature": "odd/tasks/rediseno-ui.md",
+  "artboards": [
+    {
+      "file": "04-seccion-hub.html",
+      "title": "Hub de la sección",
+      "tradeoff": "Datos editables, nómina de sólo lectura, atajos a material/notas/actividades y estado del material por semana. La sección deja de ser donde se edita el contenido; gana foco y pierde el atajo directo a un bloque.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "05-material-seccion.html",
+      "title": "Material de la sección",
+      "tradeoff": "Página propia con árbol de semanas y clases y editor de bloques, con la sección activa siempre declarada. Edita sin mezclarse con la nómina; cuesta un clic más desde el hub.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "01-maestro-detalle-material.html",
+      "title": "(exploración) todo en una pantalla",
+      "tradeoff": "Mezclaba sección, nómina y material: se descartó al confirmarse que son dos tareas.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-acordeon-semanas.html",
+      "title": "(exploración) acordeón de semanas",
+      "tradeoff": "Una columna con semanas plegables; se descartó por el salto entre semanas en 18 semanas de curso.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-edicion-vista-previa.html",
+      "title": "(exploración) edición con vista previa",
+      "tradeoff": "Editor y preview del alumno; buena idea para más adelante, consume la mitad del ancho.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
