@@ -12,6 +12,7 @@ import ExamRoomPage from "../features/evaluation/ExamRoomPage";
 import DeliveriesPage from "../features/submissions/DeliveriesPage";
 import TeacherDashboard from "../features/teacher/TeacherDashboard";
 import SectionsPage from "../features/teacher/SectionsPage";
+import MaterialPage from "../features/teacher/MaterialPage";
 import GradebookPage from "../features/teacher/GradebookPage";
 import ActivitiesPage from "../features/teacher/ActivitiesPage";
 import ReviewsPage from "../features/teacher/ReviewsPage";
@@ -45,6 +46,7 @@ export const router = createBrowserRouter([
             children: [
               { index: true, element: <TeacherDashboard /> },
               { path: "secciones", element: <SectionsPage /> },
+              { path: "secciones/:seccionId/material", element: <MaterialPage /> },
               { path: "secciones/:seccionId/notas", element: <GradebookPage /> },
               { path: "actividades", element: <ActivitiesPage /> },
               { path: "revisiones", element: <ReviewsPage /> },
