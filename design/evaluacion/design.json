@@ -1,0 +1,28 @@
+{
+  "title": "Evaluación: sala de examen",
+  "brief": "Sala de examen del alumno: consigna, editor, tiempo restante, incidencias de visibilidad y entrega registrada, sin tutor. Continúa el shell aprobado y el lenguaje del resto (mono para reloj y datos, divisores de 1px, un solo acento). La lista de tareas y exámenes reutiliza este lenguaje.",
+  "feature": "odd/tasks/rediseno-ui.md",
+  "artboards": [
+    {
+      "file": "01-sala-cabecera-examen.html",
+      "title": "Sala con cabecera de examen",
+      "tradeoff": "Reloj, incidencias y entrega en una cabecera fija, con las reglas en un rail al costado. Todo a la vista en todo momento; el rail resta ancho al editor.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-sala-inmersiva.html",
+      "title": "Sala inmersiva",
+      "tradeoff": "Cromo mínimo: reloj arriba, consigna plegable, editor de 980px y una barra de entrega al pie. Máximo foco en el código; las reglas y las incidencias quedan menos presentes.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-sala-columna-estado.html",
+      "title": "Sala con columna de estado",
+      "tradeoff": "El reloj como número grande con barra de avance, las incidencias con su hora y la entrega viven en una columna fija. Estado siempre visible y accionable; el editor pierde 236px de ancho.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

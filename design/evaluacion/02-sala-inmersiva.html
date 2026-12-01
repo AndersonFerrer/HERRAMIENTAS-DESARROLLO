@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440" />
+<title>02 · Sala inmersiva</title>
+<style>
+  :root{
+    --canvas:#f9fafb;--surface:#fff;--ink:#18181b;--steel:#4b5563;--slate:#6b7280;
+    --border:rgba(15,23,42,.1);--shadow:0 12px 28px -18px rgba(15,23,42,.25);
+    --accent:#3b82f6;--accent-strong:#1d4ed8;--accent-soft:rgba(59,130,246,.1);
+    --rose:#e11d48;--amber-strong:#b45309;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:14px;-webkit-font-smoothing:antialiased}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:11px 28px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2}
+  .bar__l{display:flex;align-items:baseline;gap:12px;min-width:0}
+  .bar__l b{font-size:14px}
+  .bar__l span{font-family:var(--mono);font-size:10px;color:var(--slate);white-space:nowrap}
+  .bar__r{display:flex;align-items:center;gap:16px}
+  .clock{display:flex;align-items:baseline;gap:7px}
+  .clock .t{font-family:var(--mono);font-size:26px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .clock .k{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}
+  .clock--warn .t{color:var(--rose)}
+  .incs{font-family:var(--mono);font-size:11px;color:var(--steel);border:1px solid var(--border);border-radius:999px;padding:5px 10px}
+  .incs b{color:var(--amber-strong)}
+  .btn{min-height:40px;padding:0 16px;border-radius:9px;border:1px solid var(--border);background:var(--surface);font:inherit;font-size:13px;font-weight:650;cursor:pointer;color:var(--ink)}
+  .btn--primary{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff}
+  .wrap{max-width:980px;margin:0 auto;padding:22px 24px 96px}
+  .consigna{display:grid;gap:8px;padding:16px 0 18px;border-bottom:1px solid var(--border)}
+  .consigna h1{margin:0;font-size:22px;letter-spacing:-.02em;line-height:1.2}
+  .consigna p{margin:0;font-size:13.5px;line-height:1.65;color:var(--steel)}
+  .consigna details{margin-top:2px}
+  .consigna summary{font-family:var(--mono);font-size:11px;color:var(--accent-strong);cursor:pointer}
+  .consigna details p{margin-top:8px;font-size:12.5px}
+  .editor{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-top:18px}
+  .editor__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border)}
+  .editor__head .l{font-family:var(--mono);font-size:10px;color:var(--slate)}
+  .btns{display:flex;gap:8px}
+  .code{display:grid;grid-template-columns:44px minmax(0,1fr);font-family:var(--mono);font-size:13px;line-height:1.9;padding:14px 0;min-height:340px}
+  .gutter{display:grid;justify-items:end;padding-right:12px;color:#9aa2ae;user-select:none}
+  .lines{margin:0;padding:0 16px 0 0;white-space:pre;overflow:auto}
+  .kw{color:#1d4ed8;font-weight:600}
+  .str{color:#047857}
+  .foot{position:fixed;inset-inline:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 28px;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -12px 28px -18px rgba(15,23,42,.25)}
+  .foot__l{font-family:var(--mono);font-size:10.5px;color:var(--slate)}
+  .foot__r{display:flex;align-items:center;gap:14px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar__l">
+    <b>Examen parcial: secuencias + condicionales</b>
+    <span>ventana 13 oct 14:00 → 16:00 · 90 min · sin tutor en sala</span>
+  </div>
+  <div class="bar__r">
+    <span class="incs">Incidencias <b>2</b></span>
+    <div class="clock" role="timer" aria-label="Tiempo restante 12 minutos 41 segundos">
+      <span class="t">12:41</span><span class="k">restante</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="consigna">
+    <h1>Reporta el mayor de tres enteros</h1>
+    <p>Lee tres números enteros y escribe el mayor con <b>Escribir</b>. Se califica con rúbrica de 3 criterios: lógica, casos borde y legibilidad.</p>
+    <details>
+      <summary>Reglas de la sala</summary>
+      <p>Al agotarse el tiempo se entrega automáticamente lo que esté en el editor. Salir de la pestaña queda como incidencia: es informativa, no descalifica. Después de entregar no se puede editar y la nota la pone tu docente.</p>
+    </details>
+  </section>
+
+  <section class="editor" aria-labelledby="ed">
+    <div class="editor__head">
+      <span class="l" id="ed">Algoritmo · perfil PSeInt flexible</span>
+      <div class="btns"><button class="btn" type="button">Ejecutar</button><button class="btn" type="button">Limpiar</button></div>
+    </div>
+    <div class="code">
+      <div class="gutter" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+      <pre class="lines"><span class="kw">Algoritmo</span> Examen
+  <span class="kw">Definir</span> a, b, c <span class="kw">Como Entero</span>
+  <span class="kw">Leer</span> a
+  <span class="kw">Leer</span> b
+  <span class="kw">Leer</span> c
+  <span class="kw">Si</span> a &gt;= b <span class="kw">Y</span> a &gt;= c <span class="kw">Entonces</span>
+    <span class="kw">Escribir</span> <span class="str">"Mayor: "</span>, a
+  <span class="kw">SiNo</span>
+    <span class="kw">Si</span> b &gt;= c <span class="kw">Entonces</span>
+      <span class="kw">Escribir</span> <span class="str">"Mayor: "</span>, b
+    <span class="kw">SiNo</span>
+      <span class="kw">Escribir</span> <span class="str">"Mayor: "</span>, c
+    <span class="kw">FinSi</span>
+  <span class="kw">FinSi</span>
+<span class="kw">FinAlgoritmo</span></pre>
+    </div>
+  </section>
+</div>
+
+<footer class="foot">
+  <span class="foot__l">Tutor deshabilitado · incidencias informativas · entrega registrada con fecha y hora</span>
+  <div class="foot__r">
+    <button class="btn" type="button">Ejecutar antes de entregar</button>
+    <button class="btn btn--primary" type="button">Entregar examen</button>
+  </div>
+</footer>
+</body>
+</html>
