@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ArrowLeft, ChevronDown, ChevronRight, Search } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Plus, Search, Trash2 } from "lucide-react";
 import type { ClassSection, CourseClass, Week } from "@algo/ports";
 import { useServices } from "../../app/service-context";
 import { useTeacherSection } from "../../app/teacher-section";
@@ -14,7 +15,138 @@ const CAMPO =
 const ENTRADA = `${CAMPO} min-h-10 text-[0.82rem] text-ink`;
 const AREA = `${CAMPO} min-h-[140px] resize-y py-2 font-mono text-[0.78rem] leading-[1.7] text-ink`;
 const BOTON_PRIMARIO =
-  "inline-flex min-h-9 items-center gap-2 rounded-[9px] bg-accent-strong px-3.5 text-xs font-semibold whitespace-nowrap text-white transition-colors duration-150 hover:bg-[#1a45c0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60";
+  "inline-flex min-h-9 items-center gap-2 rounded-[9px] bg-accent-strong px-3.5 text-xs font-semibold whitespace-nowrap text-white transition-colors duration-150 hover:bg-[#1a45c0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60";
+const BOTON_SECUNDARIO =
+  "inline-flex min-h-9 items-center gap-2 rounded-[9px] border border-border bg-surface px-3.5 text-xs font-semibold whitespace-nowrap text-ink transition-colors duration-150 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60";
+const ACCION_PELIGRO =
+  "inline-flex min-h-8 items-center gap-1.5 rounded-[7px] px-1.5 font-mono text-[0.66rem] font-semibold text-rose transition-colors duration-150 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
+
+/**
+ * Alta de un bloque. El formulario nace vacío y sin reglas propias: lo que la API
+ * rechace se muestra tal cual, igual que en el guardado de un bloque existente.
+ */
+function NuevoBloque({
+  classId,
+  sectionId,
+  codigo,
+  onCreado,
+  onCancelar,
+}: {
+  classId: string;
+  sectionId: string;
+  codigo: string;
+  onCreado: () => void;
+  onCancelar: () => void;
+}) {
+  const { content } = useServices();
+  const [titulo, setTitulo] = useState("");
+  const [resumen, setResumen] = useState("");
+  const [cuerpo, setCuerpo] = useState("");
+  const [creando, setCreando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function crear(evento: FormEvent) {
+    evento.preventDefault();
+    setCreando(true);
+    setError(null);
+    try {
+      // El resumen es opcional: vacío se omite y la API guarda el bloque sin él.
+      await content.crearMaterial(classId, sectionId, {
+        titulo,
+        ...(resumen.trim() ? { resumen } : {}),
+        cuerpo,
+      });
+      onCreado();
+    } catch (causa) {
+      setError(causa instanceof Error ? causa.message : "No se pudo crear el bloque.");
+    } finally {
+      setCreando(false);
+    }
+  }
+
+  return (
+    <section
+      aria-labelledby="nuevo-bloque"
+      aria-busy={creando || undefined}
+      className={SUPERFICIE}
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border px-4 py-2.5">
+        <h2 id="nuevo-bloque" className="m-0 text-[0.85rem] font-bold text-ink">
+          Nuevo bloque
+        </h2>
+        <span className="font-mono text-[0.62rem] text-slate">
+          se crea con tu sección activa: {codigo}
+        </span>
+      </div>
+
+      <form onSubmit={crear} className="grid gap-3 p-4 sm:grid-cols-2">
+        <label className="grid min-w-0 gap-1.5">
+          <span className={ETIQUETA}>Título</span>
+          <input
+            value={titulo}
+            maxLength={160}
+            onChange={(evento) => setTitulo(evento.target.value)}
+            className={ENTRADA}
+          />
+        </label>
+        <label className="grid min-w-0 gap-1.5">
+          <span className={ETIQUETA}>Resumen · opcional</span>
+          <input
+            value={resumen}
+            maxLength={240}
+            onChange={(evento) => setResumen(evento.target.value)}
+            className={ENTRADA}
+          />
+        </label>
+        <label className="grid min-w-0 gap-1.5 sm:col-span-2">
+          <span className={ETIQUETA}>Cuerpo</span>
+          <textarea
+            value={cuerpo}
+            maxLength={20000}
+            spellCheck={false}
+            rows={8}
+            onChange={(evento) => setCuerpo(evento.target.value)}
+            className={AREA}
+          />
+        </label>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border pt-3 sm:col-span-2">
+          <div className="grid min-w-0 gap-1">
+            <span className="font-mono text-[0.62rem] text-slate">
+              El bloque aparece al final de la clase en {codigo}
+            </span>
+            {creando && (
+              <span role="status" className="font-mono text-[0.62rem] text-slate">
+                Creando el bloque en {codigo}…
+              </span>
+            )}
+            {error && (
+              <span
+                role="alert"
+                className="border-l-[3px] border-rose pl-3 text-[0.76rem] leading-[1.5] text-ink"
+              >
+                {error}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <button
+              type="button"
+              onClick={onCancelar}
+              disabled={creando}
+              className={BOTON_SECUNDARIO}
+            >
+              Cancelar
+            </button>
+            <button type="submit" disabled={creando} className={BOTON_PRIMARIO}>
+              {creando ? "Creando…" : "Crear bloque"}
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+  );
+}
 
 /** Un bloque de material con su propio estado de guardado: el de al lado no se entera. */
 function BloqueEditor({
@@ -24,6 +156,7 @@ function BloqueEditor({
   bloque,
   indice,
   total,
+  onEliminado,
 }: {
   classId: string;
   sectionId: string;
@@ -31,13 +164,16 @@ function BloqueEditor({
   bloque: ClassSection;
   indice: number;
   total: number;
+  onEliminado: () => void;
 }) {
   const { content } = useServices();
   const [titulo, setTitulo] = useState(bloque.titulo);
   const [resumen, setResumen] = useState(bloque.resumen);
   const [cuerpo, setCuerpo] = useState(bloque.cuerpo);
   const [guardando, setGuardando] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
   const [aviso, setAviso] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
+  const nombreDelBloque = bloque.titulo.trim() || `bloque ${indice + 1}`;
 
   async function guardar() {
     const limpio = { titulo: titulo.trim(), resumen: resumen.trim(), cuerpo: cuerpo.trim() };
@@ -63,6 +199,26 @@ function BloqueEditor({
       });
     } finally {
       setGuardando(false);
+    }
+  }
+
+  async function eliminar() {
+    const confirmado = confirm(
+      `¿Eliminar «${nombreDelBloque}» de ${codigo}? Los alumnos dejan de verlo y no se puede deshacer.`,
+    );
+    if (!confirmado) return;
+    setEliminando(true);
+    setAviso(null);
+    try {
+      await content.eliminarMaterial(classId, bloque.id);
+      onEliminado();
+    } catch (causa) {
+      setAviso({
+        tipo: "error",
+        texto: causa instanceof Error ? causa.message : "No se pudo eliminar el bloque.",
+      });
+    } finally {
+      setEliminando(false);
     }
   }
 
@@ -123,9 +279,26 @@ function BloqueEditor({
             </span>
           )}
         </div>
-        <button type="button" onClick={() => void guardar()} disabled={guardando} className={BOTON_PRIMARIO}>
-          {guardando ? "Guardando…" : "Guardar bloque"}
-        </button>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <button
+            type="button"
+            onClick={() => void eliminar()}
+            disabled={eliminando || guardando}
+            aria-label={`Eliminar el bloque «${nombreDelBloque}»`}
+            className={ACCION_PELIGRO}
+          >
+            <Trash2 size={13} aria-hidden="true" />
+            {eliminando ? "Eliminando…" : "Eliminar"}
+          </button>
+          <button
+            type="button"
+            onClick={() => void guardar()}
+            disabled={guardando || eliminando}
+            className={BOTON_PRIMARIO}
+          >
+            {guardando ? "Guardando…" : "Guardar bloque"}
+          </button>
+        </div>
       </div>
     </section>
   );
@@ -151,6 +324,9 @@ function Material() {
   const [abiertas, setAbiertas] = useState<Record<number, boolean>>({});
   const [courseClass, setCourseClass] = useState<CourseClass | null | undefined>(undefined);
   const [errorMaterial, setErrorMaterial] = useState<string | null>(null);
+  const [abierto, setAbierto] = useState(false);
+  // Crear o borrar un bloque reejecuta la carga de la clase sin tocar la navegación.
+  const [recarga, setRecarga] = useState(0);
 
   useEffect(() => {
     let vigente = true;
@@ -191,7 +367,7 @@ function Material() {
     return () => {
       vigente = false;
     };
-  }, [content, claseId, sectionId]);
+  }, [content, claseId, sectionId, recarga]);
 
   const consulta = busqueda.trim().toLowerCase();
   const semanasVisibles = (weeks ?? []).filter(
@@ -330,6 +506,31 @@ function Material() {
           </p>
         )}
 
+        {weeks !== null && claseId !== "" && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <span className={`m-0 ${ETIQUETA}`}>Bloques de esta clase</span>
+            {!abierto && (
+              <button type="button" onClick={() => setAbierto(true)} className={BOTON_PRIMARIO}>
+                <Plus size={14} aria-hidden="true" /> Nuevo bloque
+              </button>
+            )}
+          </div>
+        )}
+
+        {weeks !== null && claseId !== "" && abierto && (
+          <NuevoBloque
+            key={`${sectionId}-${claseId}`}
+            classId={claseId}
+            sectionId={sectionId}
+            codigo={codigo}
+            onCreado={() => {
+              setAbierto(false);
+              setRecarga((n) => n + 1);
+            }}
+            onCancelar={() => setAbierto(false)}
+          />
+        )}
+
         {weeks === null ? (
           <div className="grid gap-2 rounded-card border border-border bg-surface p-5" aria-hidden="true">
             <span className="h-4 w-1/3 rounded bg-canvas" />
@@ -352,8 +553,8 @@ function Material() {
               Esta clase no tiene material en {codigo}
             </h2>
             <p className="m-0 text-[0.85rem] leading-[1.6] text-steel">
-              Acá sólo se editan los bloques que ya existen. El bloque nuevo se crea al cargar el
-              material de la clase, no desde esta página.
+              Todavía no hay bloques acá. Creá el primero con «Nuevo bloque»: se guarda en {codigo}
+              y tus alumnos lo ven al recargar.
             </p>
           </div>
         ) : (
@@ -366,6 +567,7 @@ function Material() {
               bloque={bloque}
               indice={indice}
               total={courseClass.secciones.length}
+              onEliminado={() => setRecarga((n) => n + 1)}
             />
           ))
         )}

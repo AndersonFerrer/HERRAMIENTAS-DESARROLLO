@@ -183,6 +183,14 @@ export interface ContentPort {
     sectionId: string,
     patch: { titulo?: string; resumen?: string; cuerpo?: string },
   ): Promise<ClassSection>;
+  /** Solo docente dueño: agrega un bloque al final de la sección indicada. */
+  crearMaterial(
+    claseId: string,
+    seccionId: string,
+    input: { titulo: string; resumen?: string; cuerpo: string },
+  ): Promise<ClassSection>;
+  /** Solo docente dueño: elimina un bloque de su clase y sección. */
+  eliminarMaterial(claseId: string, materialId: string): Promise<void>;
 }
 
 export interface TutorRagPort {

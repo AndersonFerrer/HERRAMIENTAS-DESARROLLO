@@ -4,6 +4,7 @@ import type {
   Assignment,
   AssignmentPort,
   AuthPort,
+  ClassSection,
   ContentPort,
   CourseClass,
   DetalleRubrica,
@@ -163,6 +164,7 @@ export class MockSeccionAdapter implements SeccionPort {
 
 export class MockContentAdapter implements ContentPort {
   private weeks: Week[] = structuredClone(WEEKS);
+  private secuencia = 0;
 
   async listWeeks(_seccionId: string): Promise<Week[]> {
     await delay(200);
@@ -195,6 +197,32 @@ export class MockContentAdapter implements ContentPort {
       }
     }
     throw new Error("Sección de clase no encontrada.");
+  }
+
+  async crearMaterial(
+    classId: string,
+    _seccionId: string,
+    input: { titulo: string; resumen?: string; cuerpo: string },
+  ): Promise<ClassSection> {
+    await delay(200);
+    const clase = this.weeks.flatMap((w) => w.clases).find((c) => c.id === classId);
+    if (!clase) throw new Error("Clase no encontrada.");
+    const bloque: ClassSection = {
+      id: `mat-${Date.now()}-${++this.secuencia}`,
+      titulo: input.titulo,
+      resumen: input.resumen ?? "",
+      cuerpo: input.cuerpo,
+    };
+    clase.secciones.push(bloque);
+    return bloque;
+  }
+
+  async eliminarMaterial(classId: string, materialId: string): Promise<void> {
+    await delay(200);
+    const clase = this.weeks.flatMap((w) => w.clases).find((c) => c.id === classId);
+    const indice = clase?.secciones.findIndex((s) => s.id === materialId) ?? -1;
+    if (!clase || indice < 0) throw new Error("Bloque de material no encontrado.");
+    clase.secciones.splice(indice, 1);
   }
 }
 

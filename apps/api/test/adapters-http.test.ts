@@ -73,6 +73,25 @@ describe("HTTP section and activity adapters", () => {
     assert.equal(calls[1].url, "http://adapter.test/clases/5?seccionId=2");
   });
 
+  it("creates and deletes class material with the active section and propagates server rejections", async () => {
+    const adapter = new HttpContentAdapter(config);
+    const input = { titulo: "Contadores", resumen: "Repaso breve", cuerpo: "Contenido del bloque" };
+    await adapter.crearMaterial("5", "2", input);
+    responseStatus = 204;
+    assert.equal(await adapter.eliminarMaterial("5", "9"), undefined);
+    assert.deepEqual(calls.map(c => [c.url, c.options.method]), [
+      ["http://adapter.test/clases/5/materiales?seccionId=2", "POST"],
+      ["http://adapter.test/clases/5/materiales/9", "DELETE"],
+    ]);
+    assert.equal(calls[0].options.body, JSON.stringify(input));
+    responseStatus = 409;
+    payload = { error: { codigo: "conflicto", mensaje: "Esa sección no es tuya." } };
+    await assert.rejects(
+      adapter.crearMaterial("5", "2", { titulo: "Contadores", cuerpo: "Contenido del bloque" }),
+      /Esa sección no es tuya/,
+    );
+  });
+
   it("submits code with visibility incidents and reads deliveries under session scope", async () => {
     const adapter = new HttpEntregaAdapter(config);
     await adapter.registrarEntrega({

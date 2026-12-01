@@ -126,6 +126,129 @@ export interface PatchMaterial {
   cuerpo?: string;
 }
 
+export interface NuevoMaterial {
+  titulo: string;
+  resumen?: string;
+  cuerpo: string;
+}
+
+/**
+ * Agrega un bloque al final de la sección. El `orden` se calcula dentro de la
+ * transacción y la fila de `secciones` se bloquea primero: dos creaciones
+ * simultáneas sobre la misma clase y sección se serializan y nunca compiten
+ * por `UNIQUE (clase_id, seccion_id, orden)`. El mismo bloqueo comprueba que
+ * la sección sea del docente. El bloque nace sin embedding, así que este
+ * camino no llama al proveedor de vectores.
+ */
+export async function crearMaterial(
+  pool: Pool,
+  params: {
+    claseId: string;
+    seccionId: string;
+    docenteId: string;
+    input: NuevoMaterial;
+  },
+): Promise<BloqueMaterial> {
+  const { claseId, seccionId, docenteId, input } = params;
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const { rowCount: propias } = await client.query(
+      `select id
+         from secciones
+        where id = $1
+          and docente_id = $2
+          for no key update`,
+      [seccionId, docenteId],
+    );
+    if ((propias ?? 0) === 0) {
+      throw errores.noAutorizado("Esa sección no es tuya.");
+    }
+
+    const { rowCount: clases } = await client.query(
+      "select 1 from clases where id = $1",
+      [claseId],
+    );
+    if ((clases ?? 0) === 0) throw errores.noEncontrado("La clase no existe.");
+
+    const { rows: ordenes } = await client.query<{ orden: number }>(
+      `select coalesce(max(orden), 0) + 1 as orden
+         from materiales_clase
+        where clase_id = $1
+          and seccion_id = $2`,
+      [claseId, seccionId],
+    );
+
+    const { rows } = await client.query<BloqueMaterial>(
+      `insert into materiales_clase
+         (clase_id, seccion_id, titulo, resumen, cuerpo, orden, actualizado_por)
+       values ($1, $2, $3, $4, $5, $6, $7)
+       returning ${CAMPOS_BLOQUE}`,
+      [
+        claseId,
+        seccionId,
+        input.titulo,
+        input.resumen ?? "",
+        input.cuerpo,
+        ordenes[0]!.orden,
+        docenteId,
+      ],
+    );
+
+    const creado = rows[0];
+    if (!creado) throw errores.interno();
+
+    await client.query("COMMIT");
+    return creado;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Elimina un bloque. Solo el docente dueño de su sección puede borrarlo; el id
+ * de la clase y el del bloque deben coincidir.
+ */
+export async function eliminarMaterial(
+  pool: Pool,
+  params: {
+    claseId: string;
+    materialId: string;
+    seccionesPermitidas: string[];
+  },
+): Promise<void> {
+  const { claseId, materialId, seccionesPermitidas } = params;
+
+  const { rows: existentes } = await pool.query<{ seccion_id: string }>(
+    `select seccion_id
+       from materiales_clase
+      where id = $1
+        and clase_id = $2`,
+    [materialId, claseId],
+  );
+  const existente = existentes[0];
+  if (!existente) throw errores.noEncontrado("El bloque de material no existe.");
+
+  if (!seccionesPermitidas.includes(existente.seccion_id)) {
+    throw errores.noAutorizado(
+      "Ese material pertenece a una sección que no dictas.",
+    );
+  }
+
+  const { rowCount } = await pool.query(
+    "delete from materiales_clase where id = $1 and clase_id = $2",
+    [materialId, claseId],
+  );
+  if ((rowCount ?? 0) === 0) {
+    throw errores.noEncontrado("El bloque de material no existe.");
+  }
+}
+
 /**
  * Actualiza un bloque de material. Solo el docente dueño de la sección del
  * bloque puede editarlo; el id de la clase y el del bloque deben coincidir.

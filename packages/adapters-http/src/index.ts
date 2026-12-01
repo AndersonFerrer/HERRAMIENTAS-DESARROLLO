@@ -175,6 +175,27 @@ export class HttpContentAdapter implements ContentPort {
       patch,
     );
   }
+
+  crearMaterial(
+    claseId: string,
+    seccionId: string,
+    input: { titulo: string; resumen?: string; cuerpo: string },
+  ): Promise<ClassSection> {
+    return peticion<ClassSection>(
+      this.config,
+      "POST",
+      `/clases/${encodeURIComponent(claseId)}/materiales?seccionId=${encodeURIComponent(seccionId)}`,
+      input,
+    );
+  }
+
+  eliminarMaterial(claseId: string, materialId: string): Promise<void> {
+    return peticion<void>(
+      this.config,
+      "DELETE",
+      `/clases/${encodeURIComponent(claseId)}/materiales/${encodeURIComponent(materialId)}`,
+    );
+  }
 }
 
 export class HttpTutorAdapter implements TutorRagPort {

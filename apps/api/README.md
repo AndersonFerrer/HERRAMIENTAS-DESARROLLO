@@ -62,6 +62,8 @@ Los tests **recrean** `algo_plataforma_test` en cada corrida: no tocan
 | `GET` | `/semanas?seccionId=` | sí | Semanas, clases y materiales; sin parámetro usa la primera sección visible |
 | `GET` | `/clases/:claseId` | sí | Clase con materiales de las secciones visibles |
 | `PUT` | `/clases/:claseId/materiales/:materialId` | docente dueño | Actualiza `titulo`, `resumen` y/o `cuerpo` del bloque |
+| `POST` | `/clases/:claseId/materiales?seccionId=` | docente dueño | Crea un bloque al final de la sección; responde 201 con el bloque |
+| `DELETE` | `/clases/:claseId/materiales/:materialId` | docente dueño | Elimina un bloque de su clase y sección; responde 204 |
 | `POST` | `/runner/run` | sí | Ejecuta `{ codigo, entradas }` y devuelve `{ salidas, errores, exitCode }` |
 | `GET` | `/actividades?seccionId=` | sí | Actividades de secciones visibles; alumnos no ven borradores |
 | `GET` | `/actividades/:id` | sí | Actividad visible con rúbrica; invisible o inexistente responde 404 |
@@ -84,6 +86,25 @@ los errores de validación HTTP conservan el formato de error de la API.
 El frontend usa autenticación, secciones, contenido, actividades, runner y entregas HTTP
 cuando `VITE_BACKEND_URL` está definido. El tutor ya tiene backend real (`POST /tutor/ask`);
 el panel web sigue en mock hasta que su adapter HTTP lo consuma.
+
+### Material de clase
+
+`POST /clases/:claseId/materiales?seccionId=` agrega un bloque al final de la sección
+del docente y responde 201 con `{ id, titulo, resumen, cuerpo }`. Sin `seccionId` usa la
+primera sección de la sesión, igual que `/semanas`; una sección ajena o inexistente
+responde 403 y una clase inexistente 404.
+
+`titulo` (1–160), `resumen` (0–240, opcional) y `cuerpo` (1–20 000) se validan ya
+recortados: título o cuerpo vacíos, o cualquier campo fuera de rango, responden 400
+sin cambiar ninguna fila. `DELETE /clases/:claseId/materiales/:materialId` responde 204
+y exige que el bloque pertenezca a la clase de la ruta y a una sección del docente (un
+bloque de otra clase responde 404 y una sección ajena 403).
+
+El `orden` nuevo es `max(orden) + 1` dentro de la transacción que bloquea la fila de
+`secciones`, así que dos altas simultáneas sobre la misma clase y sección se serializan
+y no chocan con `UNIQUE (clase_id, seccion_id, orden)`. El bloque nace con `embedding`
+y `embedding_modelo` en NULL: guardarlo nunca llama al proveedor de embeddings y el
+tutor lo re-embebe en su siguiente consulta.
 
 ### Actividades y aislamiento por sección
 
@@ -243,8 +264,9 @@ se embebe es el mismo que indexa el GIN: `titulo + resumen + cuerpo`.
   siendo léxica y `POST /tutor/ask` responde igual; los errores de embeddings se
   sanean y se descartan. Si el material no tiene vector, no entra al ranking vectorial.
 - **Auto-curación:** al editar un bloque (`PUT /clases/:claseId/materiales/:materialId`)
-  su embedding se invalida en la misma sentencia (`embedding = null`), sin llamar al
-  proveedor desde el guardado del docente. La siguiente consulta del tutor re-embebe
+  su embedding se invalida en la misma sentencia (`embedding = null`), y al crear uno
+  (`POST /clases/:claseId/materiales`) nace sin vector: ningún guardado del docente
+  llama al proveedor. La siguiente consulta del tutor re-embebe
   hasta 10 materiales pendientes de la sección antes de buscar.
 - **Backfill completo:** `pnpm --filter api embeddings:backfill` embebe en lotes todo lo
   que no tenga vector o tenga un `embedding_modelo` distinto al configurado, e imprime
