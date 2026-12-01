@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "chosen": "05-material-seccion.html",
+  "handoffs": {
+    "04-seccion-hub.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-01T04:33:42.172Z",
+      "startedAt": null,
+      "implementedAt": "2026-12-01T04:33:42.172Z",
+      "note": "Hub de sección implementado: código y horario editables con el 409 inline, nómina de sólo lectura, atajos a Material/Notas/Actividades con conteos reales y estado del material por semana. Sin «Nuevo bloque» porque ningún puerto crea bloques."
+    },
+    "05-material-seccion.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-01T04:33:46.760Z",
+      "startedAt": null,
+      "implementedAt": "2026-12-01T04:33:46.760Z",
+      "note": "Material como página propia en /docente/secciones/:seccionId/material: árbol de semanas y clases con búsqueda, editor por bloque con getClass/updateClassSection y estado de guardado independiente, sección activa declarada y redirección si la URL no coincide. Build OK, detector [], suite 185/185."
+    }
+  }
+}
