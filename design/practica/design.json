@@ -1,0 +1,28 @@
+{
+  "title": "Práctica: editor y consola",
+  "brief": "Pantalla de práctica: escribir pseudocódigo, dar entradas, ejecutar contra el intérprete real y leer salidas y errores con número de línea, con el tutor a mano. Continúa el shell aprobado y el lenguaje del panel (mono para código y datos, divisores de 1px, un solo acento).",
+  "feature": "odd/tasks/rediseno-ui.md",
+  "artboards": [
+    {
+      "file": "01-editor-consola-paralelo.html",
+      "title": "Editor y consola en paralelo",
+      "tradeoff": "Código a la izquierda y las tres fases apiladas a la derecha: se ve el efecto de cada ejecución sin cambiar de contexto. El tutor queda como barra al pie, con menos espacio para respuestas largas.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-consola-franjas.html",
+      "title": "Consola al pie en tres franjas",
+      "tradeoff": "Código a todo el ancho y entradas, salidas y errores en tres columnas debajo: la comparación entre fases es inmediata. El tutor ocupa un costado y compite con el ancho del editor.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-editor-pestanas.html",
+      "title": "Editor protagonista con pestañas",
+      "tradeoff": "El código manda y la consola cambia por pestañas con contadores; el tutor se invoca desde la barra. Máxima altura para escribir, pero entradas y salidas no se ven a la vez.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
