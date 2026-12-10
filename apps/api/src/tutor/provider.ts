@@ -1,3 +1,4 @@
+import OpenAI from "openai";
 import { errores } from "../errors.js";
 import type { Expediente } from "./expediente.js";
 
@@ -60,63 +61,95 @@ const SISTEMA = [
 ].join("\n");
 
 /**
- * Implementación sobre la Responses API (`POST /responses`) con `fetch` global:
- * sin SDK ni dependencias nuevas. Timeout con `AbortSignal.timeout(OPENAI_TIMEOUT_MS)`.
+ * Implementación sobre la Responses API con el paquete oficial `openai`.
+ * `maxRetries: 0` mantiene el comportamiento previo (un fallo se reporta al
+ * instante, sin reintentos ocultos) y `timeout` conserva `OPENAI_TIMEOUT_MS`.
  *
  * No se envía `temperature` ni otros parámetros de muestreo: los modelos nuevos
  * rechazan valores distintos del default (400 unsupported_value con temperature 0.2).
  * `store: false` evita que el material del curso quede guardado en el proveedor.
  *
- * La clave vive solo en la cabecera de la petición: cualquier error que se
- * propague pasa por `sanear`, que la borra y descarta las cabeceras.
+ * La clave vive solo dentro del cliente: cualquier error que se propague pasa
+ * por `sanear`, que la borra y descarta las cabeceras.
  */
 export function crearTutorOpenAI(
   opciones: OpenAIProviderOptions,
 ): TutorProvider {
-  const url = `${opciones.baseUrl.replace(/\/+$/, "")}/responses`;
   const { apiKey, model, timeoutMs } = opciones;
+  const client = new OpenAI({
+    apiKey,
+    baseURL: opciones.baseUrl,
+    timeout: timeoutMs,
+    maxRetries: 0,
+    // El SDK, en nivel debug, imprime el cuerpo crudo del proveedor; un 502 en
+    // HTML puede repetir la cabecera con la clave. Nunca se registra nada.
+    logLevel: "off",
+  });
   const sanear = (texto: string): string => sanearMensaje(texto, apiKey);
 
   return {
     async responder(prompt) {
-      let respuesta: Response;
+      let respuesta: OpenAI.Responses.Response;
       try {
-        respuesta = await fetch(url, {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            model,
-            instructions: SISTEMA,
-            input: mensajeUsuario(prompt),
-            store: false,
-          }),
-          signal: AbortSignal.timeout(timeoutMs),
+        respuesta = await client.responses.create({
+          model,
+          instructions: SISTEMA,
+          input: mensajeUsuario(prompt),
+          store: false,
         });
       } catch (error) {
-        throw errores.servicioNoDisponible(
-          `No pudimos contactar al proveedor del tutor (${sanear(describirFallo(error, apiKey))}). Revisa OPENAI_BASE_URL y OPENAI_TIMEOUT_MS.`,
-        );
+        throw errorDeProveedor(error, apiKey, "del tutor");
       }
 
-      if (!respuesta.ok) {
-        const detalle = sanear(await detalleError(respuesta, apiKey));
-        throw errores.servicioNoDisponible(
-          `El proveedor del tutor respondió ${respuesta.status}${detalle ? ` (${detalle})` : ""}. Revisa OPENAI_API_KEY, OPENAI_MODEL y OPENAI_BASE_URL.`,
-        );
-      }
-
-      const texto = await leerRespuesta(respuesta, apiKey);
+      const texto = leerTexto(respuesta, apiKey);
       if (texto.length === 0) {
         throw errores.servicioNoDisponible(
-          "El proveedor del tutor respondió sin contenido utilizable. Revisa OPENAI_MODEL.",
+          `El proveedor del tutor respondió sin contenido utilizable. Revisa OPENAI_MODEL.`,
         );
       }
       return texto;
     },
   };
+}
+
+/**
+ * Traduce un error del SDK a `servicio_no_disponible` con el mismo contrato que
+ * el resto de la API: nunca arrastra la clave ni el marcado del proveedor.
+ */
+export function errorDeProveedor(
+  error: unknown,
+  apiKey: string,
+  sujeto: "del tutor" | "de embeddings",
+): Error {
+  const sanear = (texto: string): string => sanearMensaje(texto, apiKey);
+
+  if (error instanceof OpenAI.APIConnectionTimeoutError) {
+    return errores.servicioNoDisponible(
+      `No pudimos contactar al proveedor ${sujeto} (tiempo de espera agotado). Revisa OPENAI_BASE_URL y OPENAI_TIMEOUT_MS.`,
+    );
+  }
+  if (error instanceof OpenAI.APIConnectionError) {
+    return errores.servicioNoDisponible(
+      `No pudimos contactar al proveedor ${sujeto} (fallo de red). Revisa OPENAI_BASE_URL y OPENAI_TIMEOUT_MS.`,
+    );
+  }
+  if (error instanceof OpenAI.APIError && typeof error.status === "number") {
+    const detalle = [error.code, error.type, error.message]
+      .filter((pieza): pieza is string => typeof pieza === "string" && pieza.length > 0)
+      .join(": ");
+    return errores.servicioNoDisponible(
+      `El proveedor ${sujeto} respondió ${error.status}${detalle ? ` (${sanear(detalle)})` : ""}. Revisa OPENAI_API_KEY, OPENAI_MODEL y OPENAI_BASE_URL.`,
+    );
+  }
+  if (error instanceof TypeError || error instanceof SyntaxError) {
+    // El SDK lanza TypeError/SyntaxError cuando el 200 no se puede interpretar como JSON.
+    return errores.servicioNoDisponible(
+      `El proveedor ${sujeto} respondió sin contenido utilizable. Revisa OPENAI_MODEL.`,
+    );
+  }
+  return errores.servicioNoDisponible(
+    `El proveedor ${sujeto} falló (${sanear(describirFallo(error, apiKey))}).`,
+  );
 }
 
 function mensajeUsuario(prompt: TutorPrompt): string {
@@ -222,72 +255,27 @@ export function bloqueExpediente(expediente: Expediente): string {
   return lineas.join("\n");
 }
 
-async function leerRespuesta(
-  respuesta: Response,
+function leerTexto(
+  respuesta: OpenAI.Responses.Response,
   apiKey: string,
-): Promise<string> {
-  let datos: unknown;
-  try {
-    datos = await respuesta.json();
-  } catch {
-    return "";
-  }
-
-  const salida = datos as {
-    output?: Array<{
-      type?: string;
-      content?: Array<{ type?: string; text?: unknown }>;
-    }>;
-    output_text?: unknown;
-  };
-
+): string {
   const textos: string[] = [];
-  for (const item of salida?.output ?? []) {
-    if (item?.type !== "message") continue;
+  for (const item of respuesta.output ?? []) {
+    if (item.type !== "message") continue;
     for (const parte of item.content ?? []) {
-      if (parte?.type === "output_text" && typeof parte.text === "string") {
+      if (parte.type === "output_text" && typeof parte.text === "string") {
         textos.push(parte.text);
       }
     }
   }
-  if (textos.length === 0 && typeof salida?.output_text === "string") {
-    textos.push(salida.output_text);
+  if (textos.length === 0 && typeof respuesta.output_text === "string") {
+    textos.push(respuesta.output_text);
   }
 
   const contenido = textos.join("\n").trim();
   if (contenido.length === 0) return "";
   return redactarSecreto(contenido, apiKey);
 }
-
-/** Extrae solo `error.code` y `error.message` del proveedor, ya saneados. */
-export async function detalleError(
-  respuesta: Response,
-  apiKey: string,
-): Promise<string> {
-  let bruto: string;
-  try {
-    bruto = await respuesta.text();
-  } catch {
-    return "";
-  }
-
-  const piezas: string[] = [];
-  try {
-    const datos = JSON.parse(bruto) as {
-      error?: { code?: unknown; message?: unknown; type?: unknown };
-    };
-    const error = datos?.error;
-    if (typeof error?.code === "string") piezas.push(error.code);
-    if (typeof error?.type === "string") piezas.push(error.type);
-    if (typeof error?.message === "string") piezas.push(error.message);
-  } catch {
-    piezas.push(bruto);
-  }
-
-  return piezas.join(": ");
-}
-
-/** Motivo del fallo de red, sin cabeceras ni credenciales. */
 export function describirFallo(error: unknown, apiKey: string): string {
   const nombre = (error as { name?: unknown })?.name;
   if (nombre === "TimeoutError" || nombre === "AbortError") {

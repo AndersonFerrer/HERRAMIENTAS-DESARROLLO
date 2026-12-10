@@ -1,10 +1,7 @@
+import OpenAI from "openai";
 import type { Pool } from "pg";
 import { errores } from "../errors.js";
-import {
-  describirFallo,
-  detalleError,
-  sanearMensaje,
-} from "./provider.js";
+import { errorDeProveedor } from "./provider.js";
 
 /**
  * Dimensión fija del vector. Debe coincidir exactamente con la columna
@@ -48,51 +45,68 @@ export interface OpenAIEmbedderOptions {
 const TEXTO_EMBEBIBLE = "m.titulo || ' ' || m.resumen || ' ' || m.cuerpo";
 
 /**
- * Implementación sobre `POST {OPENAI_BASE_URL}/embeddings` con `fetch` global:
- * sin SDK ni dependencias nuevas. `input` va como arreglo para gastar una sola
- * petición por lote y `AbortSignal.timeout` corta las esperas.
+ * Implementación sobre embeddings con el paquete oficial `openai`.
+ * `encoding_format: "float"` fuerza arreglos numéricos (el SDK pide `base64`
+ * por defecto), así no hay que decodificar nada. `maxRetries: 0` reporta el
+ * fallo al instante y `timeout` conserva `OPENAI_TIMEOUT_MS`.
  *
- * La clave vive solo en la cabecera; cualquier error se sanea con las mismas
- * funciones que `provider.ts` (borra la clave y descarta las cabeceras). La
- * respuesta se valida antes de devolverla: cantidad, dimensión y finitud.
+ * La clave vive solo dentro del cliente; cualquier error se sanea con las
+ * mismas funciones que `provider.ts` (borra la clave y descarta cabeceras).
+ * La respuesta se valida antes de devolverla: cantidad, dimensión y finitud.
  */
 export function crearEmbedderOpenAI(
   opciones: OpenAIEmbedderOptions,
 ): Embedder {
-  const url = `${opciones.baseUrl.replace(/\/+$/, "")}/embeddings`;
   const { apiKey, model, timeoutMs } = opciones;
-  const sanear = (texto: string): string => sanearMensaje(texto, apiKey);
+  const client = new OpenAI({
+    apiKey,
+    baseURL: opciones.baseUrl,
+    timeout: timeoutMs,
+    maxRetries: 0,
+    // Igual que el tutor: ningún cuerpo del proveedor (que puede repetir la
+    // clave en un error en HTML) llega a los logs del SDK.
+    logLevel: "off",
+  });
 
   return {
     modelo: model,
     async embeber(textos) {
       if (textos.length === 0) return [];
 
-      let respuesta: Response;
+      let respuesta: OpenAI.Embeddings.CreateEmbeddingResponse;
       try {
-        respuesta = await fetch(url, {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({ model, input: textos }),
-          signal: AbortSignal.timeout(timeoutMs),
+        respuesta = await client.embeddings.create({
+          model,
+          input: textos,
+          encoding_format: "float",
         });
       } catch (error) {
+        throw errorDeProveedor(error, apiKey, "de embeddings");
+      }
+
+      // El SDK devuelve el cuerpo tal cual si el 200 no es JSON: `data` puede
+      // faltar o traer vectores nulos. Se valida antes de tocar nada y se
+      // responde 503 con el mismo contrato que el resto de la API.
+      const datos = (respuesta as { data?: unknown }).data;
+      if (!Array.isArray(datos)) {
         throw errores.servicioNoDisponible(
-          `No pudimos contactar al proveedor de embeddings (${sanear(describirFallo(error, apiKey))}). Revisa OPENAI_BASE_URL y OPENAI_TIMEOUT_MS.`,
+          "El proveedor de embeddings respondió sin la lista `data`. Revisa OPENAI_BASE_URL.",
         );
       }
 
-      if (!respuesta.ok) {
-        const detalle = sanear(await detalleError(respuesta, apiKey));
-        throw errores.servicioNoDisponible(
-          `El proveedor de embeddings respondió ${respuesta.status}${detalle ? ` (${detalle})` : ""}. Revisa OPENAI_API_KEY y OPENAI_EMBEDDING_MODEL.`,
-        );
-      }
-
-      const vectores = await leerVectores(respuesta);
+      const vectores = datos
+        .map((entrada, posicion) => {
+          const item = entrada as { index?: unknown; embedding?: unknown };
+          const indice = typeof item.index === "number" ? item.index : posicion;
+          const vector = Array.isArray(item.embedding)
+            ? item.embedding.map((valor) =>
+                typeof valor === "number" ? valor : Number.NaN,
+              )
+            : [];
+          return { indice, vector };
+        })
+        .sort((a, b) => a.indice - b.indice)
+        .map((entrada) => entrada.vector);
       validarVectores(vectores, textos.length);
       return vectores;
     },
@@ -198,40 +212,4 @@ function validarVectores(vectores: number[][], esperados: number): void {
 function limiteDeCorrida(limite: number | undefined): number {
   if (limite === undefined) return LIMITE_PENDIENTES;
   return Number.isInteger(limite) && limite > 0 ? limite : LIMITE_PENDIENTES;
-}
-
-/** `{ data: [{ index, embedding }] }`, ordenado por `index` como pide la API. */
-async function leerVectores(respuesta: Response): Promise<number[][]> {
-  let datos: unknown;
-  try {
-    datos = await respuesta.json();
-  } catch {
-    throw errores.servicioNoDisponible(
-      "El proveedor de embeddings respondió algo que no es JSON. Revisa OPENAI_BASE_URL.",
-    );
-  }
-
-  const lista = (datos as { data?: unknown })?.data;
-  if (!Array.isArray(lista)) {
-    throw errores.servicioNoDisponible(
-      "El proveedor de embeddings respondió sin la lista `data`. Revisa OPENAI_BASE_URL.",
-    );
-  }
-
-  return lista
-    .map((item, posicion) => {
-      const indice =
-        typeof (item as { index?: unknown })?.index === "number"
-          ? (item as { index: number }).index
-          : posicion;
-      const embedding = (item as { embedding?: unknown })?.embedding;
-      const vector = Array.isArray(embedding)
-        ? embedding.map((valor) =>
-            typeof valor === "number" ? valor : Number.NaN,
-          )
-        : [];
-      return { indice, vector };
-    })
-    .sort((a, b) => a.indice - b.indice)
-    .map((entrada) => entrada.vector);
 }

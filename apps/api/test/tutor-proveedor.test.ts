@@ -51,11 +51,20 @@ function responderCon(
     llamadas.push({
       url: String(url),
       cuerpo: JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>,
-      cabeceras: (init?.headers ?? {}) as Record<string, string>,
+      cabeceras: cabecerasDe(init),
     });
     return respuesta();
   }) as unknown as typeof fetch;
   return llamadas;
+}
+
+/** El SDK envía un `Headers`, no un objeto plano. */
+function cabecerasDe(init?: RequestInit): Record<string, string> {
+  const salida: Record<string, string> = {};
+  new Headers(init?.headers).forEach((valor, nombre) => {
+    salida[nombre] = valor;
+  });
+  return salida;
 }
 
 function exito(texto: string): Response {
@@ -175,5 +184,20 @@ describe("proveedor del tutor: contrato y saneo", () => {
       assert.equal((error as { statusCode: number }).statusCode, 503);
       return true;
     });
+  });
+
+  it("no reintenta cuando el proveedor responde 500 (maxRetries 0)", async () => {
+    const llamadas = responderCon(() =>
+      Response.json(
+        { error: { message: "boom", code: "server_error" } },
+        { status: 500 },
+      ),
+    );
+
+    await assert.rejects(proveedor().responder(prompt), (error: unknown) => {
+      assert.equal((error as { statusCode: number }).statusCode, 503);
+      return true;
+    });
+    assert.equal(llamadas.length, 1, "sin reintentos ocultos");
   });
 });
