@@ -1,8 +1,10 @@
-import { useId, useRef, useState } from "react";
-import type { UIEvent } from "react";
+import { useId, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent, UIEvent } from "react";
 import { Eraser, Play } from "lucide-react";
 import type { RunResult } from "@algo/ports";
 import { useServices } from "../../app/service-context";
+import { tokenizar } from "../../lib/pseudocodigo";
+import { TokensCodigo } from "./CodigoPseInt";
 
 export const PLANTILLA_BASE = `Algoritmo MiPrograma
   // Escribe tu solución con el perfil PSeInt del curso
@@ -61,8 +63,11 @@ export default function PseudocodeEditor({
   const [error, setError] = useState<string | null>(null);
   const id = useId();
   const gutterRef = useRef<HTMLDivElement>(null);
+  const resaltadoRef = useRef<HTMLPreElement>(null);
+  const areaRef = useRef<HTMLTextAreaElement>(null);
 
   const lineas = codigo.split("\n").length;
+  const tokens = useMemo(() => tokenizar(codigo), [codigo]);
   const entradas = leerEntradas(entradasTexto);
 
   async function ejecutar() {
@@ -83,9 +88,34 @@ export default function PseudocodeEditor({
     setError(null);
   }
 
-  /** El gutter no hace scroll horizontal: solo acompaña el vertical del código. */
-  function sincronizarGutter(evento: UIEvent<HTMLTextAreaElement>) {
-    if (gutterRef.current) gutterRef.current.scrollTop = evento.currentTarget.scrollTop;
+  /**
+   * El gutter y la capa resaltada no tienen scroll propio: acompañan al textarea
+   * en ambos ejes para que el color quede exactamente debajo del texto.
+   */
+  function sincronizarScroll(evento: UIEvent<HTMLTextAreaElement>) {
+    const area = evento.currentTarget;
+    if (gutterRef.current) gutterRef.current.scrollTop = area.scrollTop;
+    if (resaltadoRef.current) {
+      resaltadoRef.current.scrollTop = area.scrollTop;
+      resaltadoRef.current.scrollLeft = area.scrollLeft;
+    }
+  }
+
+  /** `Tab` inserta dos espacios como en un editor; no saca el foco del código. */
+  function alPresionarTecla(evento: KeyboardEvent<HTMLTextAreaElement>) {
+    if (evento.key !== "Tab" || evento.shiftKey) return;
+    evento.preventDefault();
+    const area = evento.currentTarget;
+    const inicio = area.selectionStart;
+    const fin = area.selectionEnd;
+    const siguiente = `${codigo.slice(0, inicio)}  ${codigo.slice(fin)}`;
+    setCodigo(siguiente);
+    requestAnimationFrame(() => {
+      const actual = areaRef.current;
+      if (!actual) return;
+      actual.selectionStart = inicio + 2;
+      actual.selectionEnd = inicio + 2;
+    });
   }
 
   return (
@@ -135,16 +165,28 @@ export default function PseudocodeEditor({
               <span key={i}>{i + 1}</span>
             ))}
           </div>
-          <textarea
-            className="block w-full resize-y overflow-auto border-0 bg-transparent px-3 py-3 font-mono text-sm leading-[1.75] text-ink [tab-size:2] outline-none focus-visible:outline-2 focus-visible:[outline-offset:-2px] focus-visible:outline-accent"
-            value={codigo}
-            onChange={(e) => setCodigo(e.target.value)}
-            onScroll={sincronizarGutter}
-            wrap="off"
-            spellCheck={false}
-            rows={Math.max(lineas + 2, 12)}
-            aria-label="Código pseudocódigo"
-          />
+          <div className="relative min-w-0">
+            {/* Capa pintada: el textarea va encima con el texto transparente y el mismo padding. */}
+            <pre
+              ref={resaltadoRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden px-3 py-3 font-mono text-sm leading-[1.75] whitespace-pre [tab-size:2]"
+            >
+              <TokensCodigo tokens={tokens} />
+            </pre>
+            <textarea
+              ref={areaRef}
+              className="relative block w-full resize-y overflow-auto border-0 bg-transparent px-3 py-3 font-mono text-sm leading-[1.75] text-transparent caret-ink [tab-size:2] selection:bg-accent/25 outline-none focus-visible:outline-2 focus-visible:[outline-offset:-2px] focus-visible:outline-accent"
+              value={codigo}
+              onChange={(e) => setCodigo(e.target.value)}
+              onScroll={sincronizarScroll}
+              onKeyDown={alPresionarTecla}
+              wrap="off"
+              spellCheck={false}
+              rows={Math.max(lineas + 2, 12)}
+              aria-label="Código pseudocódigo"
+            />
+          </div>
         </div>
       </section>
 
@@ -170,8 +212,8 @@ export default function PseudocodeEditor({
           aria-label="Entradas del programa"
         />
         <p className={PISTA}>
-          No ejecuta arreglos, subalgoritmos ni recursividad: esos ejercicios se entregan sin
-          ejecutar.
+          El intérprete exige declarar cada variable con Definir y aplica su tipo; también ejecuta
+          arreglos, subprocesos, funciones y recursividad.
         </p>
       </section>
 
