@@ -405,27 +405,28 @@ FinAlgoritmo`,
 });
 
 describe("frontera del subconjunto: los mensajes dicen la verdad", () => {
-  it("explica que los subalgoritmos no se ejecutan en vez de pedir Algoritmo", () => {
-    const mensaje = error(`Funcion mayor(a, b)
-  Retornar a
-FinFuncion`);
-    assert.match(mensaje, /subalgoritmos/i);
-    assert.doesNotMatch(mensaje, /debe iniciar con Algoritmo/i);
+  it("un subalgoritmo sin Algoritmo principal lo explica", () => {
+    const mensaje = error(`SubProceso saludar()
+  Escribir "hola"
+FinSubProceso`);
+    assert.match(mensaje, /Algoritmo principal/i);
   });
 
-  it("nombra los arreglos cuando aparece un corchete", () => {
+  it("exige declarar el arreglo antes de Dimension", () => {
     const mensaje = error(`Algoritmo ConArreglo
   Dimension n[3]
 FinAlgoritmo`);
-    assert.match(mensaje, /arreglos/i);
+    assert.match(mensaje, /no está declarada/i);
+    assert.match(mensaje, /Definir n/i);
   });
 
-  it("nombra la función pedida y lista las disponibles", () => {
-    const mensaje = error(`Algoritmo ConSubCadena
+  it("ya ejecuta SubCadena y el resto de funciones integradas", () => {
+    assert.deepEqual(
+      salida(`Algoritmo ConSubCadena
   Escribir SubCadena("hola", 1, 2)
-FinAlgoritmo`);
-    assert.match(mensaje, /subcadena/i);
-    assert.match(mensaje, /Longitud/);
+FinAlgoritmo`),
+      ["ho"],
+    );
   });
 
   it("sugiere separar SiNo del cuerpo cuando van en la misma línea", () => {

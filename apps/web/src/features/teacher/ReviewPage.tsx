@@ -11,6 +11,7 @@ import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
 import { useTeacherSection } from "../../app/teacher-section";
 import { fechaHora } from "../../lib/fechas";
+import CodigoPseInt from "../practice/CodigoPseInt";
 
 const SUPERFICIE =
   "overflow-hidden rounded-card border border-border bg-surface shadow-[0_12px_28px_-18px_rgba(15,23,42,0.25)]";
@@ -146,9 +147,10 @@ function NotasForm({
       <div className="grid min-w-0 gap-1.5 border-t border-border px-4 py-3">
         <span className={ETIQUETA}>Código entregado</span>
         {/* El código ancho se desplaza dentro de su bloque: la página nunca se mueve de lado. */}
-        <pre className="m-0 max-h-[22rem] min-w-0 overflow-auto rounded-[10px] border border-border bg-canvas p-3 font-mono text-[0.72rem] leading-[1.7] whitespace-pre text-ink">
-          {entrega.codigo}
-        </pre>
+        <CodigoPseInt
+          codigo={entrega.codigo}
+          className="max-h-[22rem] min-w-0 overflow-auto bg-canvas p-3 text-[0.72rem]"
+        />
 
         {incidencias.length > 0 ? (
           <details className="mt-1 min-w-0">

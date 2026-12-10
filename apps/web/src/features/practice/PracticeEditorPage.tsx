@@ -11,6 +11,7 @@ import PseudocodeEditor from "./PseudocodeEditor";
 
 const PLANTILLA_PROMEDIOS = `Algoritmo Promedio3
   // Lee 3 notas y escribe el promedio
+  Definir n1, n2, n3, promedio Como Real
   Escribir "Ingresa nota 1"
   Leer n1
   Escribir "Ingresa nota 2"
@@ -138,8 +139,8 @@ export default function PracticeEditorPage() {
               ))}
             </dl>
             <p className="m-0 border-t border-border pt-2 text-[0.78rem] leading-[1.55] text-steel">
-              No ejecuta arreglos, subalgoritmos ni recursividad: esos ejercicios se entregan sin
-              ejecutar.
+              El intérprete es estricto: declara cada variable con Definir antes de usarla. También
+              ejecuta condicionales, bucles, arreglos, subprocesos, funciones y recursividad.
             </p>
           </section>
         </div>

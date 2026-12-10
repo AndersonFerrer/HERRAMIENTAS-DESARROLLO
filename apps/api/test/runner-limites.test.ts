@@ -3,8 +3,11 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { LIMITES_RUNNER } from "../../../packages/ports/src/index.ts";
 import {
+  LIMITE_ARREGLO,
+  LIMITE_CARACTERES_SALIDA,
   LIMITE_ENTRADAS,
   LIMITE_PASOS,
+  LIMITE_PROFUNDIDAD,
   LIMITE_SALIDAS,
 } from "../src/runner/interprete.js";
 
@@ -31,6 +34,9 @@ describe("límites del runner — paridad entre ports y API", () => {
     assert.equal(LIMITES_RUNNER.maxPasos, LIMITE_PASOS);
     assert.equal(LIMITES_RUNNER.maxLineasSalida, LIMITE_SALIDAS);
     assert.equal(LIMITES_RUNNER.maxEntradas, LIMITE_ENTRADAS);
+    assert.equal(LIMITES_RUNNER.maxProfundidad, LIMITE_PROFUNDIDAD);
+    assert.equal(LIMITES_RUNNER.maxElementosArreglo, LIMITE_ARREGLO);
+    assert.equal(LIMITES_RUNNER.maxCaracteresSalida, LIMITE_CARACTERES_SALIDA);
   });
 
   it("código y entradas igualan los límites del esquema de la ruta", () => {

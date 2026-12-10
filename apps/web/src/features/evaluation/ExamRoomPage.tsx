@@ -9,7 +9,7 @@ import { estaVencida, fechaHora, hora } from "../../lib/fechas";
 import PseudocodeEditor from "../practice/PseudocodeEditor";
 
 const PLANTILLA_EXAMEN = `Algoritmo Examen
-  // Lee los datos, procesa y reporta con Escribir
+  // Declara tus variables con Definir antes de usarlas
   Escribir "Tu solución aquí"
 FinAlgoritmo`;
 

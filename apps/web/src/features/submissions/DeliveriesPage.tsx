@@ -5,6 +5,7 @@ import type { AssignmentType, EntregaResumen } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
 import { fechaHora } from "../../lib/fechas";
+import CodigoPseInt from "../practice/CodigoPseInt";
 
 const TIPO: Record<AssignmentType, string> = {
   practica: "Práctica",
@@ -169,9 +170,10 @@ export default function DeliveriesPage() {
                   <summary className="w-fit cursor-pointer font-mono text-[0.68rem] text-accent-strong">
                     Ver el código entregado
                   </summary>
-                  <pre className="mt-2 max-h-[22rem] overflow-auto rounded-[10px] border border-border bg-canvas p-3 font-mono text-[0.72rem] leading-[1.7] text-ink">
-                    {entrega.codigo}
-                  </pre>
+                  <CodigoPseInt
+                    codigo={entrega.codigo}
+                    className="mt-2 max-h-[22rem] overflow-auto bg-canvas p-3 text-[0.72rem]"
+                  />
                 </details>
               </li>
             );

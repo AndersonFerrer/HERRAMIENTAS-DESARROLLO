@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import type { ClassSection, CourseClass, Week } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
+import CodigoPseInt from "../practice/CodigoPseInt";
 import TutorPanel from "./TutorPanel";
 
 /** El título real de la semana ya empieza con "Semana 4 — "; en 236px el número va aparte. */
@@ -190,9 +191,10 @@ export default function ClassReaderPage() {
               </p>
             )}
             {esCodigo(bloque) ? (
-              <pre className="m-0 overflow-x-auto rounded-[10px] border border-border bg-ink/[0.04] px-4 py-3.5 font-mono text-[0.78rem] leading-[1.7] text-ink">
-                {bloque.cuerpo}
-              </pre>
+              <CodigoPseInt
+                codigo={bloque.cuerpo}
+                className="overflow-x-auto bg-ink/[0.04] px-4 py-3.5 text-[0.78rem]"
+              />
             ) : (
               <p className="m-0 max-w-[65ch] whitespace-pre-line text-[0.9rem] leading-[1.7] text-steel">
                 {bloque.cuerpo}

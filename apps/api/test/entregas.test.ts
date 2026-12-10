@@ -310,4 +310,75 @@ describe("real entregas, calificaciones e incidencias", () => {
     assert.equal(nota.statusCode, 200, nota.body);
     assert.equal(nota.json().notaFinal, 2);
   });
+
+  it("guarda y devuelve el código byte a byte en todas las lecturas", async () => {
+    const actividad = await crearActividad({ titulo: "Ida y vuelta del código" });
+    // Multilínea, CRLF, tabulador, tildes, emoji, comillas, <, >, & y espacios finales.
+    const codigo = [
+      "Algoritmo IdaVuelta",
+      "  Definir nombre Como Cadena",
+      "\tDefinir nota Como Real // pestaña y comentario",
+      "  nombre <- \"Ana & <Luis>\"",
+      "  nota <- 18.5",
+      "  Escribir 'Hola ', nombre, \" -> \", nota",
+      "  // áéíóú ñ 😀   ",
+      "FinAlgoritmo",
+      "",
+    ].join("\r\n");
+    const codigoNuevo = codigo.replace("18.5", "20").replace("IdaVuelta", "IdaVuelta2");
+
+    const creada = await entregar(actividad.id, codigo);
+    assert.equal(creada.statusCode, 201, creada.body);
+    const guardada = creada.json();
+    const id = guardada.id as string;
+    assert.equal(guardada.codigo, codigo, "la respuesta del POST conserva el código");
+
+    const mias = await request("GET", "/entregas/mias", student);
+    assert.equal(mias.statusCode, 200, mias.body);
+    assert.equal(
+      (mias.json() as Array<{ id: string; codigo: string }>).find((e) => e.id === id)?.codigo,
+      codigo,
+      "la lista del alumno conserva el código",
+    );
+
+    const detalleAlumno = await request("GET", `/entregas/${id}`, student);
+    assert.equal(detalleAlumno.statusCode, 200, detalleAlumno.body);
+    assert.equal(detalleAlumno.json().codigo, codigo, "el detalle del alumno conserva el código");
+
+    const listaDocente = await request("GET", "/entregas?seccionId=1", teacher);
+    assert.equal(listaDocente.statusCode, 200, listaDocente.body);
+    assert.equal(
+      (listaDocente.json() as Array<{ id: string; codigo: string }>).find((e) => e.id === id)?.codigo,
+      codigo,
+      "la lista del docente conserva el código",
+    );
+
+    const detalleDocente = await request("GET", `/entregas/${id}`, teacher);
+    assert.equal(detalleDocente.statusCode, 200, detalleDocente.body);
+    assert.equal(detalleDocente.json().codigo, codigo, "el detalle del docente conserva el código");
+
+    const { rows } = await pool.query<{ codigo: string }>(
+      "select codigo from entregas where id = $1",
+      [id],
+    );
+    assert.equal(rows[0]?.codigo, codigo, "la base guarda el texto exacto");
+
+    const reentrega = await entregar(actividad.id, codigoNuevo);
+    assert.equal(reentrega.statusCode, 201, reentrega.body);
+    assert.equal(reentrega.json().id, id, "la re-entrega reutiliza la misma fila");
+    assert.equal(reentrega.json().codigo, codigoNuevo);
+
+    const calificada = await request("PUT", `/entregas/${id}/calificacion`, teacher, {
+      detalleRubrica: actividad.rubrica.map((criterio) => ({
+        criterioId: criterio.id,
+        puntaje: 1,
+      })),
+    });
+    assert.equal(calificada.statusCode, 200, calificada.body);
+    assert.equal(calificada.json().codigo, codigoNuevo, "calificar no toca el código");
+
+    const despues = await request("GET", `/entregas/${id}`, student);
+    assert.equal(despues.statusCode, 200, despues.body);
+    assert.equal(despues.json().codigo, codigoNuevo, "la lectura posterior conserva el código");
+  });
 });
