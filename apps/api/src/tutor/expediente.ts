@@ -13,6 +13,8 @@ export const TOPE_EXPEDIENTE = 10;
 
 /** Actividad visible sin entrega del alumno. */
 export interface FilaPendiente {
+  /** `actividades.id`: permite enlazar la actividad concreta desde una cita. */
+  actividadId: string;
   titulo: string;
   tipo: TipoActividad;
   /** ISO 8601 de `actividades.ventana_fin`. */
@@ -23,6 +25,8 @@ export interface FilaPendiente {
 
 /** Entrega propia del alumno, con su nota final si ya se calificó. */
 export interface FilaNota {
+  /** `actividades.id` de la entrega. */
+  actividadId: string;
   titulo: string;
   tipo: TipoActividad;
   /** ISO 8601 de `entregas.entregado_en`. */
@@ -35,6 +39,8 @@ export interface FilaNota {
 
 /** Actividad de tipo `practica` con el estado de entrega del alumno. */
 export interface FilaPractica {
+  /** `actividades.id` de la práctica. */
+  actividadId: string;
   titulo: string;
   /** Vencimiento de la ventana (ISO 8601), igual que en `pendientes`. */
   ventanaFin: string;
@@ -64,6 +70,7 @@ export interface ExpedienteParams {
 }
 
 interface FilaPendienteCruda {
+  actividadId: string;
   titulo: string;
   tipo: TipoActividad;
   ventanaFin: Date;
@@ -72,6 +79,7 @@ interface FilaPendienteCruda {
 }
 
 interface FilaNotaCruda {
+  actividadId: string;
   titulo: string;
   tipo: TipoActividad;
   entregadoEn: Date;
@@ -82,6 +90,7 @@ interface FilaNotaCruda {
 }
 
 interface FilaPracticaCruda {
+  actividadId: string;
   titulo: string;
   ventanaFin: Date;
   estado: EstadoPractica;
@@ -136,7 +145,7 @@ async function leerPendientes(
   secciones: string[],
 ): Promise<{ filas: FilaPendiente[]; total: number }> {
   const { rows } = await pool.query<FilaPendienteCruda>(
-    `select a.titulo, a.tipo,
+    `select a.id as "actividadId", a.titulo, a.tipo,
             a.ventana_fin as "ventanaFin",
             (a.ventana_fin < now()) as vencida,
             count(*) over () as total
@@ -155,6 +164,7 @@ async function leerPendientes(
 
   return {
     filas: rows.map((fila) => ({
+      actividadId: fila.actividadId,
       titulo: fila.titulo,
       tipo: fila.tipo,
       ventanaFin: fila.ventanaFin.toISOString(),
@@ -174,7 +184,7 @@ async function leerNotas(
   secciones: string[],
 ): Promise<{ filas: FilaNota[]; porCalificar: number; calificadas: number }> {
   const { rows } = await pool.query<FilaNotaCruda>(
-    `select a.titulo, a.tipo,
+    `select a.id as "actividadId", a.titulo, a.tipo,
             v.entregado_en as "entregadoEn",
             v.nota_final::float as "notaFinal",
             (v.calificada_en is not null) as revisada,
@@ -191,6 +201,7 @@ async function leerNotas(
 
   return {
     filas: rows.map((fila) => ({
+      actividadId: fila.actividadId,
       titulo: fila.titulo,
       tipo: fila.tipo,
       entregadoEn: fila.entregadoEn.toISOString(),
@@ -213,7 +224,7 @@ async function leerPracticas(
   secciones: string[],
 ): Promise<{ filas: FilaPractica[]; total: number }> {
   const { rows } = await pool.query<FilaPracticaCruda>(
-    `select a.titulo,
+    `select a.id as "actividadId", a.titulo,
             a.ventana_fin as "ventanaFin",
             case
               when c.entrega_id is not null then 'calificada'
@@ -236,6 +247,7 @@ async function leerPracticas(
 
   return {
     filas: rows.map((fila) => ({
+      actividadId: fila.actividadId,
       titulo: fila.titulo,
       ventanaFin: fila.ventanaFin.toISOString(),
       estado: fila.estado,

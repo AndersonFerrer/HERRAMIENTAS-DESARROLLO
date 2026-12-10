@@ -9,6 +9,7 @@ import { parsear } from "../validacion.js";
 import { tutorSchema } from "./schema.js";
 import { crearTutorOpenAI, type TutorProvider } from "./provider.js";
 import { construirExpediente, type Expediente } from "./expediente.js";
+import { citasDeRespuesta } from "./citas.js";
 import type { Embedder } from "./embeddings.js";
 import { guardarConsulta } from "./repository.js";
 import {
@@ -120,9 +121,10 @@ export function registerTutorRoutes(
       ...(embeddings === undefined ? {} : { embedder: embeddings }),
     });
 
-    // Las citas salen del material recuperado (lo que realmente se envía como
-    // contexto), nunca de la respuesta del modelo: así no se inventan fuentes.
-    const citas = citasDe(materiales);
+    // Las citas de clase salen del material recuperado (lo que realmente se
+    // envía como contexto), nunca de la respuesta del modelo: así no se
+    // inventan fuentes.
+    const citasClase = citasDe(materiales);
 
     // Expediente del propio alumno: se arma con la sesión (nunca con un id del
     // payload) y solo de sus secciones visibles. Si falla, la consulta responde
@@ -159,6 +161,17 @@ export function registerTutorRoutes(
       ...(expediente === undefined ? {} : { expediente }),
     });
 
+    // Una pregunta sobre los datos del alumno cita su expediente y no arrastra
+    // clases; el material recuperado sigue siendo el contexto del modelo.
+    const citas = citasDeRespuesta({
+      pregunta: entrada.pregunta,
+      respuesta,
+      citasClase,
+      sinCoincidencia,
+      ...(expediente === undefined ? {} : { expediente }),
+      ...(entrada.classId === undefined ? {} : { classId: entrada.classId }),
+    });
+
     await guardarConsulta(pool, {
       usuarioId: usuario.id,
       seccionId,
@@ -166,7 +179,7 @@ export function registerTutorRoutes(
       modo: entrada.modo,
       pregunta: entrada.pregunta,
       respuesta,
-      citas,
+      citas: citasClase,
     });
 
     return { respuesta, citas };

@@ -98,6 +98,15 @@ input, textarea { caret-color: var(--accent-strong); }
 .algo-input[aria-invalid="true"] { border-color: var(--rose); }
 input[type="number"].algo-input { font-variant-numeric: tabular-nums; }
 
+/* Campo de pregunta del tutor: mismo marco que .algo-input, con alto de dos
+   líneas y sin asa de redimensionado. */
+.algo-input--area {
+  min-height: 0;
+  padding: 0.55rem 0.9rem;
+  line-height: 1.55;
+  resize: none;
+}
+
 .algo-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
 /* Primitivo de skeleton compartido: nació en la hoja de estudio y lo usan

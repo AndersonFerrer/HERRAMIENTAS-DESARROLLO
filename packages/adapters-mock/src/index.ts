@@ -20,6 +20,7 @@ import type {
   SeccionResumen,
   Session,
   TutorAnswer,
+  TutorCitation,
   TutorRagPort,
   User,
   VisibilityIncident,
@@ -250,11 +251,13 @@ export class MockTutorAdapter implements TutorRagPort {
         ),
     ).slice(0, 2);
     const base = hits.length > 0 ? hits : WEEKS.slice(0, 2);
-    const citas = base.map((w) => ({
+    const citas: TutorCitation[] = base.map((w) => ({
+      tipo: "clase",
       week: w.numero,
       classId: w.clases[0].id,
       seccion: w.clases[0].secciones[0].titulo,
       etiqueta: `S${w.numero}-C1`,
+      href: `/estudio/clase/${w.clases[0].id}`,
     }));
     void contexto;
     return {

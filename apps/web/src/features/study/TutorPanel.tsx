@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router-dom";
 import Markdown from "react-markdown";
 import { Send } from "lucide-react";
 import type { AppMode, TutorAnswer } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
+import { enviaConEnter } from "../tutor/entrada";
+import FuentesTutor from "../tutor/FuentesTutor";
 
 /** react-markdown devuelve bloques sueltos: se espacian con variantes, sin hoja de estilos. */
 const RESPUESTA =
@@ -35,6 +36,10 @@ export default function TutorPanel({
 
   async function onAsk(e: FormEvent) {
     e.preventDefault();
+    await preguntar();
+  }
+
+  async function preguntar() {
     const q = pregunta.trim();
     if (q.length < 4) {
       setError("Escribe una pregunta de al menos 4 caracteres.");
@@ -61,17 +66,22 @@ export default function TutorPanel({
       <div className="grid gap-1">
         <h2 className="m-0 text-[0.95rem] font-semibold tracking-[-0.01em] text-ink">{titulo}</h2>
         <p className="m-0 font-mono text-[0.66rem] text-slate">
-          Responde solo con material de tu sección
+          Responde con el material de tu sección y tu expediente
         </p>
       </div>
 
-      <form onSubmit={onAsk} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-        <input
-          className="algo-input min-h-11 bg-canvas text-[0.85rem]"
+      <form onSubmit={onAsk} className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+        <textarea
+          className="algo-input algo-input--area bg-canvas"
           value={pregunta}
           onChange={(e) => setPregunta(e.target.value)}
+          onKeyDown={(e) => {
+            if (enviaConEnter(e)) void preguntar();
+          }}
           placeholder="Ej: ¿cómo valido la entrada antes del Si?"
           aria-label="Pregunta al tutor"
+          maxLength={500}
+          rows={2}
         />
         <button
           type="submit"
@@ -108,34 +118,14 @@ export default function TutorPanel({
               <Markdown>{resp.respuesta}</Markdown>
             </div>
           </div>
-          {resp.citas.length > 0 && (
-            <div className="grid gap-1.5">
-              <p className="m-0 font-mono text-[0.62rem] tracking-[0.1em] text-slate uppercase">
-                Fuentes
-              </p>
-              <ul className="grid gap-1.5">
-                {resp.citas.map((c, indice) => (
-                  <li key={`${c.classId}-${c.seccion}-${indice}`}>
-                    <Link
-                      to={`/estudio/clase/${c.classId}`}
-                      className="inline-flex max-w-full min-h-8 items-center gap-2 rounded-full border border-accent/35 bg-accent-soft px-2.5 py-1 text-[0.76rem] font-medium text-accent-strong transition-colors duration-150 hover:border-accent hover:bg-accent/15"
-                    >
-                      <span className="font-mono text-[0.68rem] font-semibold">{c.etiqueta}</span>
-                      <span className="truncate">
-                        Semana {c.week} · {c.seccion}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {resp.citas.length > 0 && <FuentesTutor citas={resp.citas} />}
         </div>
       )}
 
       {!resp && !cargando && !error && (
         <p className="m-0 text-[0.82rem] leading-[1.6] text-steel">
-          Toda respuesta cita su semana, clase y sección. Nada fuera del material.
+          Cada respuesta enlaza la clase o la entrega de la que habla. Nada
+          fuera de tu material.
         </p>
       )}
     </div>

@@ -719,3 +719,74 @@ describe("bloque del expediente en el prompt", () => {
     assert.match(bloque, /Notas \(12, se listan 10\)/);
   });
 });
+
+describe("citas de las respuestas sobre el expediente", () => {
+  it("una pregunta por las notas cita las entregas y no las clases", async () => {
+    const res = await preguntar(app, tokens[PROPIO.id]!, {
+      pregunta: "¿cuáles son mis notas?",
+      modo: "estudio",
+      seccionId: PROPIO.seccion,
+    });
+    assert.equal(res.statusCode, 200, res.body);
+
+    const citas = (res.json() as { citas: Array<Record<string, unknown>> }).citas;
+    assert.ok(citas.length > 0, "la nota propia se cita");
+    for (const cita of citas) {
+      assert.equal(cita.tipo, "entrega");
+      assert.equal(cita.href, "/entregas");
+      assert.equal(typeof cita.detalle, "string");
+      assert.ok(!("classId" in cita), "sin citas de clase");
+    }
+    assert.deepEqual(
+      citas.map((cita) => cita.etiqueta),
+      ["Sin calificar", "Nota 16", "Sin calificar"],
+    );
+    assert.deepEqual(
+      citas.map((cita) => cita.detalle),
+      [
+        "Práctica 2: condicionales",
+        "Práctica 3: bucles",
+        "Tarea entregada: subalgoritmos",
+      ],
+      "las 3 entregas más recientes del alumno",
+    );
+  });
+
+  it("una pregunta por pendientes cita cada actividad con su ruta", async () => {
+    const res = await preguntar(app, tokens[PROPIO.id]!, {
+      pregunta: "¿qué me falta entregar?",
+      modo: "estudio",
+      seccionId: PROPIO.seccion,
+    });
+    assert.equal(res.statusCode, 200, res.body);
+
+    const citas = (res.json() as {
+      citas: Array<{ tipo: string; etiqueta: string; detalle: string; href: string }>;
+    }).citas;
+    assert.equal(citas.length, 3, "máximo 3 citas");
+    assert.ok(citas.every((cita) => cita.tipo === "actividad"));
+    assert.deepEqual(
+      citas.map((cita) => cita.href),
+      ["/evaluacion/1007", "/evaluacion/1009", "/evaluacion/1006"],
+      "los pendientes más próximos, cada uno en su vista",
+    );
+    assert.deepEqual(
+      citas.map((cita) => cita.etiqueta),
+      ["Tarea", "Examen", "Tarea"],
+    );
+    assert.ok(
+      !citas.some((cita) => cita.detalle.includes("Práctica 1")),
+      "no se citan actividades que no son de la pregunta",
+    );
+  });
+
+  it("un alumno sin expediente no recibe citas de relleno", async () => {
+    const res = await preguntar(app, tokens[VACIO.id]!, {
+      pregunta: "¿cuáles son mis notas?",
+      modo: "estudio",
+      seccionId: VACIO.seccion,
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.deepEqual((res.json() as { citas: unknown[] }).citas, []);
+  });
+});

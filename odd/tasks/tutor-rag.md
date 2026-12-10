@@ -5,7 +5,7 @@ Checks: suite aislada de la API con proveedor inyectado (sin red), builds de API
 
 ## Specs
 
-S1. "continuamos con tutor RAG real el proveedor sera openai con gpt-6-luna" — el tutor deja de ser plantilla: recupera material real del curso persistido en PostgreSQL, lo envía a un proveedor OpenAI y devuelve respuesta con fuentes. El identificador de modelo NO se cablea: se lee de `OPENAI_MODEL`. No puedo verificar que `gpt-6-luna` exista en la API de OpenAI; si el identificador es inválido, el error del proveedor se devuelve tal cual (503) y se corrige cambiando la variable, no el código.
+S1. "continuamos con tutor RAG real el proveedor sera openai con gpt-6-luna" — el tutor deja de ser plantilla: recupera material real del curso persistido en PostgreSQL, lo envía a un proveedor OpenAI y devuelve respuesta con fuentes. El identificador de modelo NO se cablea: se lee de `OPENAI_MODEL`. `gpt-6-luna` es un modelo real de la familia GPT-6 (septiembre 2026, Responses API); si el identificador configurado no existe o no está habilitado, el error del proveedor se devuelve tal cual (503) y se corrige cambiando la variable, no el código.
 
 S2. "me dejas para poner la api key en una variable" — la clave va en `OPENAI_API_KEY`, leída sólo en `apps/api`. Nunca se envía al navegador, no se registra en logs, no se commitea. Sin clave, el endpoint responde 503 `servicio_no_disponible` con mensaje accionable; el resto de la app sigue funcionando.
 

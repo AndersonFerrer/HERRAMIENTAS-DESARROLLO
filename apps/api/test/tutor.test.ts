@@ -24,6 +24,15 @@ let claseSoloSeccion2: string;
 
 const llamadas: TutorPrompt[] = [];
 
+/** El SDK envía un `Headers`, no un objeto plano; el test lo normaliza. */
+function cabecerasDe(init?: RequestInit): Record<string, string> {
+  const salida: Record<string, string> = {};
+  new Headers(init?.headers).forEach((valor, nombre) => {
+    salida[nombre] = valor;
+  });
+  return salida;
+}
+
 /** Proveedor falso: nunca toca la red y registra exactamente lo que recibió. */
 const proveedorFalso: TutorProvider = {
   async responder(prompt) {
@@ -417,7 +426,11 @@ describe("POST /tutor/ask — recuperación y citas", () => {
       prompt.materiales[0]?.texto.includes("Sistema de evaluación del curso"),
       "primer material de la sección en orden de lectura",
     );
-    assert.ok(res.json().citas.length >= 1);
+    assert.equal(
+      res.json().citas.length,
+      0,
+      "sin coincidencia no se citan clases de relleno",
+    );
   });
 });
 
@@ -500,7 +513,7 @@ describe("proveedor OpenAI — la clave nunca se filtra", () => {
     ) => {
       capturado = {
         url: String(input),
-        headers: (init?.headers ?? {}) as Record<string, string>,
+        headers: cabecerasDe(init),
         body: String(init?.body ?? ""),
       };
       senal = init?.signal ?? undefined;

@@ -71,12 +71,21 @@ export interface Week {
   clases: CourseClass[];
 }
 
-export interface TutorCitation {
-  week: number;
-  classId: string;
-  seccion: string;
-  etiqueta: string;
-}
+/**
+ * Fuente de una respuesta del tutor. La clase conserva semana y bloque; las
+ * referencias al expediente del alumno traen su título y el enlace directo.
+ */
+export type TutorCitation =
+  | {
+      tipo: "clase";
+      week: number;
+      classId: string;
+      seccion: string;
+      etiqueta: string;
+      href: string;
+    }
+  | { tipo: "entrega"; etiqueta: string; detalle: string; href: string }
+  | { tipo: "actividad"; etiqueta: string; detalle: string; href: string };
 
 export interface TutorAnswer {
   respuesta: string;
@@ -91,7 +100,7 @@ export interface RunResult {
 
 /**
  * Límites del runner de pseudocódigo en una sola fuente: los aplica el API en
- * `apps/api/src/runner` y los anuncia la UI. `apps/api/test/runner-limites.test.ts`
+ * `apps/api/src/runner` y la UI anuncia los principales. `apps/api/test/runner-limites.test.ts`
  * compara las dos copias, así que un cambio sin el otro rompe la suite.
  */
 export const LIMITES_RUNNER = {
@@ -105,6 +114,12 @@ export const LIMITES_RUNNER = {
   maxLineasSalida: 500,
   /** Pasos de ejecución antes de cortar un bucle infinito. */
   maxPasos: 100_000,
+  /** Llamadas recursivas simultáneas antes de cortar. */
+  maxProfundidad: 200,
+  /** Elementos totales que puede tener un arreglo. */
+  maxElementosArreglo: 10_000,
+  /** Caracteres totales de salida (incluye `Sin Saltar`). */
+  maxCaracteresSalida: 50_000,
 } as const;
 
 export type AssignmentType = "practica" | "tarea" | "examen";

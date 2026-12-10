@@ -50,11 +50,13 @@ export interface RecuperacionParams {
 
 /** Cita tal como la devuelve `POST /tutor/ask` y se guarda en `citas_tutor`. */
 export interface CitaTutor {
+  tipo: "clase";
   week: number;
   classId: string;
   /** Título del bloque de material citado. */
   seccion: string;
   etiqueta: string;
+  href: string;
 }
 
 interface FilaMaterial {
@@ -357,10 +359,12 @@ export function citasDe(materiales: MaterialRecuperado[]): CitaTutor[] {
     if (vistas.has(fuente)) continue;
     vistas.add(fuente);
     citas.push({
+      tipo: "clase",
       week: material.semana,
       classId: material.claseId,
       seccion: material.titulo,
       etiqueta: material.etiqueta,
+      href: `/estudio/clase/${material.claseId}`,
     });
     if (citas.length === LIMITE_MATERIALES) break;
   }

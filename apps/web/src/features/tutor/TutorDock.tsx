@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import Markdown from "react-markdown";
 import { Send } from "lucide-react";
 import type { AppMode, TutorAnswer } from "@algo/ports";
 import { useAuth } from "../../app/auth";
 import { useServices } from "../../app/service-context";
+import FuentesTutor from "./FuentesTutor";
+import { enviaConEnter } from "./entrada";
 
 /** react-markdown devuelve bloques sueltos: se espacian con variantes, sin hoja de estilos. */
 const RESPUESTA =
@@ -48,7 +50,7 @@ export default function TutorDock() {
   const [pendiente, setPendiente] = useState(false);
 
   const hiloRef = useRef<HTMLDivElement>(null);
-  const entradaRef = useRef<HTMLInputElement>(null);
+  const entradaRef = useRef<HTMLTextAreaElement>(null);
   const tabRef = useRef<HTMLButtonElement>(null);
   const idRef = useRef(1);
   const primerRender = useRef(true);
@@ -141,7 +143,7 @@ export default function TutorDock() {
     <aside
       id="tutor-dock"
       aria-labelledby="tutor-dock-titulo"
-      className="fixed inset-x-0 bottom-0 z-30 grid max-h-[78dvh] grid-rows-[auto_minmax(0,1fr)_auto_auto] overflow-hidden rounded-t-2xl border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_28px_-18px_rgba(15,23,42,0.35)] md:left-[72px] xl:sticky xl:top-0 xl:bottom-auto xl:left-auto xl:right-auto xl:z-auto xl:col-start-2 xl:row-start-1 xl:h-[100dvh] xl:max-h-none xl:w-[368px] xl:rounded-none xl:border-t-0 xl:border-l xl:pb-0 xl:shadow-none"
+      className="fixed inset-x-0 bottom-0 z-30 grid max-h-[86dvh] grid-rows-[auto_minmax(0,1fr)_auto_auto] overflow-hidden rounded-t-2xl border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_28px_-18px_rgba(15,23,42,0.35)] md:left-[72px] xl:sticky xl:top-0 xl:bottom-auto xl:left-auto xl:right-auto xl:z-auto xl:col-start-2 xl:row-start-1 xl:h-[100dvh] xl:max-h-none xl:w-[400px] xl:rounded-none xl:border-t-0 xl:border-l xl:pb-0 xl:shadow-none"
     >
       <div className="flex items-start justify-between gap-2 border-b border-border px-3.5 py-2.5">
         <div className="min-w-0">
@@ -175,8 +177,8 @@ export default function TutorDock() {
         {turnos.length === 0 && (
           <p className="m-0 max-w-[38ch] text-[0.8rem] leading-[1.6] text-steel">
             Pregunta por el material de tu sección o por tus pendientes, notas y
-            prácticas. Cuando la respuesta sale del material, cita la semana y la
-            clase.
+            prácticas. Cada respuesta enlaza la clase o la entrega de la que
+            habla.
           </p>
         )}
 
@@ -215,27 +217,8 @@ export default function TutorDock() {
                 </div>
 
                 {turno.respuesta.citas.length > 0 && (
-                  <div className="grid gap-1 border-t border-border pt-2">
-                    <p className="m-0 font-mono text-[0.6rem] tracking-[0.1em] text-slate uppercase">
-                      Fuentes
-                    </p>
-                    <ul className="grid gap-1.5">
-                      {turno.respuesta.citas.map((cita, indice) => (
-                        <li key={`${cita.classId}-${cita.seccion}-${indice}`}>
-                          <Link
-                            to={`/estudio/clase/${cita.classId}`}
-                            className="inline-flex max-w-full min-h-7 items-center gap-1.5 rounded-full border border-accent/35 bg-accent-soft px-2 py-0.5 text-[0.7rem] font-medium text-accent-strong transition-colors duration-150 hover:border-accent hover:bg-accent/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                          >
-                            <span className="font-mono text-[0.62rem] font-semibold">
-                              {cita.etiqueta}
-                            </span>
-                            <span className="truncate">
-                              Semana {cita.week} · {cita.seccion}
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="border-t border-border pt-2">
+                    <FuentesTutor citas={turno.respuesta.citas} compacto />
                   </div>
                 )}
               </div>
@@ -260,19 +243,23 @@ export default function TutorDock() {
 
       <form
         onSubmit={enviar}
-        className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-border px-3.5 pt-2.5 pb-3"
+        className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 border-t border-border px-3.5 pt-2.5 pb-3"
       >
         <label htmlFor="tutor-dock-pregunta" className="sr-only">
           Pregunta al tutor
         </label>
-        <input
+        <textarea
           id="tutor-dock-pregunta"
           ref={entradaRef}
-          className="algo-input min-h-10 bg-canvas text-[0.82rem]"
+          className="algo-input algo-input--area bg-canvas"
           value={pregunta}
           onChange={(evento) => setPregunta(evento.target.value)}
+          onKeyDown={(evento) => {
+            if (enviaConEnter(evento)) void preguntar(pregunta);
+          }}
           placeholder="Pregunta lo que necesites"
           maxLength={500}
+          rows={2}
           autoComplete="off"
         />
         <button
