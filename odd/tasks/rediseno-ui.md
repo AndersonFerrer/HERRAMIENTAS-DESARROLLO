@@ -26,7 +26,7 @@ S7. "si pero no la compruebes desde el navegador" — la verificación es build,
 - T3 [S3,S4] Stack y tokens. Verified: Tailwind v4 con `@theme`; primario `#1d4ed8`.
 - T4 [S1,S5,S6] Implementación del panel del docente. Verified: `TeacherDashboard.tsx` reescrito, CSS eliminado. Commit `c8e02c1`.
 - T5 [S3,S6,S7] Contraste, detector, build y commit del piloto. Verified: detector `[]`, build OK, suite verde.
-- T6 [S5] Migración de las pantallas restantes.
+- T6 [S5] Migración de las pantallas restantes. — obsoleta: absorbida por T7–T23 (shell, estudio, práctica, evaluación, entregas, secciones, actividades, revisión, chat y auditoría de datos).
 - T7 [S1,S2,S3] Shell: tres direcciones; aprobada la 02 (rail de iconos + topbar). Commit `05075cb`.
 - T8 [S4,S5,S6] Implementación del shell. Verified: rail 72px, topbar con pastillas de sección, barra inferior en móvil, `shell.css` y `TeacherSectionSelector` retirados; además `packages/ui` recuperó sus tipos de React como devDependency.
 - T9 [S1,S2,S3] Estudio: tres direcciones; aprobada la 01 (lector con rail de semanas). Commit `b24c55e`.
@@ -38,12 +38,12 @@ S7. "si pero no la compruebes desde el navegador" — la verificación es build,
 - T15 [S1,S2,S3] Entregas y notas: dos artboards derivados, aprobados. Commit `31a170b`.
 - T16 [S4,S5,S6] Implementación de entregas (alumno) y registro de notas (docente). Verified: CSV con las mismas cadenas; corregido el pie que atribuía toda nota a la rúbrica.
 - T17 [S1,S2,S3] Secciones: exploración 01-03 en una pantalla; el usuario señaló que son dos tareas distintas, así que se aprobó el par 04 (hub) + 05 (material como página propia). Commit `59f1c8c`.
-- T18 [S4,S5,S6] Implementación del hub de sección y de la página de material. Route: worker delegado.
+- T18 [S4,S5,S6] Implementación del hub de sección y de la página de material. Route: worker delegado. Verified: build web OK, detector `[]`, suite 185/185, sin imports huérfanos. Commit `05a1206`.
 - T19 [S6] Actividades, Revisión y detalle de revisión: derivaciones del lenguaje aprobado, sin artboards nuevos (decisión del usuario). Verified: paridad de mensajes y puertos; commit `b8af613`.
-- T20 [S1,S2,S3] Chat flotante: tres direcciones; aprobada la 02 (panel lateral acoplado).
+- T20 [S1,S2,S3] Chat flotante: tres direcciones; aprobada la 02 (panel lateral acoplado). Verified: direcciones en `design/chat-flotante/` con su `design.json`. Commit `ed129ca`.
 - T21 [S4,S5,S6] Implementación del panel del tutor acoplado. Verified: build OK, detector `[]`, suite 185/185; commit `94891ae`.
-- T22 [S6] Auditoría de datos estáticos y mockeados en la UI: sólo `HomePage` (semana fija), el badge «activo» de secciones, las credenciales precargadas del login, la ayuda inexistente, la plantilla del examen entregable y los límites copiados. Route: dos workers delegados.
-- T23 [S6] Corrección de la auditoría: verdad en los datos, limpieza de muerto, plantilla del examen blindada y límites desde una fuente única.
+- T22 [S6] Auditoría de datos estáticos y mockeados en la UI: sólo `HomePage` (semana fija), el badge «activo» de secciones, las credenciales precargadas del login, la ayuda inexistente, la plantilla del examen entregable y los límites copiados. Route: dos workers delegados. Verified: auditoría entregada con los siete puertos en HTTP cuando hay `VITE_BACKEND_URL`; hallazgos registrados en `90ff171`.
+- T23 [S6] Corrección de la auditoría: verdad en los datos, limpieza de muerto, plantilla del examen blindada y límites desde una fuente única. Verified: build web OK, suite 187/187 (185 + 2 de paridad de límites), detector `[]` en cinco pantallas. Commit `824da59`.
 
 ## Log
 

@@ -19,10 +19,10 @@ Limitations declared: sin DOM no se prueban hooks, efectos ni interacción; eso 
 
 ## Tasks
 
-- T1 [S1,S3] Runner: script `test` en `apps/web`, carpeta `test/`, configuración mínima para tsx.
-- T2 [S2] Pruebas de `lib/fechas.ts` (formatos y límites de vencimiento), promedios y guarda de plantilla.
-- T3 [S4,S5] Script raíz que corre ambas suites; verificar que la de la API sigue intacta.
-- T4 [S1-S5] Documentación y commit.
+- T1 [S1,S3] Runner: script `test` en `apps/web`, carpeta `test/`, configuración mínima para tsx. Verified: `node --import tsx --test test/*.test.ts`; `tsx` declarado en `apps/web`. Commit: `5ba2a3f`.
+- T2 [S2] Pruebas de `lib/fechas.ts` (formatos y límites de vencimiento), promedios y guarda de plantilla. Verified: 40/40 (fechas 19, notas 9, evaluación 12), sensibilidad a mutantes comprobada en copia fuera del repo. Commit: `5ba2a3f`.
+- T3 [S4,S5] Script raíz que corre ambas suites; verificar que la de la API sigue intacta. Verified: `pnpm test` corre API y web en paralelo; API 199/199 y web 40/40. Commit: `5ba2a3f`.
+- T4 [S1-S5] Documentación y commit. Verified: `apps/web/README.md` declara la limitación sin DOM; `docs/entregas-notas.md` y `docs/tutor-rag.md` actualizados. Commit: `5ba2a3f`.
 
 ## Log
 

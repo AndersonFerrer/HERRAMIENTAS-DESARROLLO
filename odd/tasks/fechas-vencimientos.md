@@ -19,10 +19,10 @@ Assumptions (agent-owned): formato `es-PE` con mes abreviado (`30 nov 2026`), ho
 
 ## Tasks
 
-- T1 [S1,S3,S4] `lib/fechas.ts` con `fechaHora`, `fecha`, `hora`, `vencimiento`, `estaVencida`; adopción en todas las pantallas; fechas legibles en el expediente y regla del prompt.
-- T2 [S2] Estado **Vencida** en la lista de evaluación y bloqueo de envío en la sala, con el motivo visible.
-- T3 [S2,S5] Prueba de la API que confirma que una entrega fuera de ventana sigue respondiendo 409 y no escribe filas.
-- T4 [S1-S5] Suite, builds, detector, documentación y commits.
+- T1 [S1,S3,S4] `lib/fechas.ts` con `fechaHora`, `fecha`, `hora`, `vencimiento`, `estaVencida`; adopción en todas las pantallas; fechas legibles en el expediente y regla del prompt. Verified: grep de `toLocale*` vacío en `apps/web/src`, suite verde. Commit: `2393e54`.
+- T2 [S2] Estado **Vencida** en la lista de evaluación y bloqueo de envío en la sala, con el motivo visible. Verified: `lib/evaluacion.ts` decide el estado y la sala deshabilita el envío; cubierto por `apps/web/test/evaluacion.test.ts`. Commit: `2393e54`.
+- T3 [S2,S5] Prueba de la API que confirma que una entrega fuera de ventana sigue respondiendo 409 y no escribe filas. Verified: ya cubierta por `apps/api/test/entregas.test.ts` (ventana vencida y futura, sin escribir filas); sin cambios nuevos.
+- T4 [S1-S5] Suite, builds, detector, documentación y commits. Verified: API 199/199, web 40/40, builds de API y web verdes, detector `[]` en las tres pantallas revisadas. Commits: `2393e54`, suite web en `5ba2a3f`.
 
 ## Log
 
@@ -31,3 +31,5 @@ L1 (user request, verbatim): "bien quiero que incluyas los tests en web ahora y 
 L2: Diagnóstico: el formato está disperso entre `toLocaleString("es-PE")` (entregas, revisiones, sala) y `fechaCorta`/`soloFecha` locales del panel; el expediente que recibe el tutor manda ISO y el modelo lo repite en la respuesta. La API ya valida la ventana (`apps/api/src/entregas/repository.ts`, 409) y tiene prueba propia; lo que falta es que la lista marque Vencida y que la sala bloquee el envío. Sin cambios de fuente antes de este logbook.
 
 L3 (implementado): `apps/web/src/lib/fechas.ts` es la única fuente de formato (`es-PE`, 24 h, mes abreviado sin punto): `fecha`, `hora`, `fechaHora`, `vencimiento`, `estaVencida`, con `—` para valores inválidos o ausentes. Se adoptó en inicio, entregas, panel, revisiones, detalle, actividades, lista de evaluación y sala; el grep de `toLocaleString|toLocaleDateString|toLocaleTimeString` en `apps/web/src` quedó **vacío**. Nuevos módulos puros: `lib/notas.ts` (`promedio`, `promedioTexto`, `SIN_NOTA`) ya consumido por el registro de notas, y `lib/evaluacion.ts` (`estadoActividad`, `puedeEntregar`) que decide abierta/proxima/cerrada/vencida/entregada. La lista de evaluación muestra **Vencida** y la sala no arranca el reloj, deshabilita el envío y explica el motivo con la fecha; la auto-entrega por tiempo sigue igual dentro de la ventana y el 409 del backend sigue siendo la autoridad (`entregas.test.ts:251` ya lo cubre: ventana vencida y futura, sin escribir filas). En la API, `bloqueExpediente` formatea las fechas a texto legible (sólo fecha para vencimientos, fecha y hora para entregas) y el prompt gana la regla 11 que prohíbe ISO, `T` y `Z`. Incidente propio en el camino: mi primera inserción dejó un `export` suelto delante del helper nuevo y `bloqueExpediente` perdió su export, lo que rompió la carga del test del expediente; detectado por la suite y corregido antes de commitear. Verificación: suite **199/199**, builds sin errores TS, detector `[]` en las tres pantallas revisadas.
+
+L4 (cierre documental, 2026-12-09): se completaron las marcas de T1–T4 con su evidencia. Re-verificado hoy: suite API **199/199**, suite web **40/40** (incluye `test/fechas.test.ts` con 19 casos y `test/evaluacion.test.ts` con 12) y `pnpm -r build` verde. Persisten dos verificaciones que no cubren las pruebas: la adopción visual del formato en pantallas no ejercitadas por los tests puros y la validación manual en navegador.
