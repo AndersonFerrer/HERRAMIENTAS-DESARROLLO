@@ -31,8 +31,8 @@ Regla dura: el alumno solo accede a información y actividades de su sección. E
 
 ## 3. Modos
 
-- **Estudio:** índice 18 semanas → clase → sección. Lector + tutor con referencias a fuentes (semana/clase/sección). Toda respuesta del tutor trae citas.
-- **Práctica:** ejercicios libres, editor pseudocódigo ejecutable perfil PSeInt, entradas/salidas/errores visibles, retroalimentación formativa (no nota).
+- **Estudio:** índice 18 semanas → clase → sección. Lector + tutor con referencias a fuentes de la clase o del propio expediente (notas, entregas y actividades con enlace directo).
+- **Práctica:** ejercicios libres, editor pseudocódigo ejecutable en modo **estricto** (toda variable se declara con `Definir` y su tipo se aplica: Entero trunca, Cadena/Logico rechazan otros valores), con resaltado de sintaxis (palabras reservadas, cadenas, números, comentarios y funciones), entradas/salidas/errores visibles y retroalimentación formativa (no nota). El intérprete cubre condicionales, bucles, `Segun`, arreglos 1-based, subprocesos, funciones y recursividad.
 - **Evaluación:** lista de tareas/exámenes con ventana y tiempo máximo visible.
   Sala de examen: editor SIN tutor, countdown con auto-entrega al agotarse,
   entrega registrada con timestamp, nota manual posterior del docente.
@@ -63,8 +63,8 @@ Base de datos: seed con 18 semanas, 36 clases y 216 bloques de material; pgvecto
 
 - **Auth real**: contraseñas con `bcryptjs`, sesiones persistidas en base y cookie `algo_session`; `/auth/me`, login, logout y registro de alumno.
 - **Contenido real**: semanas, clases y material por sección; el docente dueño crea, edita y elimina bloques dentro de una transacción que protege el orden.
-- **Tutor RAG real**: recuperación **híbrida** (léxica en español + `pgvector`, fusión con prioridad léxica, tope 3) y proveedor OpenAI. Sin clave, sin modelo o ante fallo del proveedor degrada al léxico y nunca responde 500 por embeddings; en modo `evaluacion` se rechaza. Toda respuesta trae citas.
-- **Runner real**: intérprete PSeInt del curso en la API, con entradas/salidas/errores separados y límites publicados en `packages/ports` (`LIMITES_RUNNER`).
+- **Tutor RAG real**: recuperación **híbrida** (léxica en español + `pgvector`, fusión con prioridad léxica, tope 3) y proveedor OpenAI a través del SDK oficial (`client.responses.create`). Sin clave, sin modelo o ante fallo del proveedor degrada al léxico y nunca responde 500 por embeddings; en modo `evaluacion` se rechaza. Las citas son de la clase del material que coincidió o del expediente del alumno según la pregunta.
+- **Runner real**: intérprete PSeInt estricto en la API (declaración obligatoria, tipos aplicados, arreglos 1-based, subprocesos, funciones y recursividad), con entradas/salidas/errores separados y límites publicados en `packages/ports` (`LIMITES_RUNNER`).
 - **Actividades y entregas reales**: CRUD de actividades con ventana, duración, rúbrica, duplicación entre secciones, entrega con incidencias, calificación y registro de notas con CSV.
 - **Modo de ejemplo**: sin `VITE_BACKEND_URL`, `packages/adapters-mock` sirve los mismos puertos con datos locales. Usuarios `alumno@utp.edu / utp1234` (sección A1) y `docente@utp.edu / utp1234` (A1, B2); contenido de 18 semanas; tutor por keywords sin LLM; runner PSeInt en el navegador. El shell muestra «Datos de ejemplo locales» para que nadie confunda el ejemplo con producción.
 
@@ -89,7 +89,7 @@ Base de datos: seed con 18 semanas, 36 clases y 216 bloques de material; pgvecto
 
 - Login por rol redirige al home correcto; credenciales inválidas muestran error inline con recuperación.
 - Alumno no ve secciones ajenas ni tutor en examen (verificable en código + UI).
-- Toda respuesta del tutor muestra al menos una cita.
+- Toda respuesta del tutor cita el material recuperado o el expediente del alumno cuando la pregunta lo pide; nunca cita clases de relleno sin coincidencia.
 - Runner muestra entradas, salidas y errores por separado.
 - Cada entrega guarda timestamp; cada blur en examen guarda incidencia visible para el docente.
 - Una actividad fuera de ventana se muestra como **Vencida** y no se puede entregar; la API responde 409 sin escribir filas.

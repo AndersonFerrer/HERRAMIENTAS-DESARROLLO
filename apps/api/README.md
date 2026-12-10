@@ -78,10 +78,26 @@ Los tests **recrean** `algo_plataforma_test` en cada corrida: no tocan
 | `PUT` | `/entregas/:id/calificacion` | docente dueño | Nota directa 0–20 o rúbrica completa; recalificar reemplaza la nota |
 | `POST` | `/tutor/ask` | alumno | Pregunta al tutor RAG: recupera material de su sección, suma la situación del propio alumno (pendientes, notas, prácticas) y responde con citas |
 
-El runner interpreta el subconjunto PSeInt del curso, no la aplicación PSeInt completa.
-Límites: código de 8 KB, 20 entradas de hasta 200 caracteres, 500 líneas de salida
-y 100 000 pasos. Los errores de ejecución se devuelven en `errores` con `exitCode: 1`;
-los errores de validación HTTP conservan el formato de error de la API.
+El runner es un intérprete PSeInt **estricto**: toda variable se declara con
+`Definir ... Como ...` antes de usarse y su tipo se aplica al asignar y al `Leer`
+(`Entero` trunca decimales, `Real` no acepta texto, `Cadena` no acepta números,
+`Logico` solo `Verdadero/Falso`, `Caracter` exactamente un carácter). Los nombres no
+distinguen mayúsculas. La validación de declaraciones ocurre antes de ejecutar, así que
+un error de este tipo no produce salidas parciales.
+
+Ejecuta secuenciales, condicionales, repetitivas, `Segun`, subprocesos y funciones
+(resultado por variable homónima o `Retornar`, parámetros `Por Valor` —por defecto— y
+`Por Referencia`, recursividad), arreglos 1-based (`Dimension a[5]`, `m[3,4]`, `[ ]`),
+`Escribir ... Sin Saltar`, varias instrucciones por línea con `;`, y
+`Borrar`/`Limpiar` (con o sin `Pantalla`) y `Esperar` como no-op. Funciones integradas: `Abs`, `RC`,
+`Trunc`, `Redon`, `Longitud`, `Mayusculas`, `Minusculas`, `SubCadena`,
+`ConvertirANumero`, `ConvertirATexto`, `Aleatorio`, `Azar`, `Sen`, `Cos`, `Tan`, `Exp`
+y `Log`.
+
+Límites: código de 8 KB, 20 entradas de hasta 200 caracteres, 500 líneas y 50 000
+caracteres de salida, 100 000 pasos, 200 llamadas recursivas y 10 000 elementos por
+arreglo. Los errores de ejecución se devuelven en `errores` con `exitCode: 1`; los
+errores de validación HTTP conservan el formato de error de la API.
 
 El frontend usa autenticación, secciones, contenido, actividades, runner y entregas HTTP
 cuando `VITE_BACKEND_URL` está definido. El tutor ya tiene backend real (`POST /tutor/ask`);
@@ -165,7 +181,9 @@ Errores siempre con la forma `{ "error": { "codigo", "mensaje" } }`.
 
 `POST /tutor/ask` recibe `{ pregunta, seccionId?, classId?, modo }`: `pregunta` de 4 a 500
 caracteres, `seccionId` y `classId` numéricos, `modo` solo `estudio` o `practica`.
-Responde `{ respuesta, citas: [{ week, classId, seccion, etiqueta }] }`. La sesión debe
+Responde `{ respuesta, citas }`: cada cita trae `tipo` (`clase`, `entrega` o
+`actividad`), `etiqueta` y `href`. Las de `clase` conservan `week`, `classId` y
+`seccion`; las de `entrega` y `actividad`, un `detalle` con el título. La sesión debe
 ser de un alumno: `consultas_tutor` solo admite filas de alumnos (`fk_consultas_alumno`
 + `ck_consultas_rol`), así que un docente recibe 403. Sin `seccionId` se usa la primera
 sección visible de la sesión, igual que `/semanas`; una sección ajena responde 403 y un
@@ -191,10 +209,24 @@ participa del camino vectorial: no se inventa similitud. En tests el embedder se
 inyecta con `buildServer({ embeddings })` y la suite no toca la red.
 
 El prompt es en español y prohíbe inventar fuentes: los materiales listados son el único
-contexto permitido. Las citas son los materiales efectivamente enviados como contexto
-(agrupados por clase, porque `citas_tutor` tiene `UNIQUE (consulta_id, semana_numero,
-clase_id, seccion_id)`), nunca una paráfrasis del modelo. La consulta y sus citas se
-guardan en una sola transacción en `consultas_tutor` y `citas_tutor`.
+contexto permitido. Las citas de clase son los materiales efectivamente enviados como
+contexto (agrupados por clase, porque `citas_tutor` tiene `UNIQUE (consulta_id,
+semana_numero, clase_id, seccion_id)`), nunca una paráfrasis del modelo. La consulta y sus
+citas de clase se guardan en una sola transacción en `consultas_tutor` y `citas_tutor`.
+
+Las citas dependen de la pregunta (`apps/api/src/tutor/citas.ts`). Una pregunta sobre los
+datos del propio alumno —notas, calificaciones, pendientes, entregas, vencimientos,
+actividades— cita su expediente: las notas enlazan a `/entregas` y cada pendiente a
+`/practica/:id` o `/evaluacion/:id` según su tipo. Esas citas no se persisten en
+`citas_tutor` (esa tabla exige semana y clase) porque el expediente ya se deriva de las
+tablas; solo se guardan las de material. Una pregunta sobre el contenido del curso cita
+las clases cuyo material coincidió; sin coincidencia léxica ni vectorial no se citan
+clases de relleno, salvo que la pantalla esté dentro de una clase (`classId`).
+
+La respuesta manda sobre el filtro: si el texto nombra una etiqueta `[S<semana>-C<orden>]`
+(con o sin corchetes), esa clase —de entre las recuperadas— se enlaza aunque la intención
+hubiera sido del expediente o no hubiera coincidencia. Así nunca hay una clase citada en
+el texto sin su enlace en «Fuentes».
 
 #### Situación del alumno en el prompt
 
@@ -255,10 +287,11 @@ Es aditiva e idempotente, no toca datos ni columnas existentes y se aplica con
 el que resuelve los términos exactos del curso (`Definir`, `Como Real`, `<-`,
 `Escribir`); el vector cubre sinónimos y paráfrasis.
 
-Los vectores se piden por HTTP (`POST {OPENAI_BASE_URL}/embeddings`, `fetch` sin SDK)
-con la misma `OPENAI_API_KEY`, `OPENAI_BASE_URL` y `OPENAI_TIMEOUT_MS` del tutor y
-`OPENAI_EMBEDDING_MODEL` como modelo (default `text-embedding-3-small`). El texto que
-se embebe es el mismo que indexa el GIN: `titulo + resumen + cuerpo`.
+Los vectores se piden con el paquete oficial `openai` (`client.embeddings.create`,
+`encoding_format: "float"` para recibir arreglos numéricos) con la misma `OPENAI_API_KEY`,
+`OPENAI_BASE_URL` y `OPENAI_TIMEOUT_MS` del tutor y `OPENAI_EMBEDDING_MODEL` como modelo
+(default `text-embedding-3-small`). El texto que se embebe es el mismo que indexa el GIN:
+`titulo + resumen + cuerpo`.
 
 - **Degradación:** sin clave, sin red o con el proveedor caído la recuperación sigue
   siendo léxica y `POST /tutor/ask` responde igual; los errores de embeddings se
